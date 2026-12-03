@@ -1,0 +1,34 @@
+// TermLink: un layout de terminal de fósforo, todo en un mod con roles.
+// El layout da a cada copia props { role }:
+//   header  rótulo TERMLINK, contadores de agentes, hora, botones de ventana
+//   tree    directorio espacio › pestaña › terminal, registro, riel al plegar
+//   pane    cabecera de cada panel (la del marco de paneles)
+//   cmd     línea de comando inferior (abre la paleta)
+//   monitor cabecera del monitor: otra terminal en vivo, ◄ ► entre las que están en curso
+
+import { View, div } from "gpui-kit";
+import { props } from "herdr";
+import Header from "./header.js";
+import Tree from "./tree.js";
+import PaneHead from "./pane.js";
+import Cmd from "./cmd.js";
+import Monitor from "./monitor.js";
+
+const ROLES = { header: Header, tree: Tree, pane: PaneHead, cmd: Cmd, monitor: Monitor };
+
+export default class TermLink extends View {
+  init(p, cx) {
+    const pr = props() ?? p ?? {};
+    // La cabecera de panel recibe { pane, terminal } sin role.
+    const role = pr.role ?? (pr.pane ? "pane" : null);
+    const R = ROLES[role];
+    this.roleName = role;
+    this.role = R ? new R() : null;
+    this.role?.init?.(pr, cx);
+  }
+
+  render(cx) {
+    if (!this.role) return div().child(`termlink: rol desconocido "${props()?.role}"`);
+    return this.role.render(cx);
+  }
+}

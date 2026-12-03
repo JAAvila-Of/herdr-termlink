@@ -1,0 +1,119 @@
+// TermLink: piezas comunes a todos los roles (colores, letra, estados, sonidos).
+
+import { div } from "gpui-kit";
+import { theme, settings, playSound, checking, layout, shared, setShared, run, window as appWindow } from "herdr";
+import { withMonitor } from "./live.js";
+
+export const UI_FONT = "VT323";
+export const ASSETS = "mods/termlink";
+
+/** Colores del tema actual con nombres de fósforo. */
+export function C() {
+  const t = theme();
+  return {
+    fg: t.foreground,     // texto encendido
+    mid: t.muted,         // texto secundario
+    dim: t.dim,           // texto apagado
+    line: t.border,       // líneas y marcos
+    inv: t.background,    // texto sobre la barra de selección
+    faint: t.raised,      // fondos suaves (línea de comando)
+    blocked: t.blocked,
+    done: t.done,
+    working: t.working,
+  };
+}
+
+/** Raíz de cada rol: letra VT323, tamaño y color de fósforo. */
+export function root(el, size = 20) {
+  const c = C();
+  return el.font_family(UI_FONT).text_size(size).line_height(`${Math.round(size * 1.05)}px`).text_color(c.fg);
+}
+
+/** Palabra de estado para un agente, como en la maqueta. */
+export const WORD = { working: "TRAB", blocked: "BLOQ", done: "HECHO", idle: "--" };
+export const LONG = { working: "TRABAJANDO", blocked: "BLOQUEADO", done: "HECHO", idle: "INACTIVO" };
+
+/** [TRAB...] animado, [BLOQ] parpadeando, el resto fijo. Animaciones nativas. */
+export function statusTag(status, o = {}) {
+  if (!status) return div();
+  const c = C();
+  const word = o.long ? LONG[status] : WORD[status];
+  if (status === "working") {
+    const f = ["", ".", "..", "..."].map((d) => `[${word}${d}]${" ".repeat(3 - d.length)}`);
+    return div().flex_none().whitespace_nowrap().text_color(o.color ?? c.fg).frames(f, 350);
+  }
+  let el = div().flex_none().whitespace_nowrap().child(`[${word}]`);
+  if (status === "blocked") el = el.text_color(o.color ?? c.blocked).loop("opacity", { from: 0.15, to: 1, period: 900, easing: "linear" });
+  else if (status === "idle") el = el.text_color(o.color ?? c.dim);
+  else el = el.text_color(o.color ?? c.fg);
+  return el;
+}
+
+/** Sonidos propios del layout (no los avisos de herdr), respetando el interruptor de sonido. */
+export function sound(name) {
+  if (checking()) return;
+  if (settings()?.sounds?.enabled === false) return;
+  playSound(`${ASSETS}/sounds/${name}.mp3`);
+}
+
+/** Un control dentro de una barra que arrastra la ventana: la pulsación es suya. */
+export function own(el) {
+  return el.on_mouse_down("left", (_e, cx) => cx.stop_propagation());
+}
+
+export function find(node, id) {
+  if (node?.id === id) return node;
+  for (const ch of node?.children ?? []) {
+    const f = find(ch, id);
+    if (f) return f;
+  }
+  return null;
+}
+
+// La barra lateral es riel cuando es estrecha (igual que los mods de Herdr).
+export const RAIL = 58;
+export const narrow = () => (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
+export function toggleRail() {
+  const w = find(layout(), "sidebar")?.size?.px;
+  if (!narrow()) setShared("termlink.sidebar", w);
+  run("layout.resize", { id: "sidebar", px: narrow() ? (shared("termlink.sidebar") ?? 300) : RAIL });
+}
+
+/** Panel lateral de Archivos / Cambios (los mods de Herdr), como en el layout principal. */
+export function panelState() {
+  const root = layout();
+  const panel = find(root, "panel"), body = find(root, "panel-body");
+  return { open: panel && !panel.hidden ? body?.active ?? null : null };
+}
+export function togglePanel(id) {
+  if (panelState().open === id) run("layout.hide", { id: "panel" });
+  else { run("layout.select", { stack: "panel-body", child: id }); run("layout.show", { id: "panel" }); }
+}
+
+/** Dirección hex decorativa y estable para la fila n. */
+export const hex = (n) => "0x" + (0xf4a0 + n * 12).toString(16).toUpperCase();
+
+/** Carpeta con ~ en vez de la ruta de usuario. */
+export function short(cwd, home) {
+  if (!cwd) return "";
+  const norm = (s) => s.replace(/\\/g, "/");
+  const c = norm(cwd), h = norm(home ?? "");
+  if (h && c.toLowerCase() === h.toLowerCase()) return "~";
+  if (h && c.toLowerCase().startsWith(h.toLowerCase() + "/")) return "~" + c.slice(h.length);
+  return c;
+}
+
+export const visible = () => appWindow()?.visible !== false;
+
+/** La terminal que enseña el monitor, o null si está oculto. */
+export function monitorAddr() {
+  const root = layout();
+  const mon = find(root, "monitor");
+  if (!mon || mon.hidden) return null;
+  return find(root, "monitor-term")?.content?.terminal ?? null;
+}
+
+/** Enseña `address` en el monitor, o lo oculta con null. */
+export function showMonitor(address) {
+  run("layout.set", { layout: withMonitor(layout(), address) });
+}

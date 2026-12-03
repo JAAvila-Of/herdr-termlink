@@ -1,0 +1,78 @@
+// Cabecera: el rótulo TERMLINK que se teclea al arrancar, los contadores ▮▯
+// de agentes bloqueados y trabajando, la hora y los botones de ventana.
+
+import { div } from "gpui-kit";
+import { h_flex, v_flex } from "gpui-base";
+import { agents, spaces, run, window as appWindow, checking } from "herdr";
+import { C, root, own, sound } from "./kit.js";
+
+const TITLE = "HERDR INDUSTRIES (TM) TERMLINK PROTOCOL";
+const GRANTED = "ACCESO CONCEDIDO";
+
+const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+
+export default class Header {
+  init(_props, cx) {
+    this.now = new Date();
+    // Reloj: una vez por minuto, alineado al cambio de minuto.
+    const tick = (cx) => { this.now = new Date(); cx.notify(); };
+    cx.timer.after(60000 - (Date.now() % 60000) + 50, (cx) => { tick(cx); cx.timer.every(60000, tick); });
+
+    // Arranque: el rótulo se escribe letra a letra (solo estos segundos usan temporizador).
+    this.typed = checking() ? TITLE.length : 0;
+    this.sub = checking() ? "done" : "typing";
+    if (!checking()) {
+      const t = cx.timer.every(28, (cx) => {
+        this.typed++;
+        if (this.typed >= TITLE.length) {
+          t.cancel();
+          this.sub = "granted";
+          sound("boot");
+          cx.timer.after(2200, (cx) => { this.sub = "done"; cx.notify(); });
+        }
+        cx.notify();
+      });
+    }
+  }
+
+  gauge(label, n, blink) {
+    const c = C();
+    const cells = [0, 1, 2, 3].map((i) => {
+      let cell = div().id(`g-${label}-${i}`).w(12).h(13).bg(c.fg).opacity(i < n ? 1 : 0.14).transition("opacity", { duration: 450, delay: i * 70, easing: "ease-out" });
+      if (blink && i < n) cell = cell.loop("opacity", { from: 0.2, to: 1, period: 900, easing: "linear" });
+      return cell;
+    });
+    return h_flex().flex_none().gap(8).items_center().text_color(c.mid)
+      .child(label)
+      .child(h_flex().gap(2).p(1).border(1).border_color(c.mid).children(cells))
+      .when(n > 4, (el) => el.child(`+${n - 4}`));
+  }
+
+  render() {
+    const c = C();
+    const list = agents();
+    const blocked = list.filter((a) => a.status === "blocked").length;
+    const working = list.filter((a) => a.status === "working").length;
+    const space = spaces().find((s) => s.active);
+    const vault = (space?.machine ?? "local-01").toUpperCase();
+    const w = appWindow();
+
+    const title = TITLE.slice(0, this.typed) + (this.typed < TITLE.length ? "█" : "");
+    const subText = this.sub === "typing" ? "" : this.sub === "granted" ? `VAULT ${vault} · ${GRANTED}` : `VAULT ${vault} · ENTER COMMAND`;
+    let sub = div().text_size(17).text_color(c.mid).h(18).whitespace_nowrap().child(subText);
+    if (this.sub === "granted") sub = sub.text_color(c.fg);
+
+    const btn = (id, label, cmd) => own(div().id(id).px(4).text_color(c.mid).cursor_pointer()
+      .hover((s) => s.text_color(c.fg)).on_click(() => run(cmd))).child(label);
+
+    return root(h_flex().size_full().px(16).gap(22).items_center().border_b(1).border_color(c.line))
+      .child(v_flex().flex_1().min_w(0).overflow_hidden().child(div().whitespace_nowrap().child(title)).child(sub))
+      .child(this.gauge("BLOQUEADOS", blocked, true))
+      .child(this.gauge("TRABAJANDO", working, false))
+      .child(div().flex_none().text_color(c.mid).child(hhmm(this.now)))
+      .when(Boolean(w?.buttons), (el) => el.child(h_flex().flex_none().gap(4)
+        .child(btn("w-min", "[_]", "window.minimize"))
+        .child(btn("w-max", w.maximized ? "[▫]" : "[■]", "window.maximize"))
+        .child(btn("w-close", "[X]", "window.close"))));
+  }
+}

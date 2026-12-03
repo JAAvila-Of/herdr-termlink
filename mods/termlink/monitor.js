@@ -1,0 +1,44 @@
+// Cabecera del monitor: [◄][►] espacio · programa  [ESTADO] [IR] [X].
+// Debajo, el layout pone la terminal en vivo (nodo monitor-term).
+// ◄ ► recorren los agentes en curso; IR va a su panel y cierra el monitor; X lo cierra.
+
+import { div } from "gpui-kit";
+import { h_flex } from "gpui-base";
+import { agents, terminals, run } from "herdr";
+import { C, root, statusTag, sound, monitorAddr, showMonitor } from "./kit.js";
+import { enCurso, stepAddr, agentName, monitorable } from "./live.js";
+
+export default class Monitor {
+  init() { this.leaving = false; }
+
+  render(cx) {
+    const c = C();
+    const addr = monitorAddr();
+    const all = agents();
+    const a = all.find((x) => x.address === addr);
+
+    // Su terminal terminó: a la siguiente en curso o fuera. Fuera del render.
+    const alive = a || terminals().some((t) => t.address === addr);
+    if (addr && !alive && !this.leaving) {
+      this.leaving = true;
+      cx.timer.after(50, () => { this.leaving = false; showMonitor(stepAddr(monitorable(enCurso(all), null), null, 1)); });
+    }
+
+    const btn = (id, label, tip, act) => div().id(id).flex_none().px(2).text_color(c.mid).cursor_pointer()
+      .hover((s) => s.text_color(c.fg)).tooltip(tip)
+      .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); act(); }).child(label);
+    const go = (dir) => {
+      const next = stepAddr(monitorable(enCurso(agents()), addr), addr, dir);
+      if (next) showMonitor(next);
+    };
+    const who = a ? agentName(a) : addr ?? "";
+
+    return root(h_flex().size_full().px(8).gap(8).items_center().text_color(c.fg).border_b(1).border_color(c.line), 19)
+      .child(btn("mon-prev", "[◄]", "Anterior en curso", () => go(-1)))
+      .child(btn("mon-next", "[►]", "Siguiente en curso", () => go(1)))
+      .child(div().flex_1().min_w(0).truncate().child(who))
+      .when(Boolean(a?.status), (el) => el.child(statusTag(a.status)))
+      .when(Boolean(addr), (el) => el.child(btn("mon-go", "[IR]", "Ir a su panel", () => { showMonitor(null); run("agent.focus", { terminal: addr }); })))
+      .child(btn("mon-close", "[X]", "Cerrar monitor", () => showMonitor(null)));
+  }
+}

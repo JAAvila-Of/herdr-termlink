@@ -1,0 +1,208 @@
+{
+  "id": "root",
+  "type": "column",
+  "children": [
+    {
+      "id": "screen",
+      "type": "column",
+      "children": [
+        {
+          "id": "header",
+          "type": "block",
+          "content": {
+            "mod": "termlink",
+            "props": {
+              "role": "header"
+            }
+          },
+          "size": {
+            "px": 58
+          },
+          "background": {
+            "image": "mods/termlink/img/scanlines.png",
+            "fit": "cover"
+          },
+          "window_drag": true
+        },
+        {
+          "id": "body",
+          "type": "row",
+          "children": [
+            {
+              "id": "sidebar",
+              "type": "column",
+              "children": [
+                {
+                  "id": "tree",
+                  "type": "block",
+                  "content": {
+                    "mod": "termlink",
+                    "props": {
+                      "role": "tree"
+                    }
+                  }
+                }
+              ],
+              "size": {
+                "px": 300
+              },
+              "min": 58,
+              "max": 520,
+              "background": {
+                "image": "mods/termlink/img/scanlines.png",
+                "fit": "cover"
+              }
+            },
+            {
+              "id": "work-body",
+              "type": "row",
+              "children": [
+                {
+                  "id": "main",
+                  "type": "block",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "header": {
+                        "content": {
+                          "mod": "termlink",
+                          "props": {
+                            "role": "pane"
+                          }
+                        },
+                        "reveal": "always",
+                        "height": 26,
+                        "position": "top"
+                      },
+                      "background": "#00000000",
+                      "border": {
+                        "width": 1,
+                        "color": "border"
+                      },
+                      "focus": {
+                        "width": 2,
+                        "color": "accent"
+                      },
+                      "veil": 0.3499999940395355,
+                      "radius": 0,
+                      "gap": 12,
+                      "lone": true
+                    }
+                  }
+                },
+                {
+                  "id": "monitor",
+                  "type": "column",
+                  "children": [
+                    {
+                      "id": "monitor-head",
+                      "type": "block",
+                      "content": {
+                        "mod": "termlink",
+                        "props": {
+                          "role": "monitor"
+                        }
+                      },
+                      "size": {
+                        "px": 26
+                      }
+                    },
+                    {
+                      "id": "monitor-term",
+                      "type": "block",
+                      "content": {
+                        "terminal": "t7"
+                      }
+                    }
+                  ],
+                  "size": {
+                    "weight": 1
+                  },
+                  "min": 320,
+                  "hidden": true,
+                  "border": {
+                    "width": 1,
+                    "color": "border"
+                  }
+                },
+                {
+                  "id": "panel",
+                  "type": "column",
+                  "children": [
+                    {
+                      "id": "panel-body",
+                      "type": "stack",
+                      "children": [
+                        {
+                          "id": "files",
+                          "type": "block",
+                          "content": {
+                            "mod": "files"
+                          }
+                        },
+                        {
+                          "id": "changes",
+                          "type": "block",
+                          "content": {
+                            "mod": "changes"
+                          }
+                        }
+                      ],
+                      "active": "files"
+                    }
+                  ],
+                  "size": {
+                    "px": 368
+                  },
+                  "min": 280,
+                  "max": 900,
+                  "hidden": true,
+                  "border": {
+                    "width": 1,
+                    "color": "border"
+                  }
+                }
+              ],
+              "padding": [
+                16,
+                12
+              ],
+              "gap": 12
+            }
+          ]
+        },
+        {
+          "id": "cmd",
+          "type": "block",
+          "content": {
+            "mod": "termlink",
+            "props": {
+              "role": "cmd"
+            }
+          },
+          "size": {
+            "px": 32
+          }
+        }
+      ],
+      "resizable": false
+    }
+  ],
+  "background": "background",
+  "theme": "termlink",
+  "font": "PxPlus IBM VGA 8x16",
+  "font_size": 14.54539966583252,
+  "font_weight": 400,
+  "ui_font": "VT323",
+  "terminal_padding": [
+    10,
+    8
+  ],
+  "terminal_opacity": 0,
+  "titlebar": "none",
+  "traffic_lights": [
+    14,
+    18
+  ],
+  "preview": "layouts/termlink.svg"
+}

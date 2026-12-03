@@ -1,13 +1,32 @@
 // Lógica pura de EN CURSO y del monitor, sin imports para poder probarla con
 // node --test (mods/termlink/test/live.test.mjs).
 
-const PRIO = { blocked: 0, working: 1 };
+const PRIO = { blocked: 0, working: 1, done: 2 };
 
-/** Agentes trabajando o bloqueados: bloqueados primero, luego el cambio más reciente. */
+/** Bloqueados, trabajando y recién terminados ("done": herdr lo pasa a "idle"
+ *  cuando lo miras). Cada grupo en el orden de herdr, que no cambia con el estado. */
 export function enCurso(agents) {
-  return agents
-    .filter((a) => a.status in PRIO)
-    .sort((a, b) => PRIO[a.status] - PRIO[b.status] || b.seq - a.seq);
+  return agents.filter((a) => a.status in PRIO).sort((a, b) => PRIO[a.status] - PRIO[b.status]);
+}
+
+/** Los mismos que enCurso en el orden fijo de herdr: lo que recorren ◄ ►. */
+export function ronda(agents) {
+  return agents.filter((a) => a.status in PRIO);
+}
+
+const phase = (s) => (s === "working" || s === "blocked" ? "live" : s === "done" ? "done" : null);
+
+/** Desde cuándo está cada agente en curso (o terminado): trabajando ↔ bloqueado
+ *  no reinicia la cuenta; terminar sí. Devuelve un mapa nuevo. */
+export function nextSince(since, prev, agents, now) {
+  const out = new Map();
+  for (const a of agents) {
+    const p = phase(a.status);
+    if (!p) continue;
+    const same = since.has(a.address) && phase(prev?.get(a.address)) === p;
+    out.set(a.address, same ? since.get(a.address) : now);
+  }
+  return out;
 }
 
 /** La dirección siguiente (dir 1) o anterior (-1) con vuelta; sin actual, la primera. */

@@ -1,19 +1,18 @@
 // Barra lateral: el DIRECTORIO (espacio › pestaña › terminal) con la barra de
 // selección que se desliza, el REGISTRO de eventos de agentes y, cuando la
 // barra es estrecha, el riel de iniciales y estados. Entre el árbol y los
-// botones, EN CURSO: los agentes trabajando o bloqueados; un clic los abre en
-// el monitor (otra vez, lo cierra).
+// botones, EN CURSO: los agentes trabajando, bloqueados o recién terminados;
+// un clic los abre en el monitor (otra vez, lo cierra).
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { spaces, panes, agents, focused, run, home, openOverlay, checking } from "herdr";
-import { C, root, statusTag, sound, hex, narrow, toggleRail, togglePanel, panelState, visible, monitorAddr, showMonitor } from "./kit.js";
-import { enCurso, ago, agentName } from "./live.js";
+import { C, root, statusTag, sound, hex, narrow, toggleRail, togglePanel, panelState, visible, monitorAddr, showMonitor, closeMonitorOnBoot } from "./kit.js";
+import { enCurso, nextSince, ago, agentName } from "./live.js";
 
 const RH = 22;        // alto de fila del árbol
 const LOG_MAX = 5;
 const LIVE_ROWS = 6;  // filas visibles de EN CURSO; el resto con scroll
-const LIVE = new Set(["working", "blocked"]);
 
 const two = (n) => String(n).padStart(2, "0");
 const hhmm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
@@ -34,22 +33,19 @@ export default class Tree {
   init(_props, cx) {
     this.revealed = checking();
     this.prev = null;       // address -> status, para el registro
-    this.since = new Map(); // address -> ms desde que está trabajando o bloqueado
+    this.since = new Map(); // address -> ms desde que está en curso o terminó
     this.ticking = false;
     this.log = [];
     this.seq = 0;
     if (!this.revealed) cx.timer.after(1250, (cx) => { this.revealed = true; cx.notify(); });
+    closeMonitorOnBoot(cx);
   }
 
   // ---- registro de eventos
 
   track(cx) {
     const now = new Map(agents().map((a) => [a.address, a]));
-    for (const [addr, a] of now) {
-      if (!LIVE.has(a.status)) this.since.delete(addr);
-      else if (!this.since.has(addr) || this.prev?.get(addr) !== a.status) this.since.set(addr, Date.now());
-    }
-    for (const addr of this.since.keys()) if (!now.has(addr)) this.since.delete(addr);
+    this.since = nextSince(this.since, this.prev, [...now.values()], Date.now());
     if (!this.prev) {
       this.prev = new Map([...now].map(([k, a]) => [k, a.status]));
       this.push(cx, "sesión iniciada", "dim");
@@ -168,13 +164,14 @@ export default class Tree {
     }
     const rows = list.map((a) => {
       const on = a.address === shown;
+      const ink = on ? c.inv : a.status === "done" ? c.mid : c.fg;
       return h_flex().id(`live-${a.address}`).h(RH).px(4).gap(6).items_center().cursor_pointer()
-        .text_color(on ? c.inv : c.fg).when(on, (el) => el.bg(c.fg))
+        .text_color(ink).when(on, (el) => el.bg(c.fg))
         .hover((s) => (on ? s : s.bg(c.faint)))
         .tooltip(on ? "Cerrar monitor" : "Ver en el monitor")
         .on_click(() => { sound("tick"); showMonitor(on ? null : a.address); })
         .child(div().flex_1().min_w(0).truncate().child(agentName(a)))
-        .child(statusTag(a.status, on ? { color: c.inv } : {}))
+        .child(statusTag(a.status, { color: a.status === "blocked" && !on ? undefined : ink }))
         .child(div().flex_none().w(40).text_color(on ? c.inv : c.mid).child(ago(t - (this.since.get(a.address) ?? t))));
     });
     return v_flex().flex_none().gap(2)

@@ -1,21 +1,48 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enCurso, stepAddr, ago, withMonitor, agentName, monitorable } from "../live.js";
+import { enCurso, ronda, nextSince, stepAddr, ago, withMonitor, agentName, monitorable } from "../live.js";
 
 const ag = (address, status, seq = 0) => ({ address, status, seq });
 const lista = [ag("t1", "idle"), ag("t2", "working", 5), ag("t3", "blocked", 1), ag("t4", "working", 9), ag("t5", "done")];
 
-test("enCurso: solo trabajando o bloqueados, bloqueados primero y luego los más recientes", () => {
-  assert.deepEqual(enCurso(lista).map((a) => a.address), ["t3", "t4", "t2"]);
+test("enCurso: bloqueados, trabajando y recién terminados, cada grupo en el orden de herdr", () => {
+  assert.deepEqual(enCurso(lista).map((a) => a.address), ["t3", "t2", "t4", "t5"]);
+});
+
+test("enCurso no reordena por seq: el orden no salta cuando cambia un estado", () => {
+  const l = [ag("t2", "working", 99), ag("t4", "working", 1)];
+  assert.deepEqual(enCurso(l).map((a) => a.address), ["t2", "t4"]);
+});
+
+test("ronda: los mismos que enCurso pero en el orden fijo de herdr, para ◄ ►", () => {
+  assert.deepEqual(ronda(lista).map((a) => a.address), ["t2", "t3", "t4", "t5"]);
+});
+
+test("nextSince: el tiempo sigue al pasar de trabajando a bloqueado", () => {
+  const s1 = nextSince(new Map(), null, [ag("t2", "working")], 1000);
+  const s2 = nextSince(s1, new Map([["t2", "working"]]), [ag("t2", "blocked")], 5000);
+  assert.equal(s2.get("t2"), 1000);
+  const s3 = nextSince(s2, new Map([["t2", "blocked"]]), [ag("t2", "working")], 9000);
+  assert.equal(s3.get("t2"), 1000);
+});
+
+test("nextSince: al terminar cuenta desde que terminó; inactivos y cerrados salen", () => {
+  const s1 = new Map([["t2", 1000], ["t9", 1000]]);
+  const s2 = nextSince(s1, new Map([["t2", "working"], ["t9", "working"]]), [ag("t2", "done")], 7000);
+  assert.equal(s2.get("t2"), 7000);
+  assert.equal(s2.has("t9"), false);
+  const s3 = nextSince(s2, new Map([["t2", "done"]]), [ag("t2", "idle")], 8000);
+  assert.equal(s3.has("t2"), false);
+  assert.equal(s1.get("t2"), 1000, "no toca el mapa de entrada");
 });
 
 test("stepAddr recorre con vuelta y arranca por la primera", () => {
-  const l = enCurso(lista);
-  assert.equal(stepAddr(l, "t4", 1), "t2");
-  assert.equal(stepAddr(l, "t2", 1), "t3");
-  assert.equal(stepAddr(l, "t3", -1), "t2");
-  assert.equal(stepAddr(l, "zz", 1), "t3");
-  assert.equal(stepAddr(l, null, 1), "t3");
+  const l = ronda(lista);
+  assert.equal(stepAddr(l, "t4", 1), "t5");
+  assert.equal(stepAddr(l, "t5", 1), "t2");
+  assert.equal(stepAddr(l, "t2", -1), "t5");
+  assert.equal(stepAddr(l, "zz", 1), "t2");
+  assert.equal(stepAddr(l, null, 1), "t2");
   assert.equal(stepAddr([], "t1", 1), null);
 });
 

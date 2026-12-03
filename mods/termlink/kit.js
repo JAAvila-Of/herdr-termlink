@@ -113,6 +113,17 @@ export function monitorAddr() {
   return find(root, "monitor-term")?.content?.terminal ?? null;
 }
 
+// Estado del módulo: se evalúa una vez por arranque de herdr (o versión del mod).
+let booted = false;
+
+/** Al arrancar, el monitor empieza cerrado: la dirección guardada puede ser ya
+ *  otra terminal. Lo llama la barra lateral en init. */
+export function closeMonitorOnBoot(cx) {
+  if (booted || checking()) return;
+  booted = true;
+  if (monitorAddr()) cx.timer.after(50, () => showMonitor(null));
+}
+
 /** Enseña `address` en el monitor, o lo oculta con null. */
 export function showMonitor(address) {
   run("layout.set", { layout: withMonitor(layout(), address) });

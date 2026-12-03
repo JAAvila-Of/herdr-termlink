@@ -111,7 +111,7 @@
                       "id": "monitor-term",
                       "type": "block",
                       "content": {
-                        "terminal": "t7"
+                        "terminal": "t5"
                       }
                     }
                   ],

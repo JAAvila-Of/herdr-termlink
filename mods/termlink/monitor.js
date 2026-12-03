@@ -1,12 +1,12 @@
 // Cabecera del monitor: [◄][►] espacio · programa  [ESTADO] [IR] [X].
 // Debajo, el layout pone la terminal en vivo (nodo monitor-term).
-// ◄ ► recorren los agentes en curso; IR va a su panel y cierra el monitor; X lo cierra.
+// ◄ ► recorren los agentes en curso o recién terminados, en orden fijo; IR va a su panel y cierra el monitor; X lo cierra.
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { agents, terminals, run } from "herdr";
 import { C, root, statusTag, sound, monitorAddr, showMonitor } from "./kit.js";
-import { enCurso, stepAddr, agentName, monitorable } from "./live.js";
+import { ronda, stepAddr, agentName, monitorable } from "./live.js";
 
 export default class Monitor {
   init() { this.leaving = false; }
@@ -21,14 +21,14 @@ export default class Monitor {
     const alive = a || terminals().some((t) => t.address === addr);
     if (addr && !alive && !this.leaving) {
       this.leaving = true;
-      cx.timer.after(50, () => { this.leaving = false; showMonitor(stepAddr(monitorable(enCurso(all), null), null, 1)); });
+      cx.timer.after(50, () => { this.leaving = false; showMonitor(stepAddr(monitorable(ronda(all), null), null, 1)); });
     }
 
     const btn = (id, label, tip, act) => div().id(id).flex_none().px(2).text_color(c.mid).cursor_pointer()
       .hover((s) => s.text_color(c.fg)).tooltip(tip)
       .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); act(); }).child(label);
     const go = (dir) => {
-      const next = stepAddr(monitorable(enCurso(agents()), addr), addr, dir);
+      const next = stepAddr(monitorable(ronda(agents()), addr), addr, dir);
       if (next) showMonitor(next);
     };
     const who = a ? agentName(a) : addr ?? "";

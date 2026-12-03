@@ -23,3 +23,12 @@ Final: minor (deferred): si herdr se cierra con el monitor abierto, al abrir mue
 Final: minor (deferred): posible reintento cada 50 ms si layout.set fallase sin cambiar el layout.
 Posterior: terminales a IBM Plex Mono 17 px (400/600) a petición del usuario — negrita sintética de PxPlus ilegible.
 Posterior: Plex Mono bajada a 14 px — a 17 el usuario perdía el hilo y lo veía grande.
+
+## 2026-12-03 — arreglos aplazados y "recién terminados"
+
+- ◄ ► recorren en el orden fijo de herdr (`ronda`); la lista EN CURSO ya no ordena por `seq`.
+- El tiempo no se reinicia al pasar de trabajando a bloqueado (`nextSince`); terminar sí lo reinicia.
+- Al arrancar herdr (o recargar el mod) el monitor empieza cerrado (`closeMonitorOnBoot`, en init de la barra).
+- EN CURSO incluye los terminados (`done`) en color secundario, hasta que los miras y herdr los pasa a `idle`.
+  Verlos en el monitor cuenta como mirarlos.
+- Sigue pendiente: posible reintento cada 50 ms si `layout.set` falla con el monitor en una terminal ya cerrada.

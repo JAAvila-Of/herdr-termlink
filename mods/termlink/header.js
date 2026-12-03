@@ -4,7 +4,8 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, spaces, run, window as appWindow, checking } from "herdr";
-import { C, root, own, sound } from "./kit.js";
+import { C, root, own, sound, showMonitor } from "./kit.js";
+import { openTarget } from "./live.js";
 
 const TITLE = "HERDR INDUSTRIES (TM) TERMLINK PROTOCOL";
 const GRANTED = "ACCESO CONCEDIDO";
@@ -35,17 +36,23 @@ export default class Header {
     }
   }
 
-  gauge(label, n, blink) {
+  gauge(label, n, blink, open) {
     const c = C();
     const cells = [0, 1, 2, 3].map((i) => {
       let cell = div().id(`g-${label}-${i}`).w(12).h(13).bg(c.fg).opacity(i < n ? 1 : 0.14).transition("opacity", { duration: 450, delay: i * 70, easing: "ease-out" });
       if (blink && i < n) cell = cell.loop("opacity", { from: 0.2, to: 1, period: 900, easing: "linear" });
       return cell;
     });
-    return h_flex().flex_none().gap(8).items_center().text_color(c.mid)
-      .child(label)
-      .child(h_flex().gap(2).p(1).border(1).border_color(c.mid).children(cells))
+    const alert = blink && n > 0;
+    let name = div().child(label);
+    if (alert) name = name.text_color(c.blocked).loop("opacity", { from: 0.35, to: 1, period: 900, easing: "linear" });
+    const g = h_flex().id(`gauge-${label}`).flex_none().gap(8).items_center().text_color(c.mid)
+      .child(name)
+      .child(h_flex().gap(2).p(1).border(1).border_color(alert ? c.blocked : c.mid).children(cells))
       .when(n > 4, (el) => el.child(`+${n - 4}`));
+    if (!alert || !open) return g;
+    return own(g.cursor_pointer().tooltip("Ver la bloqueada en el monitor (Ctrl+Shift+M)")
+      .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); open(); }));
   }
 
   render() {
@@ -67,7 +74,7 @@ export default class Header {
 
     return root(h_flex().size_full().px(16).gap(22).items_center().border_b(1).border_color(c.line))
       .child(v_flex().flex_1().min_w(0).overflow_hidden().child(div().whitespace_nowrap().child(title)).child(sub))
-      .child(this.gauge("BLOQUEADOS", blocked, true))
+      .child(this.gauge("BLOQUEADOS", blocked, true, () => { const t = openTarget(list); if (t) showMonitor(t); }))
       .child(this.gauge("TRABAJANDO", working, false))
       .child(div().flex_none().text_color(c.mid).child(hhmm(this.now)))
       .when(Boolean(w?.buttons), (el) => el.child(h_flex().flex_none().gap(4)

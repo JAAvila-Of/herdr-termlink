@@ -4,8 +4,8 @@
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { agents, terminals, run } from "herdr";
-import { C, root, statusTag, sound, monitorAddr, showMonitor } from "./kit.js";
+import { agents, terminals } from "herdr";
+import { C, root, statusTag, sound, monitorAddr, showMonitor, stepMonitor, goToMonitored } from "./kit.js";
 import { ronda, stepAddr, agentName, monitorable } from "./live.js";
 
 export default class Monitor {
@@ -27,18 +27,14 @@ export default class Monitor {
     const btn = (id, label, tip, act) => div().id(id).flex_none().px(2).text_color(c.mid).cursor_pointer()
       .hover((s) => s.text_color(c.fg)).tooltip(tip)
       .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); act(); }).child(label);
-    const go = (dir) => {
-      const next = stepAddr(monitorable(ronda(agents()), addr), addr, dir);
-      if (next) showMonitor(next);
-    };
     const who = a ? agentName(a) : addr ?? "";
 
     return root(h_flex().size_full().px(8).gap(8).items_center().text_color(c.fg).border_b(1).border_color(c.line), 19)
-      .child(btn("mon-prev", "[◄]", "Anterior en curso", () => go(-1)))
-      .child(btn("mon-next", "[►]", "Siguiente en curso", () => go(1)))
+      .child(btn("mon-prev", "[◄]", "Anterior en curso (Alt+Shift+←)", () => stepMonitor(-1)))
+      .child(btn("mon-next", "[►]", "Siguiente en curso (Alt+Shift+→)", () => stepMonitor(1)))
       .child(div().flex_1().min_w(0).truncate().child(who))
       .when(Boolean(a?.status), (el) => el.child(statusTag(a.status)))
-      .when(Boolean(addr), (el) => el.child(btn("mon-go", "[IR]", "Ir a su panel", () => { showMonitor(null); run("agent.focus", { terminal: addr }); })))
-      .child(btn("mon-close", "[X]", "Cerrar monitor", () => showMonitor(null)));
+      .when(Boolean(addr), (el) => el.child(btn("mon-go", "[IR]", "Ir a su panel (Ctrl+Shift+I)", goToMonitored)))
+      .child(btn("mon-close", "[X]", "Cerrar monitor (Ctrl+Shift+M)", () => showMonitor(null)));
   }
 }

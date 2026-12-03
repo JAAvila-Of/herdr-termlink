@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enCurso, ronda, nextSince, stepAddr, ago, withMonitor, agentName, monitorable } from "../live.js";
+import { enCurso, ronda, nextSince, openTarget, toggleTarget, stepAddr, ago, withMonitor, agentName, monitorable } from "../live.js";
 
 const ag = (address, status, seq = 0) => ({ address, status, seq });
 const lista = [ag("t1", "idle"), ag("t2", "working", 5), ag("t3", "blocked", 1), ag("t4", "working", 9), ag("t5", "done")];
@@ -94,4 +94,18 @@ test("monitorable quita la terminal que ya tienes delante, salvo que sea la most
   assert.deepEqual(monitorable([a, b], "t1").map((x) => x.address), ["t1", "t2"]);
   assert.deepEqual(monitorable([a], null).map((x) => x.address), ["t1"]);
   assert.equal(stepAddr(monitorable([a, b, c], "t3"), "t3", 1), "t2");
+});
+
+test("openTarget: la primera bloqueada que no tienes delante; si no hay, la primera en curso", () => {
+  const f = (address, status, focused = false) => ({ address, status, focused });
+  assert.equal(openTarget([f("t1", "working"), f("t2", "blocked", true), f("t3", "blocked")]), "t3");
+  assert.equal(openTarget([f("t1", "idle"), f("t2", "working"), f("t3", "done")]), "t2");
+  assert.equal(openTarget([f("t1", "blocked", true)]), "t1");
+  assert.equal(openTarget([f("t1", "idle")]), null);
+});
+
+test("toggleTarget: cierra si el monitor está abierto, si no abre openTarget", () => {
+  const l = [{ address: "t1", status: "working", focused: false }];
+  assert.equal(toggleTarget(l, "t9"), null);
+  assert.equal(toggleTarget(l, null), "t1");
 });

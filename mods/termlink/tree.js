@@ -6,8 +6,8 @@
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { spaces, panes, agents, focused, run, home, openOverlay, checking } from "herdr";
-import { C, root, statusTag, sound, hex, narrow, toggleRail, togglePanel, panelState, visible, monitorAddr, showMonitor, closeMonitorOnBoot } from "./kit.js";
+import { spaces, panes, agents, focused, run, home, openOverlay, checking, nextCommand } from "herdr";
+import { C, root, statusTag, sound, hex, narrow, toggleRail, togglePanel, panelState, visible, monitorAddr, showMonitor, closeMonitorOnBoot, monitorCommand } from "./kit.js";
 import { enCurso, nextSince, ago, agentName } from "./live.js";
 
 const RH = 22;        // alto de fila del árbol
@@ -39,6 +39,8 @@ export default class Tree {
     this.seq = 0;
     if (!this.revealed) cx.timer.after(1250, (cx) => { this.revealed = true; cx.notify(); });
     closeMonitorOnBoot(cx);
+    // Teclas del monitor (keys.json, layout:termlink). Solo escucha esta copia.
+    if (!checking()) cx.spawn(async () => { for (;;) monitorCommand(await nextCommand()); });
   }
 
   // ---- registro de eventos

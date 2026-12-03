@@ -1,8 +1,8 @@
 // TermLink: piezas comunes a todos los roles (colores, letra, estados, sonidos).
 
 import { div } from "gpui-kit";
-import { theme, settings, playSound, checking, layout, shared, setShared, run, window as appWindow } from "herdr";
-import { withMonitor } from "./live.js";
+import { theme, settings, playSound, checking, layout, shared, setShared, run, agents, window as appWindow } from "herdr";
+import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget } from "./live.js";
 
 export const UI_FONT = "VT323";
 export const ASSETS = "mods/termlink";
@@ -127,4 +127,27 @@ export function closeMonitorOnBoot(cx) {
 /** Enseña `address` en el monitor, o lo oculta con null. */
 export function showMonitor(address) {
   run("layout.set", { layout: withMonitor(layout(), address) });
+}
+
+/** ◄ (-1) / ► (1): la anterior o siguiente en el monitor; cerrado, lo abre. */
+export function stepMonitor(dir) {
+  const addr = monitorAddr();
+  const next = addr ? stepAddr(monitorable(ronda(agents()), addr), addr, dir) : openTarget(agents());
+  if (next) showMonitor(next);
+}
+
+/** IR: al panel de la terminal del monitor, y lo cierra. */
+export function goToMonitored() {
+  const addr = monitorAddr();
+  if (!addr) return;
+  showMonitor(null);
+  run("agent.focus", { terminal: addr });
+}
+
+/** Teclas del layout (keys.json, sección layout:termlink → "termlink.<orden>"). */
+export function monitorCommand(cmd) {
+  if (cmd === "monitor") showMonitor(toggleTarget(agents(), monitorAddr()));
+  else if (cmd === "prev") stepMonitor(-1);
+  else if (cmd === "next") stepMonitor(1);
+  else if (cmd === "ir") goToMonitored();
 }

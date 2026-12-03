@@ -67,3 +67,15 @@ export function monitorable(list, current) {
   const rest = list.filter((a) => !a.focused || a.address === current);
   return rest.length ? rest : list;
 }
+
+/** Qué abrir en el monitor: la primera bloqueada que no tienes delante, o la
+ *  primera en curso (orden de ronda). null si no hay nada. */
+export function openTarget(agents) {
+  const l = monitorable(ronda(agents), null);
+  return (l.find((a) => a.status === "blocked") ?? l[0])?.address ?? null;
+}
+
+/** Ctrl+Shift+M: con el monitor abierto lo cierra (null); cerrado, abre openTarget. */
+export function toggleTarget(agents, current) {
+  return current ? null : openTarget(agents);
+}

@@ -6,12 +6,24 @@ const PRIO = { blocked: 0, working: 1, done: 2 };
 /** Bloqueados, trabajando y recién terminados ("done": herdr lo pasa a "idle"
  *  cuando lo miras). Cada grupo en el orden de herdr, que no cambia con el estado. */
 export function enCurso(agents) {
-  return agents.filter((a) => a.status in PRIO).sort((a, b) => PRIO[a.status] - PRIO[b.status]);
+  return agents.filter((a) => !a.pinned && a.status in PRIO).sort((a, b) => PRIO[a.status] - PRIO[b.status]);
 }
 
-/** Los mismos que enCurso en el orden fijo de herdr: lo que recorren ◄ ►. */
+/** Las fijadas (terminal.pin), estén como estén, en el orden de herdr. */
+export function fijados(agents) {
+  return agents.filter((a) => a.pinned);
+}
+
+/** Lo que recorren ◄ ►, en orden fijo: las fijadas y luego las en curso (sin repetir). */
 export function ronda(agents) {
-  return agents.filter((a) => a.status in PRIO);
+  return [...fijados(agents), ...agents.filter((a) => !a.pinned && a.status in PRIO)];
+}
+
+/** Ctrl+Shift+A: la terminal en la que estás y su nuevo estado de fijada.
+ *  null si no es un agente (herdr solo fija agentes). */
+export function pinTarget(agents, focus) {
+  const a = focus?.terminal && agents.find((x) => x.address === focus.terminal);
+  return a ? { terminal: a.address, pinned: !a.pinned } : null;
 }
 
 const phase = (s) => (s === "working" || s === "blocked" ? "live" : s === "done" ? "done" : null);

@@ -33,3 +33,4 @@ Posterior: Plex Mono bajada a 14 px — a 17 el usuario perdía el hilo y lo ve�
   Verlos en el monitor cuenta como mirarlos.
 - Sigue pendiente: posible reintento cada 50 ms si `layout.set` falla con el monitor en una terminal ya cerrada.
 - Teclas del monitor y contador BLOQUEADOS pulsable (ver AGENTS.local.md). Probado con `herdr-app do termlink.*`.
+- FIJADOS: terminales fijadas (terminal.pin) siempre a la vista; Ctrl+Shift+A y [*] en el monitor. Sin probar en la app (no se cambió el layout del usuario).

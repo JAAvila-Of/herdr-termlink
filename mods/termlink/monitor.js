@@ -1,11 +1,11 @@
-// Cabecera del monitor: [◄][►] espacio · programa  [ESTADO] [IR] [X].
+// Cabecera del monitor: [◄][►] espacio · programa  [ESTADO] [*] [IR] [X].
 // Debajo, el layout pone la terminal en vivo (nodo monitor-term).
 // ◄ ► recorren los agentes en curso o recién terminados, en orden fijo; IR va a su panel y cierra el monitor; X lo cierra.
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { agents, terminals } from "herdr";
-import { C, root, statusTag, sound, monitorAddr, showMonitor, stepMonitor, goToMonitored } from "./kit.js";
+import { C, root, statusTag, sound, monitorAddr, showMonitor, stepMonitor, goToMonitored, pin } from "./kit.js";
 import { ronda, stepAddr, agentName, monitorable } from "./live.js";
 
 export default class Monitor {
@@ -34,6 +34,8 @@ export default class Monitor {
       .child(btn("mon-next", "[►]", "Siguiente en curso (Alt+Shift+→)", () => stepMonitor(1)))
       .child(div().flex_1().min_w(0).truncate().child(who))
       .when(Boolean(a?.status), (el) => el.child(statusTag(a.status)))
+      .when(Boolean(a), (el) => el.child(btn("mon-pin", "[*]", a.pinned ? "Soltar (Ctrl+Shift+A)" : "Fijar: siempre a la vista (Ctrl+Shift+A)",
+        () => pin({ terminal: a.address, pinned: !a.pinned })).when(a.pinned, (b) => b.text_color(c.fg))))
       .when(Boolean(addr), (el) => el.child(btn("mon-go", "[IR]", "Ir a su panel (Ctrl+Shift+I)", goToMonitored)))
       .child(btn("mon-close", "[X]", "Cerrar monitor (Ctrl+Shift+M)", () => showMonitor(null)));
   }

@@ -1,8 +1,8 @@
 // TermLink: piezas comunes a todos los roles (colores, letra, estados, sonidos).
 
 import { div } from "gpui-kit";
-import { theme, settings, playSound, checking, layout, shared, setShared, run, agents, window as appWindow } from "herdr";
-import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget } from "./live.js";
+import { theme, settings, playSound, checking, layout, shared, setShared, run, agents, focused, window as appWindow } from "herdr";
+import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget } from "./live.js";
 
 export const UI_FONT = "VT323";
 export const ASSETS = "mods/termlink";
@@ -150,4 +150,10 @@ export function monitorCommand(cmd) {
   else if (cmd === "prev") stepMonitor(-1);
   else if (cmd === "next") stepMonitor(1);
   else if (cmd === "ir") goToMonitored();
+  else if (cmd === "fijar") pin(pinTarget(agents(), focused()));
+}
+
+/** Fija o suelta una terminal ({terminal, pinned} o null para nada). */
+export function pin(target) {
+  if (target) run("terminal.pin", target);
 }

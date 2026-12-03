@@ -1,18 +1,20 @@
 // Barra lateral: el DIRECTORIO (espacio › pestaña › terminal) con la barra de
 // selección que se desliza, el REGISTRO de eventos de agentes y, cuando la
 // barra es estrecha, el riel de iniciales y estados. Entre el árbol y los
-// botones, EN CURSO: los agentes trabajando, bloqueados o recién terminados;
-// un clic los abre en el monitor (otra vez, lo cierra).
+// botones, FIJADOS (terminal.pin, siempre a la vista aunque estén paradas) y
+// EN CURSO (trabajando, bloqueados o recién terminados); un clic los abre en el
+// monitor (otra vez, lo cierra).
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { spaces, panes, agents, focused, run, home, openOverlay, checking, nextCommand } from "herdr";
 import { C, root, statusTag, sound, hex, narrow, toggleRail, togglePanel, panelState, visible, monitorAddr, showMonitor, closeMonitorOnBoot, monitorCommand } from "./kit.js";
-import { enCurso, nextSince, ago, agentName } from "./live.js";
+import { enCurso, fijados, nextSince, ago, agentName } from "./live.js";
 
 const RH = 22;        // alto de fila del árbol
 const LOG_MAX = 5;
 const LIVE_ROWS = 6;  // filas visibles de EN CURSO; el resto con scroll
+const PIN_ROWS = 4;   // filas visibles de FIJADOS
 
 const two = (n) => String(n).padStart(2, "0");
 const hhmm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
@@ -154,33 +156,44 @@ export default class Tree {
       }));
   }
 
-  liveView(cx) {
+  /** Una fila de agente: nombre, estado y tiempo; la del monitor, invertida. */
+  agentRow(a, shown, t) {
     const c = C();
-    const list = enCurso(agents());
+    const on = a.address === shown;
+    const ink = on ? c.inv : a.status === "done" || a.status === "idle" ? c.mid : c.fg;
+    const since = this.since.get(a.address);
+    return h_flex().id(`live-${a.address}`).h(RH).px(4).gap(6).items_center().cursor_pointer()
+      .text_color(ink).when(on, (el) => el.bg(c.fg))
+      .hover((s) => (on ? s : s.bg(c.faint)))
+      .tooltip(on ? "Cerrar monitor" : "Ver en el monitor")
+      .on_click(() => { sound("tick"); showMonitor(on ? null : a.address); })
+      .child(div().flex_1().min_w(0).truncate().child(agentName(a)))
+      .child(statusTag(a.status, { color: a.status === "blocked" && !on ? undefined : ink }))
+      .child(div().flex_none().w(40).text_color(on ? c.inv : c.mid).child(since == null ? "" : ago(t - since)));
+  }
+
+  section(id, title, list, max, empty) {
+    const c = C();
     const shown = monitorAddr();
     const t = Date.now();
-    // Refresca los "2m" cada 30 s, solo con algo en curso y la ventana visible.
-    if (list.length && !this.ticking && visible() && cx?.timer) {
+    return v_flex().flex_none().gap(2)
+      .child(div().text_color(c.mid).child(`> ${title}${list.length ? ` (${list.length})` : ""}`))
+      .child(list.length
+        ? div().id(`${id}-scroll`).max_h(max * RH).overflow_y_scrollbar().child(v_flex().children(list.map((a) => this.agentRow(a, shown, t))))
+        : div().px(4).text_color(c.dim).child(empty));
+  }
+
+  liveView(cx) {
+    const all = agents();
+    const pins = fijados(all), list = enCurso(all);
+    // Refresca los "2m" cada 30 s, solo con algo que cuente y la ventana visible.
+    if (this.since.size && !this.ticking && visible() && cx?.timer) {
       this.ticking = true;
       cx.timer.after(30000, (cx) => { this.ticking = false; cx.notify(); });
     }
-    const rows = list.map((a) => {
-      const on = a.address === shown;
-      const ink = on ? c.inv : a.status === "done" ? c.mid : c.fg;
-      return h_flex().id(`live-${a.address}`).h(RH).px(4).gap(6).items_center().cursor_pointer()
-        .text_color(ink).when(on, (el) => el.bg(c.fg))
-        .hover((s) => (on ? s : s.bg(c.faint)))
-        .tooltip(on ? "Cerrar monitor" : "Ver en el monitor")
-        .on_click(() => { sound("tick"); showMonitor(on ? null : a.address); })
-        .child(div().flex_1().min_w(0).truncate().child(agentName(a)))
-        .child(statusTag(a.status, { color: a.status === "blocked" && !on ? undefined : ink }))
-        .child(div().flex_none().w(40).text_color(on ? c.inv : c.mid).child(ago(t - (this.since.get(a.address) ?? t))));
-    });
-    return v_flex().flex_none().gap(2)
-      .child(div().text_color(c.mid).child(`> EN CURSO${list.length ? ` (${list.length})` : ""}`))
-      .child(list.length
-        ? div().id("live-scroll").max_h(LIVE_ROWS * RH).overflow_y_scrollbar().child(v_flex().children(rows))
-        : div().px(4).text_color(c.dim).child("sin actividad"));
+    return v_flex().flex_none().gap(10)
+      .when(pins.length > 0, (el) => el.child(this.section("pin", "FIJADOS", pins, PIN_ROWS, "")))
+      .child(this.section("live", "EN CURSO", list, LIVE_ROWS, "sin actividad"));
   }
 
   footer() {

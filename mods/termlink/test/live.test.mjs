@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enCurso, ronda, nextSince, openTarget, toggleTarget, stepAddr, ago, withMonitor, agentName, monitorable } from "../live.js";
+import { enCurso, fijados, pinTarget, ronda, nextSince, openTarget, toggleTarget, stepAddr, ago, withMonitor, agentName, monitorable } from "../live.js";
 
 const ag = (address, status, seq = 0) => ({ address, status, seq });
 const lista = [ag("t1", "idle"), ag("t2", "working", 5), ag("t3", "blocked", 1), ag("t4", "working", 9), ag("t5", "done")];
@@ -108,4 +108,28 @@ test("toggleTarget: cierra si el monitor está abierto, si no abre openTarget", 
   const l = [{ address: "t1", status: "working", focused: false }];
   assert.equal(toggleTarget(l, "t9"), null);
   assert.equal(toggleTarget(l, null), "t1");
+});
+
+const pin = (address, status, pinned = false, focused = false) => ({ address, status, pinned, focused });
+
+test("fijados: las fijadas en el orden de herdr, estén como estén", () => {
+  const l = [pin("t1", "idle", true), pin("t2", "working"), pin("t3", null, true), pin("t4", "blocked", true)];
+  assert.deepEqual(fijados(l).map((a) => a.address), ["t1", "t3", "t4"]);
+});
+
+test("enCurso no repite las fijadas", () => {
+  const l = [pin("t1", "working", true), pin("t2", "working")];
+  assert.deepEqual(enCurso(l).map((a) => a.address), ["t2"]);
+});
+
+test("ronda: primero las fijadas (aunque estén paradas) y luego las en curso", () => {
+  const l = [pin("t1", "working"), pin("t2", "idle", true), pin("t3", "idle"), pin("t4", "done", true), pin("t5", "blocked")];
+  assert.deepEqual(ronda(l).map((a) => a.address), ["t2", "t4", "t1", "t5"]);
+});
+
+test("pinTarget: la terminal en la que estás y si hay que fijarla o soltarla", () => {
+  assert.deepEqual(pinTarget([pin("t1", "idle"), pin("t2", "working", false, true)], { terminal: "t2" }), { terminal: "t2", pinned: true });
+  assert.deepEqual(pinTarget([pin("t2", "working", true, true)], { terminal: "t2" }), { terminal: "t2", pinned: false });
+  assert.equal(pinTarget([pin("t2", "idle")], { terminal: "t9" }), null, "no es un agente");
+  assert.equal(pinTarget([pin("t2", "idle")], null), null);
 });

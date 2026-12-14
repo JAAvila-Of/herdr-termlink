@@ -91,9 +91,12 @@ export function install({ home = herdrHome(), layout = false, log = console.log 
   mirror(path.join(REPO, "mods", NAME), path.join(home, "mods", NAME), (m) => log(`mod      ${m}`));
   for (const t of themes()) if (copyIfChanged(path.join(REPO, "themes", t), path.join(home, "themes", t))) log(`tema     ${t}`);
 
+  // La vista previa del selector es del repo y se copia siempre; el layout, solo si falta.
+  const svg = `${NAME}.svg`;
+  if (copyIfChanged(path.join(REPO, "layouts", svg), path.join(home, "layouts", svg))) log(`layout   ${svg}`);
   const layoutDst = path.join(home, "layouts", `${NAME}.json`);
   if (layout || !fs.existsSync(layoutDst)) {
-    for (const f of [`${NAME}.json`, `${NAME}.svg`]) if (copyIfChanged(path.join(REPO, "layouts", f), path.join(home, "layouts", f))) log(`layout   ${f}`);
+    if (copyIfChanged(path.join(REPO, "layouts", `${NAME}.json`), layoutDst)) log(`layout   ${NAME}.json`);
   } else {
     const ours = JSON.parse(fs.readFileSync(path.join(REPO, "layouts", `${NAME}.json`), "utf8"));
     const { layout: merged, changed } = withOptions(JSON.parse(fs.readFileSync(layoutDst, "utf8")), ours.options);

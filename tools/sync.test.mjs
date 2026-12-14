@@ -54,12 +54,15 @@ test("install: copia mod, temas y layout en un herdr vacío, y respeta el layout
     // Lo que genera herdr dentro del mod sobrevive; lo que sobra se borra.
     fs.writeFileSync(path.join(home, "mods/termlink-protocol/herdr.d.ts"), "//");
     fs.writeFileSync(path.join(home, "mods/termlink-protocol/viejo.js"), "//");
+    // La vista previa del selector es del repo: se repone aunque el layout ya esté.
+    fs.rmSync(path.join(home, "layouts/termlink-protocol.svg"));
     install({ home, log: () => {} });
     // Solo se le llevan las opciones (Ajustes > Aspecto); lo demás sigue siendo suyo.
     const repoOpts = JSON.parse(fs.readFileSync(path.join(REPO, "layouts/termlink-protocol.json"), "utf8")).options;
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, "layouts/termlink-protocol.json"), "utf8")), { mio: true, options: repoOpts });
     assert.ok(fs.existsSync(path.join(home, "mods/termlink-protocol/herdr.d.ts")));
     assert.ok(!fs.existsSync(path.join(home, "mods/termlink-protocol/viejo.js")));
+    assert.ok(fs.existsSync(path.join(home, "layouts/termlink-protocol.svg")));
   } finally {
     fs.rmSync(home, { recursive: true, force: true });
   }

@@ -28,13 +28,16 @@ export function agentEntry(a) {
 
 /** Filas de un proyecto abierto: { kind: "tab" | "pane" | "sep", tab, pane?, branch?, text? }.
  *  La fila "[ + pestaña ]" que cierra el proyecto la pone quien llama. */
-export function spaceRows(space, panes) {
+export function spaceRows(space, panes, open = new Map()) {
   const out = [];
   for (const t of space.tabs) {
     if (t.settled) continue;
     const ps = panes.filter((p) => p.tab === t.id);
     if (t.named) {
-      out.push({ kind: "tab", tab: t, branch: "├─ ", text: t.name });
+      // Plegada por un clic en su fila: queda la fila, sin sus terminales.
+      const folded = !isOpen(open, t.id, true);
+      out.push({ kind: "tab", tab: t, branch: "├─ ", text: t.name, folded, count: ps.length });
+      if (folded) continue;
       ps.forEach((p, k) => out.push({ kind: "pane", tab: t, pane: p, branch: `│  ${k === ps.length - 1 ? "└─" : "├─"} `, ...paneEntry(p) }));
       continue;
     }
@@ -46,8 +49,19 @@ export function spaceRows(space, panes) {
 
 /** Estado que enseña un proyecto plegado: el más urgente de sus agentes
  *  (herdr ya lo calcula), salvo en reposo. Desplegado, lo dicen sus terminales. */
-export function foldedStatus(space) {
-  return space.active ? null : spaceStatus(space);
+export function foldedStatus(space, open = space.active) {
+  return open ? null : spaceStatus(space);
+}
+
+/** ¿Desplegado? Lo que diga el último clic en su fila (`open`, id → bool) o,
+ *  sin clic, `byDefault` (el proyecto activo, las pestañas con nombre). */
+export function isOpen(open, id, byDefault) {
+  return open.has(id) ? open.get(id) : byDefault;
+}
+
+/** Clic en la fila de un padre: solo pliega o despliega, no abre nada. */
+export function toggleOpen(open, id, byDefault) {
+  open.set(id, !isOpen(open, id, byDefault));
 }
 
 /** Estado de un proyecto que vale la pena señalar (trabaja, bloqueado o hecho),

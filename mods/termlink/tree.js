@@ -12,7 +12,7 @@ import { run, openOverlay, checking, nextCommand } from "herdr";
 import { spaces, panes, agents, focused, demoOn, demo } from "./world.js";
 import { C, root, statusTag, sound, hex, narrow, toggleRail, visible, monitorAddr, showMonitor, closeMonitorOnBoot, monitorCommand, paper, calm, blink, frames } from "./kit.js";
 import { enCurso, fijados, nextSince, ago, agentName, rowClick } from "./live.js";
-import { spaceRows, agentEntry, foldedStatus, spaceStatus, streamPace } from "./dir.js";
+import { spaceRows, agentEntry, foldedStatus, spaceStatus, streamPace, isOpen, toggleOpen } from "./dir.js";
 import { noiseFrames, rng } from "./chatter.js";
 
 const RH = 22;        // alto de fila del árbol
@@ -41,6 +41,7 @@ export default class Tree {
     this.prev = null;       // address -> status, para el registro
     this.names = new Map(); // address -> agentEntry, para nombrar a los que se desconectan
     this.since = new Map(); // address -> ms desde que está en curso o terminó
+    this.open = new Map();  // id de proyecto o pestaña -> desplegado, tras un clic en su fila
     this.ticking = false;
     this.log = [];
     this.seq = 0;
@@ -108,42 +109,50 @@ export default class Tree {
 
   // ---- filas del árbol
 
+  /** Los padres (proyecto, pestaña con nombre) solo se pliegan y despliegan al
+   *  pulsarlos; abrir algo es cosa de las filas de terminal. Así un clic en un
+   *  padre no cambia lo que tienes delante (ni deshace una división). */
   rows() {
     const out = [];
+    const fold = (id, byDefault) => (cx) => { toggleOpen(this.open, id, byDefault); cx.notify(); };
     const all = panes();
     const foc = focused();
     let sel = -1;
     spaces().forEach((s, i) => {
+      const open = isOpen(this.open, s.id, s.active);
       out.push({
-        key: `s-${s.id}`, addr: hex(i), branch: s.active ? "▼ " : "▶ ", label: s.name,
-        tone: s.active ? "fg" : "mid", status: foldedStatus(s),
-        click: () => go("space.select", { id: s.id }),
+        key: `s-${s.id}`, addr: hex(i), branch: open ? "▼ " : "▶ ", label: s.name,
+        tone: s.active ? "fg" : "mid", status: foldedStatus(s, open),
+        click: fold(s.id, s.active),
       });
-      if (!s.active) return;
-      const activeTab = s.tabs.find((t) => t.active);
-      for (const r of spaceRows(s, all)) {
+      if (!open) return;
+      const activeTab = s.active ? s.tabs.find((t) => t.active) : null;
+      for (const r of spaceRows(s, all, this.open)) {
         const t = r.tab;
         if (r.kind === "sep") { out.push({ key: `sep-${t.id}`, sep: true }); continue; }
         if (r.kind === "tab") {
+          // Plegada, enseña cuántas terminales guarda y el estado más urgente.
           out.push({
-            key: `t-${t.id}`, branch: r.branch, label: r.text,
-            tone: t.active ? "fg" : "mid", mark: t.status === "blocked" ? "!" : null,
-            click: () => go("tab.select", { id: t.id }),
+            key: `t-${t.id}`, branch: r.folded ? "├▸ " : r.branch, label: r.folded ? `${r.text} (${r.count})` : r.text,
+            tone: s.active && t.active ? "fg" : "mid",
+            mark: !r.folded && t.status === "blocked" ? "!" : null, status: r.folded ? spaceStatus(t) : null,
+            click: fold(t.id, true),
           });
-          if (t.active && sel < 0) sel = out.length - 1;
+          if (r.folded && s.active && t.active && sel < 0) sel = out.length - 1;
           continue;
         }
         const p = r.pane;
         out.push({
           key: `p-${p.pane}`, branch: r.branch, label: r.text, icon: r.icon, tint: r.tint,
-          tone: t.active ? "fg" : "mid", status: p.status,
+          tone: s.active && t.active ? "fg" : "mid", status: p.status,
           click: () => { go("tab.select", { id: t.id }); go("pane.focus", { pane: p.pane }); },
         });
         if (foc?.pane === p.pane) sel = out.length - 1;
         // Sin foco reconocible, la primera terminal de la pestaña activa sin fila propia.
         else if (sel < 0 && t === activeTab && !t.named) sel = out.length - 1;
       }
-      out.push({
+      // El menú de herdr crea en el proyecto activo: solo cuelga de ese.
+      if (s.active) out.push({
         key: `new-${s.id}`, branch: "└─ ", label: "[ + pestaña ]", tone: "dim",
         click: () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 }),
       });
@@ -171,7 +180,7 @@ export default class Tree {
       return h_flex().id(r.key).h(RH).px(4).gap(0).items_center().cursor_pointer()
         .opacity(this.revealed ? 1 : 0).transition("opacity", { duration: 160, delay: this.revealed ? i * 35 : 0 })
         .text_color(tone(r, on))
-        .on_click(() => { sound("tick"); r.click(); })
+        .on_click((_e, cx) => { sound("tick"); r.click(cx); })
         .when(Boolean(r.addr), (el) => el.child(div().flex_none().mr(6).text_color(on ? c.inv : c.dim).child(r.addr)))
         .child(div().flex_none().whitespace_nowrap().text_color(on ? c.inv : c.dim).child(r.branch))
         .when(Boolean(r.icon), (el) => el.child(div().flex_none().mr(6).flex().items_center().child(logo(r.icon, r.tint, on ? c.inv : tone(r, false)))))

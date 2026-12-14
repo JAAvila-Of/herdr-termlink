@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { paneEntry, spaceRows, agentEntry, foldedStatus, spaceStatus, streamPace } from "../dir.js";
+import { paneEntry, spaceRows, agentEntry, foldedStatus, spaceStatus, streamPace, isOpen, toggleOpen } from "../dir.js";
 
 const claude = { key: "claude", name: "Claude Code", icon: "icons/claude.svg", tint: false, shell: false };
 const pwsh = { key: "shell", name: "pwsh", icon: "icons/shell.svg", tint: true, shell: true };
@@ -57,6 +57,33 @@ test("spaceRows: se saltan las pestañas guardadas (settled)", () => {
   const s = { tabs: [{ ...tab("t1", 1), settled: true }, tab("t2", 2)] };
   const ps = [pane("p1", "t1", claude, "A"), pane("p2", "t2", claude, "B")];
   assert.deepEqual(shape(spaceRows(s, ps)), [["pane", "├─ ", "B"]]);
+});
+
+test("spaceRows: una pestaña con nombre plegada deja su fila, marcada, y esconde sus terminales", () => {
+  const s = { tabs: [tab("t1", 1, { name: "api" }), tab("t2", 2)] };
+  const ps = [pane("p1", "t1", claude, "A"), pane("p2", "t1", claude, "B"), pane("p3", "t2", claude, "C")];
+  const rows = spaceRows(s, ps, new Map([["t1", false]]));
+  assert.deepEqual(shape(rows), [["tab", "├─ ", "api"], ["pane", "├─ ", "C"]]);
+  assert.equal(rows[0].folded, true);
+  assert.equal(rows[0].count, 2);
+  assert.equal(spaceRows(s, ps).find((r) => r.kind === "tab").folded, false);
+});
+
+test("isOpen: sin tocar, abierto lo que herdr enseña; un clic manda sobre eso", () => {
+  const open = new Map();
+  assert.equal(isOpen(open, "s1", true), true);
+  assert.equal(isOpen(open, "s2", false), false);
+  toggleOpen(open, "s2", false);
+  assert.equal(isOpen(open, "s2", false), true);
+  toggleOpen(open, "s1", true);
+  assert.equal(isOpen(open, "s1", true), false);
+  toggleOpen(open, "s1", true);
+  assert.equal(isOpen(open, "s1", true), true);
+});
+
+test("foldedStatus: lo que decide es si está desplegado, no si es el activo", () => {
+  assert.equal(foldedStatus({ active: true, status: "blocked" }, false), "blocked");
+  assert.equal(foldedStatus({ active: false, status: "working" }, true), null);
 });
 
 test("agentEntry: el logo y el texto del agente salen igual que su fila del DIRECTORIO", () => {

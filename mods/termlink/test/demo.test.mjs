@@ -9,7 +9,7 @@ const w = demoWorld(1_000_000_000_000);
 test("demoWorld: un proyecto desplegado con foco y el resto plegados con su estado", () => {
   assert.equal(w.spaces.filter((s) => s.active).length, 1);
   assert.equal(w.panes.find((p) => p.focused)?.pane, w.focused.pane);
-  assert.deepEqual(w.spaces.map(foldedStatus), [null, "working", "blocked", "done", null]);
+  assert.deepEqual(w.spaces.map((s) => foldedStatus(s)), [null, "working", "blocked", "done", null]);
 });
 
 test("demoWorld: hay de todo en EN CURSO y FIJADOS, y el árbol se pinta", () => {

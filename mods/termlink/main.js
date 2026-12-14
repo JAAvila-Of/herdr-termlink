@@ -6,6 +6,7 @@
 //   cmd     línea de comando inferior (abre la paleta)
 //   monitor cabecera del monitor: otra terminal en vivo, ◄ ► entre las que están en curso
 //   tile    cabecera de cada casilla del MOSAICO (el nodo lo pone mosaic.js)
+//   colocar menú del [+] de la cabecera de panel (ventana emergente, placemenu.js)
 // Y como `"toast"` del layout (solo lo pone tools/capturas.mjs) recibe los avisos
 // sin role y los cierra al momento, para que no salgan en las capturas.
 
@@ -17,8 +18,9 @@ import PaneHead from "./pane.js";
 import Cmd from "./cmd.js";
 import Monitor from "./monitor.js";
 import Tile from "./tile.js";
+import PlaceMenu from "./placemenu.js";
 
-const ROLES = { header: Header, tree: Tree, pane: PaneHead, cmd: Cmd, monitor: Monitor, tile: Tile };
+const ROLES = { header: Header, tree: Tree, pane: PaneHead, cmd: Cmd, monitor: Monitor, tile: Tile, colocar: PlaceMenu };
 
 export default class TermLink extends View {
   init(p, cx) {

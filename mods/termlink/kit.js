@@ -1,9 +1,10 @@
 // TermLink: piezas comunes a todos los roles (colores, letra, estados, sonidos).
 
 import { div } from "gpui-kit";
-import { theme, settings, playSound, checking, layout, layoutOptions, shared, setShared, run, keys, notify, window as appWindow } from "herdr";
+import { theme, settings, playSound, checking, layout, layoutOptions, shared, setShared, run, keys, notify, openOverlay, panes as hPanes, window as appWindow } from "herdr";
 import { agents, focused, toggleDemo, demoOn } from "./world.js";
 import { withMosaic, mosaicAddrs, mosaicAgents } from "./mosaic.js";
+import { newPane } from "./place.js";
 import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor, atenderTarget, esperando } from "./live.js";
 
 export const UI_FONT = "VT323";
@@ -251,11 +252,38 @@ export function monitorCommand(cmd) {
   else if (cmd === "demo") toggleDemo();
   else if (cmd === "mosaico") toggleMosaic();
   else if (cmd === "atender") atender();
+  else if (cmd === "colocar") openPlaceMenu(focused()?.pane);
   else if (cmd === "fijar") {
     const target = pinTarget(agents(), focused());
     if (target) pin(target);
     else notify({ title: "Solo se fijan agentes", body: "Esta terminal no tiene un agente: herdr no la puede fijar.", level: "info", timeout: 3000 });
   }
+}
+
+// ---- [+] de la cabecera de panel: menú para colocar otra terminal (placemenu.js)
+
+/** Lo que queda por hacer tras colocar a la izquierda o arriba:
+ *  { from, tab, before, at }. Lo termina la cabecera del panel `from`. */
+export const PLACING = "termlink.colocar";
+
+/** Abre el menú [+] junto al puntero, para el panel `pane`. */
+export function openPlaceMenu(pane) {
+  if (!pane) return;
+  const n = (shared("termlink.agentes")?.[""] ?? []).filter((a) => a.installed).length || 3;
+  openOverlay({ mod: "termlink", kind: "popup", width: 360, height: Math.min(480, 64 + (3 + n) * 24), props: { role: "colocar", pane } });
+}
+
+/** herdr abre lo nuevo a la derecha o abajo: cuando aparece en la pestaña, se
+ *  intercambia con `from` para que quede a la izquierda o arriba. Si en 6 s no
+ *  llega (la orden falló), se olvida. */
+export function finishPlacing(from, cx) {
+  const p = shared(PLACING);
+  if (!p || p.from !== from || checking()) return;
+  if (Date.now() - p.at > 6000) return setShared(PLACING, null);
+  const np = newPane(p.before, hPanes(), p.tab);
+  if (!np) return;
+  setShared(PLACING, null);
+  cx.timer.after(0, () => run("pane.swap", { pane: np, target: from }));
 }
 
 /** "Texto (Tecla)" con la tecla que tenga `action` en keys.json; sin tecla, solo el texto. */

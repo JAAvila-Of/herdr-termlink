@@ -284,6 +284,7 @@ escalonado 70 ms entre una y otra.
 | Ctrl+Shift+I | `termlink.ir` | va al panel de la terminal del monitor y lo cierra |
 | Ctrl+Shift+A | `termlink.fijar` | fija o suelta la terminal en la que estás si es un agente; si no, muestra el aviso «Solo se fijan agentes» («Esta terminal no tiene un agente: herdr no la puede fijar.», 3 s) |
 | Ctrl+Shift+G | `termlink.mosaico` | abre o cierra el mosaico |
+| Ctrl+Shift+R | `termlink.atender` | va al agente que te espera: los bloqueados primero y luego los terminados sin mirar, cada grupo del que más lleva esperando (`since` de herdr). Desde uno de ellos, pasa al siguiente, con vuelta. Si la terminal está en el mosaico abierto, le da el teclado en su casilla; si no, cierra el mosaico, y el monitor si la enseña, y va a su panel (`agent.focus`). Sin nadie esperando avisa «Nadie te espera»; si solo espera la que tienes delante, «Solo te espera esta» |
 | (sin tecla) | `termlink.demo` | entra o sale del modo demo: `herdr-app do termlink.demo` |
 
 `Ctrl+Shift+B` (ocultar la barra) y `Ctrl+Shift+L` (cambiar de layout) son de
@@ -751,6 +752,11 @@ segundos y hace esto:
   fallado.
 - `[<]` pliega la barra a un riel de 58 px con iniciales e indicadores, y `[>]`
   la devuelve a su ancho.
+- Con tres agentes bloqueados, Ctrl+Shift+R va al que lleva más rato
+  bloqueado, luego al siguiente y después vuelve al primero. Con el mosaico
+  abierto se mueve entre sus casillas sin cerrarlo; si el monitor enseña el
+  agente al que va, se cierra. Sin nadie esperando sale «Nadie te espera». El
+  aviso del indicador BLOQUEADOS nombra la tecla.
 - La línea de comando teclea, anima y borra transmisiones sin parar; muestra a
   la derecha la tecla de la paleta y la de cambiar de layout, y un clic en ella
   abre la paleta.

@@ -48,7 +48,7 @@ herdr-app shot x.png    # captura de la ventana
 ```
 
 Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Con
-`test/demo.test.mjs` y `test/mosaic.test.mjs` son 63.
+`test/demo.test.mjs` y `test/mosaic.test.mjs` son 68.
 
 ## MOSAICO y botones de dividir
 
@@ -99,7 +99,10 @@ Rehazlas cuando cambie el aspecto.
   reescribe el layout instalado. Al arrancar empieza cerrado (`closeMonitorOnBoot`).
 - Teclas (`keys.json`, sección `layout:termlink` → `termlink.<orden>`, despacho en
   `kit.js:monitorCommand`): Ctrl+Shift+M monitor, Alt+Shift+←/→ anterior/siguiente,
-  Ctrl+Shift+I ir al panel, Ctrl+Shift+A fijar o soltar (`terminal.pin`).
+  Ctrl+Shift+I ir al panel, Ctrl+Shift+A fijar o soltar (`terminal.pin`),
+  Ctrl+Shift+G mosaico, Ctrl+Shift+R al agente que espera (`esperando` y
+  `atenderTarget` en `live.js`). herdr ya suena y avisa cuando un agente se
+  bloquea o termina (`settings.json` → `sounds`): el layout no lo duplica.
 - Animaciones con las nativas de herdr (`.frames`, `.loop`): no redibujan la
   barra en cada paso.
 - Los textos de la línea de comandos (`chatter.js`) son originales: nada de

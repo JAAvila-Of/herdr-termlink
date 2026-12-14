@@ -15,7 +15,7 @@ y tinta verde sobre papel en modo claro.
 ## Instalar
 
 Desde la galería: dile a tu agente
-`Read ~/.config/herdr-app/AGENTS.md, then add this layout: herdr.dev/layouts/JAAvila-Of/herdr-termlink-protocol`.
+`Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/JAAvila-Of/herdr-termlink-protocol/tree/main`.
 
 A mano, con herdr y Node.js:
 

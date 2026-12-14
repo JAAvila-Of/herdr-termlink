@@ -48,7 +48,7 @@ herdr-app shot x.png    # captura de la ventana
 ```
 
 Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Con
-`test/demo.test.mjs` y `test/mosaic.test.mjs` son 68.
+`test/demo.test.mjs` y `test/mosaic.test.mjs` son 71.
 
 ## MOSAICO y botones de dividir
 

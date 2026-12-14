@@ -106,13 +106,16 @@ y 10 px entre sus bloques. De arriba abajo:
 - **El árbol**, con filas de 22 px y desplazamiento vertical:
   - Una fila por proyecto (espacio): una dirección hexadecimal en color
     apagado (`0xF4A0`, `0xF4AC`, `0xF4B8`…, sumando 12 por proyecto), `▼ ` si
-    es el activo o `▶ ` si no, y su nombre. El activo va en color encendido y
+    está desplegado o `▶ ` si no, y su nombre. El activo va en color encendido y
     los demás en secundario. Un proyecto plegado lleva al final su estado más
     urgente: `[TRAB...]`, `[BLOQ]` o `[HECHO]` (si está en reposo, nada).
-  - Solo se despliega el proyecto activo. Una pestaña **con nombre** tiene
-    fila propia, `├─ nombre`, sin el número, y sus terminales cuelgan de ella
-    con `│  ├─ ` y `│  └─ ` en la última. Si algo de la pestaña está bloqueado,
-    lleva al final un `!` rojo que parpadea.
+  - De entrada solo está desplegado el proyecto activo; un clic en la fila de
+    cualquier proyecto lo despliega o lo pliega, sin seleccionarlo. Una pestaña
+    **con nombre** tiene fila propia, `├─ nombre`, sin el número, y sus
+    terminales cuelgan de ella con `│  ├─ ` y `│  └─ ` en la última. Si algo de
+    la pestaña está bloqueado, lleva al final un `!` rojo que parpadea. Un clic
+    en su fila la pliega: queda `├▸ nombre (n)`, con n terminales, y su estado
+    más urgente al final en lugar del `!`.
   - Una pestaña **sin nombre** no tiene fila: sus terminales cuelgan
     directamente del proyecto con `├─ `. Entre dos pestañas sin nombre seguidas
     se dibuja una raya tenue de 1 px en `border`, con 24 px de sangría, en una
@@ -241,9 +244,11 @@ escalonado 70 ms entre una y otra.
   `global`, con el formato `Ctrl+Shift+M` o `Alt+Shift+←`. Si la acción no tiene
   tecla, el aviso sale sin paréntesis.
   `TRABAJANDO` no se pulsa. Los botones de ventana minimizan, maximizan y cierran.
-- **DIRECTORIO.** Un proyecto se selecciona; una pestaña con nombre se
-  selecciona; una terminal selecciona su pestaña y enfoca su panel.
-  `[ + pestaña ]` abre el menú de nuevo de Herdr como ventana emergente de
+- **DIRECTORIO.** Los padres solo se pliegan y despliegan: un proyecto o una
+  pestaña con nombre no cambian lo que tienes delante (así un clic no deshace
+  una pestaña dividida). Solo una terminal abre algo: selecciona su pestaña,
+  también de otro proyecto, y enfoca su panel. `[ + pestaña ]`, solo bajo el
+  proyecto activo porque el menú crea allí, abre el menú de nuevo de Herdr como ventana emergente de
   250×512 px. `[<]` pliega la barra a riel de 58 px y `[>]` la devuelve al ancho
   que tenía (300 px la primera vez).
 - **Riel.** Una celda de proyecto lo selecciona y una de agente va a su
@@ -742,6 +747,10 @@ segundos y hace esto:
   en rojo, el flujo en rojo, `ACCESO DENEGADO.` en el REGISTRO y `ALERTA ▸ …`
   en la línea de comando.
 - Un proyecto plegado con un agente trabajando muestra `[TRAB...]` en su fila.
+- Un clic en un proyecto que no es el activo lo despliega sin cambiar de
+  proyecto, y otro lo pliega; lo mismo con el activo. Un clic en una pestaña con
+  nombre la pliega a `├▸ nombre (n)`. Con una pestaña dividida a la vista, esos
+  clics no la tocan; un clic en una terminal de otro proyecto va a ella.
 - Un clic en una fila de EN CURSO abre el monitor con esa terminal en vivo y
   la fila se invierte; otro clic lo cierra; un doble clic va a su panel.
   `[◄]`, `[►]`, `[IR]`, `[X]`, Ctrl+Shift+M, Alt+Shift+←/→ y Ctrl+Shift+I hacen

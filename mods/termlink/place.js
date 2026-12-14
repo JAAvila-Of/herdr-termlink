@@ -110,3 +110,54 @@ export function slotChoices(spaces, panes, taken) {
     .map((p) => ({ terminal: p.terminal, space: of.get(p.tab).name, ...paneEntry(p), folder: folderName(p.cwd), status: p.status ?? null }));
   return [...list.filter((x) => x.status), ...list.filter((x) => !x.status)];
 }
+
+// ---- escenas: las direcciones (t13) cambian al reiniciar herdr, o pasan a
+// otra terminal. Cada casilla guarda además una huella para volver a encontrarla.
+
+/** La huella de cada dirección: proyecto, carpeta, programa y nombre del panel. */
+export function fingerprints(addrs, spaces, panes) {
+  const of = spaceOf(spaces);
+  return addrs.map((a) => {
+    const p = a && panes.find((x) => x.terminal === a);
+    if (!p) return null;
+    return { space: of.get(p.tab)?.name ?? null, cwd: p.cwd ?? null, program: p.program?.key ?? null, name: p.name ?? null };
+  });
+}
+
+/** Cuánto se parece una terminal a una huella: el programa tiene que ser el
+ *  mismo; la carpeta pesa más que el proyecto, y el nombre del panel desempata.
+ *  Menos de 2 (ni carpeta ni proyecto) no vale. */
+function likeness(fp, p, spaceName) {
+  if (fp.program && (p.program?.key ?? null) !== fp.program) return -1;
+  const norm = (x) => (x ? x.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase() : null);
+  return (fp.cwd && norm(fp.cwd) === norm(p.cwd) ? 4 : 0) + (fp.space && fp.space === spaceName ? 2 : 0) + (fp.name && fp.name === p.name ? 1 : 0);
+}
+
+/** Qué terminal va en cada casilla de una escena. Sin huella (escenas viejas),
+ *  la dirección si sigue viva. Con huella, la dirección si su terminal aún se
+ *  parece; si no, la más parecida que quede libre; si ninguna, hueco. */
+export function matchScene(scene, spaces, panes) {
+  const of = spaceOf(spaces);
+  const live = panes.filter((p) => p.terminal);
+  const who = scene.who ?? [];
+  const used = new Set();
+  const out = scene.slots.map((a, i) => {
+    const p = a && live.find((x) => x.terminal === a);
+    if (!p) return null;
+    if (who[i] && likeness(who[i], p, of.get(p.tab)?.name) < 2) return null;
+    if (used.has(a)) return null;
+    used.add(a);
+    return a;
+  });
+  return out.map((a, i) => {
+    if (a || !who[i]) return a;
+    let best = null, score = 1;
+    for (const p of live) {
+      if (used.has(p.terminal)) continue;
+      const s = likeness(who[i], p, of.get(p.tab)?.name);
+      if (s > score) { best = p; score = s; }
+    }
+    if (best) used.add(best.terminal);
+    return best?.terminal ?? null;
+  });
+}

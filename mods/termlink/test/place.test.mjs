@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sidePlan, bringable, otherProjects, newPane, SIDES, nextSide, placingStep, PLACING_TIMEOUT, slotChoices, folderName } from "../place.js";
+import { sidePlan, bringable, otherProjects, newPane, SIDES, nextSide, placingStep, PLACING_TIMEOUT, slotChoices, folderName, fingerprints, matchScene } from "../place.js";
 
 const claude = { key: "claude", name: "Claude Code", icon: "icons/claude.svg", tint: false, shell: false };
 const pwsh = { key: "shell", name: "pwsh", icon: "icons/shell.svg", tint: true, shell: true };
@@ -109,4 +109,42 @@ test("folderName: la última carpeta, con barras de Windows o no", () => {
   assert.equal(folderName("/home/x/web/"), "web");
   assert.equal(folderName(null), "");
   assert.equal(bringable(spaces, panes, "p1").find((x) => x.terminal === "t5").folder, "docs");
+});
+
+// ---- escenas que aguantan un reinicio: las direcciones cambian, la huella no
+
+const conCwd = [
+  pane("p1", "a", "t1", { cwd: "C:/web" }),
+  pane("p4", "b", "t4", { program: claude, status: "working", title: "API", cwd: "C:/web/api" }),
+  pane("p5", "c", "t5", { program: claude, status: "idle", title: "Guía", cwd: "C:/docs" }),
+];
+
+test("fingerprints: proyecto, carpeta, programa y nombre de cada casilla; null en los huecos", () => {
+  assert.deepEqual(fingerprints(["t4", null], spaces, conCwd), [
+    { space: "web", cwd: "C:/web/api", program: "claude", name: null },
+    null,
+  ]);
+});
+
+test("matchScene: sin huella (escenas viejas), vale la dirección si sigue viva", () => {
+  const sc = { cols: [], slots: ["t4", "t9"] };
+  assert.deepEqual(matchScene(sc, spaces, conCwd), ["t4", null]);
+});
+
+test("matchScene: tras reiniciar, encuentra la terminal por su huella aunque cambie la dirección", () => {
+  const sc = { cols: [], slots: ["t40", "t50"], who: fingerprints(["t4", "t5"], spaces, conCwd) };
+  assert.deepEqual(matchScene(sc, spaces, conCwd), ["t4", "t5"]);
+});
+
+test("matchScene: una dirección viva pero ocupada ahora por otra terminal no vale", () => {
+  const who = fingerprints(["t5"], spaces, conCwd);
+  const otra = conCwd.map((p) => (p.terminal === "t5" ? { ...p, terminal: "t7" } : p.terminal === "t1" ? { ...p, terminal: "t5" } : p));
+  assert.deepEqual(matchScene({ cols: [], slots: ["t5"], who }, spaces, otra), ["t7"]);
+});
+
+test("matchScene: sin parecida, hueco; y una terminal no se repite en dos casillas", () => {
+  const who = [{ space: "web", cwd: "C:/otra", program: "codex", name: null }];
+  assert.deepEqual(matchScene({ cols: [], slots: ["t99"], who }, spaces, conCwd), [null]);
+  const dos = fingerprints(["t5", "t5"], spaces, conCwd);
+  assert.deepEqual(matchScene({ cols: [], slots: ["x", "y"], who: dos }, spaces, conCwd), ["t5", null]);
 });

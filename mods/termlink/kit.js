@@ -1,10 +1,10 @@
 // TermLink: piezas comunes a todos los roles (colores, letra, estados, sonidos).
 
 import { div } from "gpui-kit";
-import { theme, settings, playSound, checking, layout, layoutOptions, shared, setShared, run, keys, notify, openOverlay, terminals, panes as hPanes, window as appWindow } from "herdr";
+import { theme, settings, playSound, checking, layout, layoutOptions, shared, setShared, run, keys, notify, openOverlay, panes as hPanes, spaces as hSpaces, window as appWindow } from "herdr";
 import { agents, focused, toggleDemo, demoOn } from "./world.js";
-import { withMosaic, mosaicAgents, mosaicState, dropSlot, setSlot, withShape, saveScene, fromScene, SHAPES } from "./mosaic.js";
-import { placingStep } from "./place.js";
+import { withMosaic, mosaicAgents, mosaicState, dropSlot, setSlot, withShape, saveScene, SHAPES } from "./mosaic.js";
+import { placingStep, fingerprints, matchScene } from "./place.js";
 import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor, atenderTarget, esperando } from "./live.js";
 
 export const UI_FONT = "VT323";
@@ -225,18 +225,19 @@ export function openShape(id, zone = 0) {
   if (s) setMosaic(withShape(s, zone, focused()?.terminal ?? null));
 }
 
-/** Abre una escena guardada; donde su terminal ya no existe, queda un hueco. */
+/** Abre una escena guardada. Cada casilla busca su terminal por la huella (las
+ *  direcciones cambian al reiniciar); si no queda ninguna parecida, hueco. */
 export function openScene(name) {
   if (demoOn()) return demoNotice();
   const sc = scenes().find((s) => s.name === name);
-  if (sc) setMosaic(fromScene(sc, new Set(terminals().map((t) => t.address))));
+  if (sc) setMosaic({ cols: sc.cols.map((c) => ({ ...c })), slots: matchScene(sc, hSpaces(), hPanes()) });
 }
 
 /** Guarda el mosaico abierto como escena `name`. */
 export function saveCurrentScene(name) {
   const m = mosaicState(layout());
   if (!m || !String(name ?? "").trim()) return;
-  setShared(SCENES, saveScene(scenes(), name, m));
+  setShared(SCENES, saveScene(scenes(), name, m, fingerprints(m.slots, hSpaces(), hPanes())));
   notify({ title: `Escena «${String(name).trim()}» guardada`, body: "La abres desde DISTRIBUCIÓN.", level: "info", timeout: 2500 });
 }
 

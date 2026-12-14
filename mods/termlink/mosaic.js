@@ -82,16 +82,12 @@ export function dropSlot(m, addr) {
   return slots.some(Boolean) ? { ...m, slots } : null;
 }
 
-/** Guarda `m` como escena `name` (reemplaza la del mismo nombre). */
-export function saveScene(scenes, name, m) {
+/** Guarda `m` como escena `name` (reemplaza la del mismo nombre). `who`: la
+ *  huella de cada casilla (place.js:fingerprints), para encontrarla tras reiniciar. */
+export function saveScene(scenes, name, m, who) {
   const clean = String(name ?? "").trim();
   if (!clean || !m) return scenes;
-  return [...scenes.filter((s) => s.name !== clean), { name: clean, cols: m.cols.map(({ w, n }) => ({ w, n })), slots: [...m.slots] }];
-}
-
-/** Una escena guardada, con hueco donde su terminal ya no existe. */
-export function fromScene(scene, alive) {
-  return { cols: scene.cols.map((c) => ({ ...c })), slots: scene.slots.map((a) => (a && alive.has(a) ? a : null)) };
+  return [...scenes.filter((s) => s.name !== clean), { name: clean, cols: m.cols.map(({ w, n }) => ({ w, n })), slots: [...m.slots], ...(who ? { who } : {}) }];
 }
 
 const clone = (x) => JSON.parse(JSON.stringify(x));

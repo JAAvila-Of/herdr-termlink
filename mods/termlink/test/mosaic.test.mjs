@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { mosaicAgents, gridCols, withMosaic, mosaicAddrs, depth, MOSAIC_MAX, SHAPES, slotCount, shapeName, autoMosaic, withShape, setSlot, dropSlot, saveScene, fromScene, mosaicState } from "../mosaic.js";
+import { mosaicAgents, gridCols, withMosaic, mosaicAddrs, depth, MOSAIC_MAX, SHAPES, slotCount, shapeName, autoMosaic, withShape, setSlot, dropSlot, saveScene, mosaicState } from "../mosaic.js";
 
 const ag = (address, status, pinned = false) => ({ address, status, pinned });
 
@@ -123,11 +123,8 @@ test("saveScene: guarda con nombre, reemplaza el mismo nombre e ignora nombres v
   assert.deepEqual(one, [{ name: "revisión", cols: shape("dos").cols, slots: ["t1", "t2"] }]);
   assert.equal(saveScene(one, "revisión", { ...m, slots: ["t3", "t4"] }).length, 1);
   assert.deepEqual(saveScene(one, "  ", m), one);
-});
-
-test("fromScene: las terminales que ya no existen quedan como hueco", () => {
-  const scene = { name: "x", cols: shape("dos").cols, slots: ["t1", "t2"] };
-  assert.deepEqual(fromScene(scene, new Set(["t2"])).slots, [null, "t2"]);
+  const who = [{ space: "web", cwd: "C:/web", program: "claude", name: null }, null];
+  assert.deepEqual(saveScene([], "x", m, who)[0].who, who);
 });
 
 test("withMosaic: cualquier distribución, llena o con huecos, cabe en 16 niveles con el layout real", () => {

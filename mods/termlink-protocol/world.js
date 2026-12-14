@@ -2,7 +2,7 @@
 // el modo demo: activo, todo sale de demo.js en vez de herdr. Los roles importan
 // estas funciones de aquí, no de "herdr".
 
-import { spaces as realSpaces, panes as realPanes, agents as realAgents, focused as realFocused, shared, setShared } from "herdr";
+import { spaces as realSpaces, panes as realPanes, agents as realAgents, focused as realFocused, terminals as realTerminals, shared, setShared } from "herdr";
 import { demoWorld, demoPane } from "./demo.js";
 
 const KEY = "termlink-protocol.demo";
@@ -22,6 +22,12 @@ export const spaces = () => (demoOn() ? demo().spaces : realSpaces());
 export const panes = () => (demoOn() ? demo().panes : realPanes());
 export const agents = () => (demoOn() ? demo().agents : realAgents());
 export const focused = () => (demoOn() ? demo().focused : realFocused());
+
+/** Lo último que dice cada agente (el mensaje que reporta a herdr):
+ *  [{ address, msg, state, at }]. Las terminales sin mensaje no salen. */
+export const reports = () => (demoOn() ? demo().reports : realTerminals()
+  .filter((t) => t.report?.msg)
+  .map((t) => ({ address: t.address, msg: t.report.msg, state: t.report.state ?? null, at: t.status_ms ?? 0 })));
 
 /** La cabecera de un panel real: en modo demo, con la carpeta, rama y estado del
  *  panel de ejemplo del mismo nombre, para que encaje con la barra lateral. */

@@ -26,7 +26,22 @@ const PLAN = [
 const URGENCY = ["blocked", "done", "working", "idle"];
 const worst = (list) => URGENCY.find((s) => list.includes(s)) ?? null;
 
-/** El mundo de ejemplo en el instante `now` (ms): { spaces, panes, agents, focused, log }.
+// Lo que va diciendo cada agente de ejemplo (por su título): los que trabajan
+// cambian de mensaje cada SAY_EVERY ms, cada uno desfasado SAY_SHIFT ms del
+// anterior; los demás dicen siempre lo mismo. tools/capturas.mjs cuenta con
+// estos tiempos para hacer la foto con la línea quieta.
+export const SAY_EVERY = 15000;
+export const SAY_SHIFT = 7000;
+const SAYS = {
+  "Refactor del carrito": ["Leyendo src/carrito.ts", "Editando el cálculo del cupón", "Ejecutando npm test", "120 pruebas en verde; reviso el total"],
+  "Migrar tests a vitest": ["¿Permito ejecutar npx vitest --run?"],
+  "Revisar PR #42": ["Dejé dos comentarios en el PR #42"],
+  "Guía de instalación": ["Escribiendo la sección de requisitos", "Comprobando los enlaces de la guía", "Leyendo docs/instalar.md"],
+  "Desplegar staging": ["¿Aplico el plan de staging? (3 cambios)"],
+  "Corregir el login": ["Login corregido; las pruebas pasan"],
+};
+
+/** El mundo de ejemplo en el instante `now` (ms): { spaces, panes, agents, focused, log, reports }.
  *  El primer proyecto está desplegado y su primera terminal tiene el foco. */
 export function demoWorld(now = Date.now()) {
   const spaces = [], panes = [], agents = [];
@@ -66,7 +81,14 @@ export function demoWorld(now = Date.now()) {
     { who: who("d7"), what: "ACCESO DENEGADO.", tone: "blocked" },
     { who: who("d1"), what: "trabajando", tone: "mid" },
   ];
-  return { spaces, panes, agents, focused, log };
+  const reports = agents.flatMap((a, i) => {
+    const says = SAYS[a.title];
+    if (!says) return [];
+    const slot = Math.floor((now + i * SAY_SHIFT) / SAY_EVERY);
+    const msg = a.status === "working" ? says[(slot + i) % says.length] : says[0];
+    return [{ address: a.address, msg, state: a.status, at: a.status === "working" ? slot * SAY_EVERY - i * SAY_SHIFT : a.since }];
+  });
+  return { spaces, panes, agents, focused, log, reports };
 }
 
 /** Lo que la cabecera de un panel real del espacio demo debe enseñar: el panel de

@@ -4,7 +4,7 @@ import { div } from "gpui-kit";
 import { theme, settings, playSound, checking, layout, shared, setShared, run, keys, notify, window as appWindow } from "herdr";
 import { agents, focused, toggleDemo, demoOn } from "./world.js";
 import { withMosaic, mosaicAddrs, mosaicAgents } from "./mosaic.js";
-import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor } from "./live.js";
+import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor, atenderTarget, esperando } from "./live.js";
 
 export const UI_FONT = "VT323";
 export const ASSETS = "mods/termlink";
@@ -205,6 +205,23 @@ export function goToMonitored() {
   run("agent.focus", { terminal: addr });
 }
 
+/** ATENDER: al agente que te espera (bloqueado, o terminado sin mirar). Con el
+ *  mosaico abierto y la terminal en él, se queda en su casilla; si no, cierra el
+ *  monitor o el mosaico que la taparían y va a su panel. */
+export function atender() {
+  const list = agents();
+  const target = atenderTarget(list, focused()?.terminal ?? null);
+  if (!target) {
+    const n = esperando(list).length;
+    notify({ title: n ? "Solo te espera esta" : "Nadie te espera", body: n ? "No hay otro agente bloqueado ni terminado sin mirar." : "Ningún agente está bloqueado ni ha terminado sin que lo mires.", level: "info", timeout: 2500 });
+    return;
+  }
+  if (mosaicAddrs(layout()).includes(target)) return run("pane.focus", { terminal: target });
+  if (mosaicOpen()) setMosaic(null);
+  if (monitorAddr() === target) showMonitor(null);
+  run("agent.focus", { terminal: target });
+}
+
 /** Teclas del layout (keys.json, sección layout:termlink → "termlink.<orden>"). */
 export function monitorCommand(cmd) {
   // En la demo las terminales son de ejemplo: el monitor y fijar irían a
@@ -216,6 +233,7 @@ export function monitorCommand(cmd) {
   else if (cmd === "ir") goToMonitored();
   else if (cmd === "demo") toggleDemo();
   else if (cmd === "mosaico") toggleMosaic();
+  else if (cmd === "atender") atender();
   else if (cmd === "fijar") {
     const target = pinTarget(agents(), focused());
     if (target) pin(target);

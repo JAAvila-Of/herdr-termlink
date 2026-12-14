@@ -53,7 +53,7 @@ export default class Header {
       .child(h_flex().gap(2).p(1).border(1).border_color(alert ? c.blocked : c.mid).children(cells))
       .when(n > 4, (el) => el.child(`+${n - 4}`));
     if (!alert || !open) return g;
-    return own(g.cursor_pointer().tooltip(tip("Ver la bloqueada en el monitor", "termlink.monitor"))
+    return own(g.cursor_pointer().tooltip(`${tip("Ver la bloqueada en el monitor", "termlink.monitor")} · ${tip("ir a la que espera", "termlink.atender")}`)
       .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); open(); }));
   }
 

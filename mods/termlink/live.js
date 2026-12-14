@@ -121,3 +121,19 @@ export function keyFor(bindings, action) {
 export function deadMonitorStep(tries) {
   return tries === 0 ? "next" : tries === 1 ? "close" : null;
 }
+
+/** Los que te esperan: bloqueados y luego terminados sin mirar, cada grupo del
+ *  que más lleva esperando (`since` de herdr; sin hora, al final). */
+export function esperando(agents) {
+  const t = (a) => a.since ?? Infinity;
+  const group = (s) => agents.filter((a) => a.status === s).sort((a, b) => t(a) - t(b));
+  return [...group("blocked"), ...group("done")];
+}
+
+/** Ctrl+Shift+R: a qué terminal ir. Desde una que espera, a la siguiente (con
+ *  vuelta); si no, a la que más lleva esperando. null si no hay otra. */
+export function atenderTarget(agents, current) {
+  const list = esperando(agents);
+  const next = stepAddr(list, current, 1);
+  return next === current ? null : next;
+}

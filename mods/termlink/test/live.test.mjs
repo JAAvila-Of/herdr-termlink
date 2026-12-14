@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enCurso, fijados, pinTarget, ronda, nextSince, openTarget, toggleTarget, stepAddr, ago, withMonitor, agentName, monitorable, rowClick, keyLabel, keyFor, deadMonitorStep } from "../live.js";
+import { enCurso, fijados, pinTarget, ronda, nextSince, openTarget, toggleTarget, stepAddr, ago, withMonitor, agentName, monitorable, rowClick, keyLabel, keyFor, deadMonitorStep, esperando, atenderTarget } from "../live.js";
 
 const ag = (address, status, seq = 0) => ({ address, status, seq });
 const lista = [ag("t1", "idle"), ag("t2", "working", 5), ag("t3", "blocked", 1), ag("t4", "working", 9), ag("t5", "done")];
@@ -167,4 +167,34 @@ test("deadMonitorStep: pasa a la siguiente, luego cierra y después deja de insi
   assert.equal(deadMonitorStep(1), "close");
   assert.equal(deadMonitorStep(2), null);
   assert.equal(deadMonitorStep(9), null);
+});
+
+const sp = (address, status, since, extra = {}) => ({ address, status, since, ...extra });
+
+test("esperando: bloqueados primero y luego terminados, cada grupo del que más lleva esperando", () => {
+  const l = [sp("t1", "done", 300), sp("t2", "blocked", 500), sp("t3", "working", 100), sp("t4", "blocked", 200), sp("t5", "idle", 50), sp("t6", "done", 100)];
+  assert.deepEqual(esperando(l).map((a) => a.address), ["t4", "t2", "t6", "t1"]);
+});
+
+test("esperando: las fijadas cuentan; sin hora van al final de su grupo", () => {
+  const l = [sp("t1", "blocked", null), sp("t2", "blocked", 900, { pinned: true })];
+  assert.deepEqual(esperando(l).map((a) => a.address), ["t2", "t1"]);
+});
+
+test("atenderTarget: sin estar en una que espera, la que más lleva esperando", () => {
+  const l = [sp("t2", "blocked", 500), sp("t4", "blocked", 200)];
+  assert.equal(atenderTarget(l, "t9"), "t4");
+  assert.equal(atenderTarget(l, null), "t4");
+});
+
+test("atenderTarget: desde una que espera, la siguiente, con vuelta", () => {
+  const l = [sp("t2", "blocked", 500), sp("t4", "blocked", 200), sp("t6", "done", 100)];
+  assert.equal(atenderTarget(l, "t4"), "t2");
+  assert.equal(atenderTarget(l, "t2"), "t6");
+  assert.equal(atenderTarget(l, "t6"), "t4");
+});
+
+test("atenderTarget: la única que espera es la que tienes delante: null", () => {
+  assert.equal(atenderTarget([sp("t4", "blocked", 200)], "t4"), null);
+  assert.equal(atenderTarget([sp("t1", "working", 1)], null), null);
 });

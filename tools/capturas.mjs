@@ -82,7 +82,8 @@ async function main() {
     if (back) run("space.select", { id: back });
     restoreLayout();
     if (prevLayout && prevLayout !== "termlink") run("layout.switch", { name: prevLayout });
-    fs.rmSync(path.dirname(folder), { recursive: true, force: true });
+    // Las terminales del espacio cerrado tardan un momento en soltar la carpeta.
+    fs.rmSync(path.dirname(folder), { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   }
 }
 

@@ -358,6 +358,28 @@ al pulsar filas y botones, y `key` al pulsar la línea de comando. Callan si los
 sonidos están desactivados en los ajustes. Los avisos de Herdr de terminado y
 bloqueado no se tocan.
 
+### Modo calma
+
+Opción del layout (`options.calma`, un interruptor «Modo calma» en Ajustes >
+Aspecto, apagado de serie). Encendido:
+
+- Nada parpadea: `[BLOQ]`, `!`, el indicador BLOQUEADOS, la última línea roja
+  del REGISTRO, el aviso rojo de la línea de comando y su cursor quedan fijos.
+  El rojo sigue marcando lo bloqueado.
+- Los fotogramas se quedan en el primero: `[TRAB]` sin puntos, el `▖` del riel
+  y el flujo de datos quietos.
+- El rótulo sale entero, sin teclearse ni pitar, y las filas del árbol no
+  aparecen escalonadas.
+- La línea de comando no tiene ráfagas, fallos de señal ni mensajes
+  misteriosos. Cuando un agente termina o se bloquea, el aviso sale entero y
+  quieto el tiempo de siempre (4 s o 5 s), y luego vuelve el texto de reposo.
+- La cabecera y la barra lateral pierden la imagen de barrido: el `set` de la
+  opción les pone `"background": "background"`.
+
+Los fundidos cortos de un solo paso (barra de selección, líneas nuevas del
+REGISTRO, celdas de los indicadores) se mantienen. Al cambiar la opción, herdr
+vuelve a dibujar los roles al momento.
+
 ### Lo que se mueve
 
 - **Arranque.** El rótulo se teclea a una letra cada 28 ms. A los 1,25 s, las
@@ -752,6 +774,10 @@ segundos y hace esto:
   fallado.
 - `[<]` pliega la barra a un riel de 58 px con iniciales e indicadores, y `[>]`
   la devuelve a su ancho.
+- Con «Modo calma» encendido en Ajustes > Aspecto, nada parpadea ni se anima,
+  la línea de comando se queda en reposo salvo los avisos de agentes, y la
+  cabecera y la barra lateral son de un color liso. Al apagarlo vuelve todo,
+  también el barrido.
 - Con tres agentes bloqueados, Ctrl+Shift+R va al que lleva más rato
   bloqueado, luego al siguiente y después vuelve al primero. Con el mosaico
   abierto se mueve entre sus casillas sin cerrarlo; si el monitor enseña el

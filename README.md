@@ -32,7 +32,8 @@ herdr-app do layout.switch --name termlink
 
 Para actualizar: `git pull` y otra vez `node tools/sync.mjs`. Tu copia del layout
 no se pisa, porque herdr guarda en ella tus preferencias (ancho de la barra,
-tema); `node tools/sync.mjs --layout` la reemplaza por la del repo.
+tema): solo recibe las opciones nuevas de Ajustes > Aspecto.
+`node tools/sync.mjs --layout` la reemplaza entera por la del repo.
 
 Para quitarlo, borra `mods/termlink`, `layouts/termlink.*` y `themes/termlink*.json`
 de la carpeta de herdr.
@@ -47,6 +48,13 @@ de la carpeta de herdr.
 | Ctrl+Shift+A | fijar o soltar la terminal en la que estás |
 | Ctrl+Shift+G | abrir o cerrar el MOSAICO: FIJADOS y EN CURSO a la vez |
 | Ctrl+Shift+R | ir al agente que te espera: el bloqueado que más lleva esperando, luego los terminados sin mirar; pulsa otra vez para el siguiente |
+
+## Modo calma
+
+En Ajustes > Aspecto, **Modo calma** quita el movimiento: nada parpadea, los
+estados no se animan, la línea de comando deja el tráfico y solo enseña, quietos,
+los avisos de agentes que terminan o se bloquean, y la cabecera y la barra
+lateral pierden las líneas de barrido. Los colores siguen diciendo lo mismo.
 
 ## Varias terminales
 

@@ -104,7 +104,11 @@ Rehazlas cuando cambie el aspecto.
   `atenderTarget` en `live.js`). herdr ya suena y avisa cuando un agente se
   bloquea o termina (`settings.json` → `sounds`): el layout no lo duplica.
 - Animaciones con las nativas de herdr (`.frames`, `.loop`): no redibujan la
-  barra en cada paso.
+  barra en cada paso. Pásalas por `blink()` y `frames()` de `kit.js`, nunca
+  directas: así respetan el modo calma (`calm()`, opción `calma` del layout en
+  Ajustes > Aspecto). Lo que anime con temporizador mira `calm()` también.
+- `tools/sync.mjs` no pisa el layout instalado, pero sí le lleva `options` del
+  repo (`withOptions`): son declaraciones; lo elegido vive en `settings.json`.
 - Los textos de la línea de comandos (`chatter.js`) son originales: nada de
   nombres ni frases de juegos u otras obras.
 - Archivos con CRLF en su mayoría y `core.autocrlf=false` en este repo: no

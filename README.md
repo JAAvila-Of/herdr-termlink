@@ -2,7 +2,8 @@
 
 Layout para [herdr](https://herdr.dev) con aspecto de terminal de fósforo verde:
 árbol de proyectos y terminales con el estado de cada agente, monitor dividido
-para vigilar una terminal sin dejar la tuya, contadores de bloqueados y
+para vigilar una terminal sin dejar la tuya, un mosaico para ver varias a la
+vez, contadores de bloqueados y
 trabajando en la cabecera, y una línea de comandos que capta transmisiones
 mientras espera. Sigue la apariencia del sistema: fósforo verde en modo oscuro
 y tinta verde sobre papel en modo claro.
@@ -44,6 +45,19 @@ de la carpeta de herdr.
 | Alt+Shift+← / → | terminal anterior / siguiente en el monitor |
 | Ctrl+Shift+I | ir al panel de la terminal del monitor |
 | Ctrl+Shift+A | fijar o soltar la terminal en la que estás |
+| Ctrl+Shift+G | abrir o cerrar el MOSAICO: FIJADOS y EN CURSO a la vez |
+
+## Varias terminales
+
+- Cada panel lleva en su cabecera `[|]` (dividir a la derecha), `[—]` (dividir
+  abajo), `[Z]` (ampliar) y `[X]` (cerrar): siempre a la vista en el panel con
+  foco y al pasar el ratón en los demás. Para recolocar un panel, arrástralo
+  desde su borde superior y suéltalo junto a otro o encima (intercambia).
+- El **MOSAICO** (Ctrl+Shift+G o `[ MOSAICO ]` en la cabecera) enseña a la vez,
+  en casillas iguales, las terminales fijadas y las que están en curso, hasta 6
+  y aunque sean de proyectos distintos. Un clic en una casilla y escribes en ella;
+  doble clic (o `[IR]`) va a su panel; `[X]` la quita; `[↻]` vuelve a mirar quién
+  está en curso.
 
 ## Desarrollar
 

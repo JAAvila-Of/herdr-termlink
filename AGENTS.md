@@ -11,7 +11,7 @@ Igual que la carpeta de herdr, que es lo que pide la tienda herdr.dev/layouts:
 - `layouts/termlink.json` (+ `termlink.svg`, vista previa que enseña herdr)
 - `themes/termlink.json` (verde, modo oscuro), `themes/termlink-claro.json`
   (tinta verde sobre papel, modo claro) y `themes/termlink-ambar.json` (ámbar)
-- `mods/termlink/`: un mod con roles (`header`, `tree`, `monitor`, `pane`, `cmd`)
+- `mods/termlink/`: un mod con roles (`header`, `tree`, `monitor`, `pane`, `cmd`, `tile`)
   - `fonts/`: VT323 (interfaz) e IBM Plex Mono (terminales), ambas OFL.
   - `sounds/`: pitidos propios generados con ffmpeg (boot, tick, key).
   - `img/scanlines.png`: líneas de barrido + viñeteado, fondo de `header` y `sidebar`.
@@ -39,7 +39,7 @@ mano o con `--layout`, que pisa esas preferencias.
 Comprobaciones:
 
 ```sh
-cd mods/termlink && node --test test/dir.test.mjs test/live.test.mjs test/chatter.test.mjs
+cd mods/termlink && node --test test/dir.test.mjs test/live.test.mjs test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs
 node --test tools/sync.test.mjs
 python mods/termlink/test/contrast.py themes/termlink.json themes/termlink-ambar.json themes/termlink-claro.json
 herdr-app check ~/.config/herdr-app/mods/termlink
@@ -48,7 +48,22 @@ herdr-app shot x.png    # captura de la ventana
 ```
 
 Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Con
-`test/demo.test.mjs` son 57.
+`test/demo.test.mjs` y `test/mosaic.test.mjs` son 63.
+
+## MOSAICO y botones de dividir
+
+- `pane.js`: `[|]` `[—]` `[Z]` `[X]` (pane.split derecha/abajo, zoom, close).
+- MOSAICO: lógica pura en `mosaic.js` (qué terminales, reparto, edición del
+  layout), cabecera de casilla en `tile.js` (rol `tile`), acciones en `kit.js`.
+  El nodo `mosaic` lo pone y lo quita el mod con `layout.set` junto a `main`.
+- **Límite de herdr: los argumentos de una orden lanzada desde un mod no pueden
+  anidar más de 16 niveles**, y `layout.set` lleva el layout entero. El del repo
+  tiene 15 sin mosaico y 16 con 6 casillas: por eso las casillas no llevan
+  envoltorio, y `test/mosaic.test.mjs` mide la profundidad con el layout real. Si
+  añades anidación al layout, ese test avisa. `herdr-app do` no tiene el límite:
+  probar por la línea de comandos no lo demuestra.
+- El bucle de `nextCommand` (`tree.js`) captura los errores de cada orden: una
+  excepción sin capturar lo mataba y dejaba sin respuesta todas las teclas.
 
 ## Modo demo y capturas
 

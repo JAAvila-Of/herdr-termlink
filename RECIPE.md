@@ -7,7 +7,9 @@ PROTOCOL» se teclea solo. A la izquierda, un DIRECTORIO en árbol (proyecto ›
 pestaña › terminal) con el logo y el estado de cada agente, las listas FIJADOS
 y EN CURSO, un flujo de datos animado y un REGISTRO de eventos. En el centro,
 las terminales en marcos rectos con una cabecera de texto. A la derecha, un
-monitor que se abre a voluntad y enseña en vivo la terminal de otro agente. Abajo,
+monitor que se abre a voluntad y enseña en vivo la terminal de otro agente; y
+un MOSAICO que cambia el centro por una cuadrícula con hasta seis agentes a la
+vez. Abajo,
 una línea de comando que no para de recibir transmisiones inventadas y, de vez
 en cuando, alguna misteriosa. Sigue el modo claro u oscuro del sistema: fósforo
 verde sobre negro en oscuro, tinta verde sobre papel en claro. Todo está en
@@ -77,8 +79,10 @@ deja sitio a los botones de la ventana: `(traffic_lights[0] + 64) / zoom` px
   después `VAULT LOCAL-01 · ACCESO CONCEDIDO` en color encendido durante 2,2 s
   y, a partir de ahí, `VAULT LOCAL-01 · ENTER COMMAND`. «LOCAL-01» es la máquina
   del proyecto activo en mayúsculas, o `LOCAL-01` si es esta.
-- **`[ ARCHIVOS ]` `[ CAMBIOS ]`**, en color secundario. El que está abierto se
-  ve invertido.
+- **`[ MOSAICO ]` `[ ARCHIVOS ]` `[ CAMBIOS ]`**, en color secundario y
+  separados 8 px. `[ MOSAICO ]` se ve invertido mientras el mosaico está
+  abierto, y entonces le sigue `[↻]`. De `[ ARCHIVOS ]` y `[ CAMBIOS ]`, el que
+  está abierto se ve invertido.
 - **Contador `BLOQUEADOS`**: la palabra y, a su lado, cuatro celdas de 12×13 px
   separadas 2 px dentro de un marco de 1 px en color secundario. Cada agente
   bloqueado enciende una celda (las apagadas quedan al 14 % de opacidad). Si
@@ -160,9 +164,22 @@ agente con foco va invertida). Abajo del todo, `[>]`.
   `[ programa :: ~/carpeta :: rama ]`, de 560 px como máximo y recortada, con
   `:: ZOOM` al final si el panel está ampliado. Después, una raya de 1 px que
   ocupa el resto del ancho y, al final, el estado en largo (`[TRABAJANDO...]`,
-  `[BLOQUEADO]`, `[HECHO]`, `[INACTIVO]`). En el panel con foco, la cabecera va
-  en color encendido y la raya también, al 60 %. En los demás, el texto va en
-  color secundario y la raya en `border`.
+  `[BLOQUEADO]`, `[HECHO]`, `[INACTIVO]`). Detrás van los botones `[|]`
+  (dividir a la derecha), `[—]` (dividir abajo), `[Z]` (ampliar; `[z]` si ya lo
+  está) y `[X]` (cerrar), en color apagado. En el panel con foco se ven
+  siempre; en los demás, solo al pasar el ratón. En el panel con foco, la
+  cabecera va en color encendido y la raya también, al 60 %. En los demás, el
+  texto va en color secundario y la raya en `border`.
+- **Mosaico** (no existe hasta que se abre; ocupa el sitio de las terminales).
+  Es una cuadrícula de hasta 6 casillas iguales, con 12 px de margen y 12 px
+  entre columnas. Hasta 3 casillas van en una columna cada una; 4 van en 2×2;
+  5 y 6 van en tres columnas de dos (con 5, la última columna solo tiene una).
+  Dentro de una columna, las casillas se separan 12 px. Cada casilla es una
+  cabecera de 26 px con borde de 1 px (VT323 de 19 px: logo de 14 px,
+  `proyecto · título` recortable, la etiqueta de estado corta, `[IR]` y `[X]`)
+  y, debajo, la terminal en vivo con borde de 1 px en `border`, que pasa a 2 px
+  en `accent` cuando tiene el foco. La cabecera de la casilla con foco va
+  invertida.
 - **Monitor** (oculto al empezar). Es una columna con borde de 1 px que se reparte
   el ancho a medias con las terminales (`weight` 1) y no baja de 320 px. Arriba,
   una cabecera de 26 px en VT323 de 19 px con borde inferior:
@@ -213,7 +230,9 @@ escalonado 70 ms entre una y otra.
 
 ### Clics
 
-- **Cabecera.** `[ ARCHIVOS ]` y `[ CAMBIOS ]` abren ese panel a la derecha, y
+- **Cabecera.** `[ MOSAICO ]` abre o cierra el mosaico (ver «Mosaico» más
+  abajo), y `[↻]` lo vuelve a montar con quien esté en curso en ese momento.
+  `[ ARCHIVOS ]` y `[ CAMBIOS ]` abren ese panel a la derecha, y
   pulsar otra vez el que está abierto lo cierra. El contador `BLOQUEADOS`, solo
   cuando marca algo, abre en el monitor la primera bloqueada que no tienes
   delante (con el aviso «Ver la bloqueada en el monitor (Ctrl+Shift+M)»).
@@ -242,8 +261,17 @@ escalonado 70 ms entre una y otra.
   pasa a la siguiente de la ronda (o se cierra si no queda ninguna). Si eso no
   la cambia, a los 50 ms siguientes lo cierra, y si tampoco se puede, deja de
   intentarlo. Si el agente solo termina, el monitor se queda en él.
-- **Cabecera de panel.** Un clic enfoca el panel. Al pasar el ratón aparecen
-  `[Z]` (ampliar; `[z]` si ya está ampliado) y `[X]` (cerrar el panel).
+- **Cabecera de panel.** Un clic enfoca el panel. `[|]` y `[—]` lo dividen a la
+  derecha o abajo (`pane.split`), `[Z]` lo amplía o lo devuelve a la vista
+  dividida (`pane.zoom`) y `[X]` lo cierra, terminando su terminal
+  (`pane.close`). Sus avisos («Dividir a la derecha», «Dividir abajo»,
+  «Ampliar» o «Volver a la vista dividida», «Cerrar el panel (termina su
+  terminal)») llevan entre paréntesis la tecla que `keys()` tenga para
+  `pane.split:right`, `pane.split:down`, `pane.zoom` o `pane.close`.
+- **Casilla del mosaico.** Un clic en la cabecera da el teclado a esa terminal
+  (`pane.focus {terminal}`), y el aviso dice «Clic: escribir aquí · doble clic:
+  ir a su panel». Un doble clic o `[IR]` cierra el mosaico y va a su panel.
+  `[X]` la quita del mosaico, y si no queda ninguna, el mosaico se cierra.
 - **Línea de comando.** Un clic en cualquier punto abre la paleta de Herdr. No
   se escribe en ella: el texto de reposo es un adorno.
 
@@ -255,10 +283,34 @@ escalonado 70 ms entre una y otra.
 | Alt+Shift+← / → | `termlink.prev` / `termlink.next` | anterior o siguiente en el monitor; si está cerrado, lo abre |
 | Ctrl+Shift+I | `termlink.ir` | va al panel de la terminal del monitor y lo cierra |
 | Ctrl+Shift+A | `termlink.fijar` | fija o suelta la terminal en la que estás si es un agente; si no, muestra el aviso «Solo se fijan agentes» («Esta terminal no tiene un agente: herdr no la puede fijar.», 3 s) |
+| Ctrl+Shift+G | `termlink.mosaico` | abre o cierra el mosaico |
 | (sin tecla) | `termlink.demo` | entra o sale del modo demo: `herdr-app do termlink.demo` |
 
 `Ctrl+Shift+B` (ocultar la barra) y `Ctrl+Shift+L` (cambiar de layout) son de
 Herdr.
+
+### Mosaico
+
+Enseña a la vez las terminales de FIJADOS y luego las de EN CURSO, sin repetir
+y hasta 6, en el orden de esas listas. Al abrirse oculta las terminales de la
+pestaña (`main`) y el monitor. Al cerrarse, vuelven las terminales y el monitor
+sigue cerrado.
+
+- Las casillas se fijan al abrir, para que no salten cada vez que un agente
+  cambia de estado. `[↻]` las vuelve a calcular.
+- Sin nada fijado ni en curso, no se abre y avisa «Nada que enseñar en el
+  mosaico» («No hay agentes fijados ni en curso.», 3 s).
+- Si hay más de 6, se abre con 6 y avisa «El mosaico enseña 6» («N más no
+  caben: fija las que quieras ver siempre.», 3,5 s).
+- Con la demo activa no se abre, porque enseñaría terminales reales. Avisa «El
+  mosaico enseña terminales reales» («Sal del modo demo (herdr-app do
+  termlink.demo) para usarlo.»).
+- Cuando la terminal de una casilla deja de existir, a los 50 ms sale sola del
+  mosaico, y si era la última, el mosaico se cierra.
+- Abrir el monitor (con un clic en EN CURSO, en BLOQUEADOS o con sus teclas)
+  cierra el mosaico.
+- Al arrancar Herdr, el mosaico se cierra igual que el monitor, porque sus
+  direcciones pueden ser ya otras terminales.
 
 ### Modo claro y oscuro
 
@@ -272,10 +324,13 @@ tema claro que se elija a mano también lo lleva.
 ### Modo demo
 
 `herdr-app do termlink.demo` lo activa y otra vez lo apaga. El estado se guarda
-en el valor compartido `termlink.demo`, que dura entre arranques. Con la demo
-activa, la cabecera, el DIRECTORIO, el riel, FIJADOS, EN CURSO, el flujo, el
-REGISTRO, el monitor y la línea de comando enseñan un mundo inventado en lugar
-del real:
+en el valor compartido `termlink.demo`, pero la demo se apaga sola al arrancar
+Herdr. Con la demo activa, la cabecera, el DIRECTORIO, el riel, FIJADOS, EN
+CURSO, el flujo, el REGISTRO, el monitor y la línea de comando enseñan un mundo
+inventado en lugar del real. Los clics en las filas del DIRECTORIO, del riel, de
+FIJADOS y de EN CURSO y en el contador BLOQUEADOS solo suenan, sin hacer nada,
+y el mosaico no se abre (`[ + pestaña ]` sí abre el menú). El mundo inventado
+es este:
 
 - `tienda-web` (rama `main`), desplegado. Tiene la pestaña `api` con `claude`
   (Claude Code, «Refactor del carrito», trabajando, 4 min) y `pwsh` (shell,
@@ -373,8 +428,8 @@ preview.png                captura en oscuro (modo demo)
 preview-claro.png          captura en claro (modo demo)
 mods/termlink/             un solo mod con roles
   mod.json                 { "place": "none", "title": "TermLink" }
-  main.js  kit.js  world.js  header.js  tree.js  monitor.js  pane.js  cmd.js
-  dir.js  live.js  chatter.js  demo.js       (lógica pura, con tests)
+  main.js  kit.js  world.js  header.js  tree.js  monitor.js  pane.js  tile.js  cmd.js
+  dir.js  live.js  chatter.js  demo.js  mosaic.js   (lógica pura, con tests)
   fonts/  img/  sounds/  test/
 tools/sync.mjs             instala en herdr copiando
 tools/capturas.mjs         rehace preview.png y preview-claro.png
@@ -407,6 +462,27 @@ root (column)
    └─ cmd      block 32px  mod termlink {role: cmd}
 ```
 
+Con el mosaico abierto, el mod inserta con `layout.set` un nodo más en
+`work-body`, justo después de `main` (que pasa a `hidden`), y oculta `monitor`.
+El nodo es plano, sin envoltorio por casilla:
+
+```
+mosaic (row) weight 1, gap 12, padding 12
+├─ mosaic-c0 (column)
+│  ├─ mosaic-h0  block 26px, borde 1 border  mod termlink {role: tile, terminal: "t3"}
+│  ├─ mosaic-b0  block, borde 1 border, focus {border: 2 accent}  {terminal: "t3"}
+│  ├─ mosaic-s1  row 12px, sin hijos (separador)
+│  ├─ mosaic-h1 …
+│  └─ mosaic-b1 …
+├─ mosaic-c1 …
+└─ mosaic-c2 …
+```
+
+Cerrarlo quita el nodo y quita `hidden` a `main`. Como el nodo lo añade el
+mod, el mosaico funciona también con una copia del layout instalada antes de
+que existiera. Las direcciones abiertas se leen del propio layout (los
+bloques `mosaic-bN`, por orden de N).
+
 Marco de los paneles de `main`: `header: { content: { mod: "termlink", props:
 { role: "pane" } }, reveal: "always", height: 26, position: "top" }`,
 `background: "#00000000"`, `border: { width: 1, color: "border" }`,
@@ -433,16 +509,23 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
   en VT323 (`root(el, size)`), `statusTag`, sonidos, `narrow()` (barra de menos
   de 160 px), `toggleRail()`, `togglePanel()`, `monitorAddr()`, `showMonitor()`,
   `stepMonitor()`, `goToMonitored()`, `monitorCommand()` (despacho de
-  `termlink.*`, incluida `demo`), `tip(texto, acción)` y `pin()`.
+  `termlink.*`, incluidas `demo` y `mosaico`), `tip(texto, acción)`, `pin()` y
+  el mosaico: `mosaicOpen()`, `toggleMosaic()`, `openMosaic()` (también el
+  `[↻]`), `dropFromMosaic(dir)` y `goFromMosaic(dir)`. `showMonitor(dir)`
+  quita el mosaico en el mismo `layout.set` cuando abre el monitor.
 - `header.js`: rol `header`. Su raíz pasa por `paper()` y calcula el margen
   izquierdo de macOS con `window()` (`platform`, `titlebar`, `fullscreen`),
   `layout().traffic_lights` y `settings().zoom`.
 - `tree.js`: rol `tree`, con el DIRECTORIO, FIJADOS, EN CURSO, el flujo, el
   REGISTRO y el riel. Su raíz pasa por `paper()` también en el riel. En `init`
   escucha `nextCommand()` para las teclas `termlink.*` y cierra el monitor al
-  arrancar. Al cambiar `demoOn()`, reinicia el REGISTRO.
+  arrancar, y también el mosaico. Cada orden va en `try/catch`. Al cambiar
+  `demoOn()`, reinicia el REGISTRO.
 - `monitor.js`: rol `monitor`, la cabecera del monitor.
-- `pane.js`: rol `pane`, la cabecera de cada panel.
+- `pane.js`: rol `pane`, la cabecera de cada panel con sus cuatro botones.
+- `tile.js`: rol `tile`, la cabecera de una casilla del mosaico. Recibe
+  `props().terminal`, y si esa terminal ya no está en `agents()` ni en
+  `terminals()`, la quita una sola vez.
 - `cmd.js`: rol `cmd`, la línea de comando y su máquina de estados (teclear,
   fotogramas, mantener, borrar, reposo).
 - Lógica pura sin imports de Herdr, probada con `node --test`:
@@ -456,12 +539,18 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
     `"next"`, `1` → `"close"`, después `null`).
   - `chatter.js`: `rng` (mulberry32), `burst`, `eventLine`, `reveal`,
     `typeDelay`, `pauseAfter`, `glitch` y `noiseFrames`.
+  - `mosaic.js`: `MOSAIC_MAX` (6), `mosaicAgents` (`{ list, extra }`),
+    `gridCols` (1→[1], 2→[1,1], 3→[1,1,1], 4→[2,2], 5→[2,2,1], 6→[2,2,2]),
+    `withMosaic(layout, dirs)`, `mosaicAddrs(layout)` y `depth(valor)` (los
+    niveles de anidación, contados como los cuenta Herdr).
   - `demo.js`: `demoWorld(now)` (`{ spaces, panes, agents, focused, log }`, con
     la misma forma que los datos de Herdr; direcciones `d1`…`d9`, ids
     `demo-s1`…) y `demoPane(world, nombre)`. Los logos son los de Herdr
     (`icons/claude.svg`, `codex.svg`, `pi.svg`, `shell.svg`).
-- `test/`: `dir.test.mjs`, `live.test.mjs`, `chatter.test.mjs` y
-  `demo.test.mjs` (57 pruebas). `contrast.py <tema.json>…` exige, contra el
+- `test/`: `dir.test.mjs`, `live.test.mjs`, `chatter.test.mjs`,
+  `demo.test.mjs` y `mosaic.test.mjs` (63 pruebas). Uno de ellos carga
+  `layouts/termlink.json`, abre el mosaico con 6 casillas y exige
+  `depth({ layout }) <= 16`. `contrast.py <tema.json>…` exige, contra el
   fondo, texto ≥ 10:1, `muted` y `ansi[8]` ≥ 7:1, `dim` ≥ 4.5:1 y
   `border` ≥ 3:1. Los tres temas lo cumplen.
 
@@ -472,7 +561,8 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
 `nextCommand`. Del kit gráfico: `div`, `image`, `svg`, `h_flex` y `v_flex`, y
 las animaciones nativas `.frames()`, `.loop()` y `.transition()`.
 
-**Órdenes que lanza:** `space.select`, `tab.select`, `pane.focus`, `pane.zoom`,
+**Órdenes que lanza:** `space.select`, `tab.select`, `pane.focus` (`{pane}` y
+`{terminal}`), `pane.split` (`direction: right | down`), `pane.zoom`,
 `pane.close`, `agent.focus`, `terminal.pin`, `layout.set`, `layout.resize`,
 `layout.show`, `layout.hide`, `layout.select`, `app.palette`,
 `window.minimize`, `window.maximize` y `window.close`. Abre como emergente el mod
@@ -523,8 +613,10 @@ segundos y hace esto:
 ## Cuidado con
 
 - **`layout.set` reescribe la copia instalada de `layouts/termlink.json`.**
-  Abrir, cambiar o cerrar el monitor hace un `layout.set` con todo el árbol
-  (`withMonitor` cambia `monitor.hidden` y `monitor-term.content.terminal`).
+  Abrir, cambiar o cerrar el monitor o el mosaico hace un `layout.set` con todo
+  el árbol (`withMonitor` cambia `monitor.hidden` y
+  `monitor-term.content.terminal`; `withMosaic` pone o quita el nodo `mosaic` y
+  cambia `main.hidden`).
   Herdr vuelve a escribir el archivo con su orden de claves, guarda también lo
   que la persona ha arrastrado (por ejemplo, el ancho de la barra) y deja los
   números en coma flotante de 32 bits (`veil: 0.35` se vuelve
@@ -552,7 +644,8 @@ segundos y hace esto:
 - **La demo es para mirar, no para usarla.** Sus ids (`demo-s2`, `d3`…) no existen
   en Herdr, así que con la demo activa los clics de la barra, del riel, de
   FIJADOS/EN CURSO y del contador BLOQUEADOS no hacen nada (`go()` en `tree.js`,
-  `demoOn()` en `header.js`). `termlink.demo` se guarda en un valor compartido,
+  `demoOn()` en `header.js`), y las teclas `termlink.*` tampoco, salvo `demo` y
+  `mosaico` (que avisa) (`monitorCommand` en `kit.js`). `termlink.demo` se guarda en un valor compartido,
   pero `closeMonitorOnBoot` apaga la demo al arrancar: no sobrevive a un
   reinicio. No tiene tecla.
 - **Medidores con `▰▱`.** En VT323, `▁▂▃` salen con huecos.
@@ -566,9 +659,25 @@ segundos y hace esto:
 - **`checking()`**: durante `herdr-app check` no se teclea nada, no suena nada,
   no se escuchan teclas, no se leen las teclas para los avisos y el rótulo
   sale entero.
+- **Herdr rechaza argumentos de más de 16 niveles de anidación** en las órdenes
+  que lanza un mod, y `layout.set` lleva el layout entero dentro de
+  `{ layout: … }`. El layout del repo mide 15 niveles sin mosaico y 16 con 6
+  casillas, justo en el límite. Por eso el mosaico es plano (una fila de
+  columnas con cabecera y terminal seguidas, separadas por filas vacías) y no
+  lleva un envoltorio por casilla. `test/mosaic.test.mjs` lo mide con `depth()`
+  sobre el layout real: cualquier anidación nueva en el layout hará fallar ese
+  test.
+- **`herdr-app do layout.set` no tiene ese límite.** Una prueba por la línea de
+  comandos puede funcionar y fallar después desde el mod, así que hay que
+  probar desde el mod o con el test.
 - **Las teclas las escucha la copia `tree`.** `nextCommand()` está en `tree.js`.
   Un layout derivado sin el rol `tree` se queda sin `termlink.*`, y también
-  sin `termlink.demo`.
+  sin `termlink.demo`. El bucle envuelve cada orden en `try/catch` y anota el
+  fallo con `console.log`: antes, una excepción (como la de una orden
+  rechazada) mataba el bucle y todas las teclas `termlink.*` dejaban de
+  responder hasta recargar el mod.
+- **El mosaico enseña las mismas terminales que sus paneles.** Como en el
+  monitor, cada una se redimensiona a su casilla mientras está ahí.
 - **Una terminal en el monitor comparte tamaño con su panel.** Mientras se ve en
   el monitor, se redimensiona al ancho del monitor, y al volver a su panel
   recupera el suyo.
@@ -588,11 +697,12 @@ segundos y hace esto:
 
 ## Listo cuando
 
-- `herdr-app check` pasa con cada rol (`header`, `tree`, `pane`, `cmd` y
-  `monitor`) y `herdr-app status` no da errores tras `layout.switch
+- `herdr-app check` pasa con cada rol (`header`, `tree`, `pane`, `cmd`,
+  `monitor` y `tile`) y `herdr-app status` no da errores tras `layout.switch
   {"name":"termlink"}`.
 - `cd mods/termlink && node --test test/dir.test.mjs test/live.test.mjs
-  test/chatter.test.mjs test/demo.test.mjs` pasa las 57 pruebas (de uno en uno,
+  test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs` pasa las 63
+  pruebas (de uno en uno,
   porque `node --test test/` cuenta mal). Desde la raíz, `node --test
   tools/sync.test.mjs` pasa las 3. `python mods/termlink/test/contrast.py
   themes/termlink.json themes/termlink-ambar.json themes/termlink-claro.json`
@@ -620,6 +730,25 @@ segundos y hace esto:
   «Solo se fijan agentes».
 - `[ ARCHIVOS ]` y `[ CAMBIOS ]` abren y cierran el panel derecho, y el botón
   del panel abierto se ve invertido.
+- La cabecera del panel con foco enseña `[|] [—] [Z] [X]`, y la de los demás
+  solo al pasar el ratón. `[|]` divide a la derecha, `[—]` abajo, `[Z]` amplía
+  (y pasa a `[z]`) y `[X]` cierra. Sus avisos nombran la tecla de `keys.json`
+  cuando la hay.
+- Con dos agentes en curso y uno fijado, Ctrl+Shift+G (o `[ MOSAICO ]`, que se
+  invierte) enseña tres columnas: primero el fijado, sin las terminales de la
+  pestaña ni el monitor. Con cuatro, salen en 2×2; con cinco o seis, en tres
+  columnas. Con siete o más, se abre con seis y avisa de cuántas no caben.
+- En el mosaico, un clic en una cabecera le da el teclado (cabecera invertida
+  y borde `accent` de 2 px). El doble clic o `[IR]` cierra el mosaico y va a
+  su panel, y `[X]` quita la casilla. Al quitar la última, o al cerrar la
+  terminal de la última, el mosaico se cierra y vuelven las terminales.
+- `[↻]` vuelve a montar el mosaico con quien esté en curso. Abrir el monitor
+  con el mosaico abierto lo cierra. Sin nada fijado ni en curso, Ctrl+Shift+G
+  avisa «Nada que enseñar en el mosaico»; con la demo activa, avisa de que
+  enseña terminales reales.
+- Al recargar el mod o reiniciar Herdr con el mosaico abierto, empieza
+  cerrado, y Ctrl+Shift+G sigue respondiendo después de una orden que haya
+  fallado.
 - `[<]` pliega la barra a un riel de 58 px con iniciales e indicadores, y `[>]`
   la devuelve a su ancho.
 - La línea de comando teclea, anima y borra transmisiones sin parar; muestra a
@@ -633,8 +762,9 @@ segundos y hace esto:
   línea de comando con `tienda-web`, `docs`, `infra`, `app-movil` y `notas`:
   `tienda-web` desplegado con `api` (`claude`, `pwsh`), los otros plegados con
   `[TRAB...]`, `[BLOQ]` o `[HECHO]`, `Guía de instalación` en FIJADOS, y en el
-  REGISTRO el de ejemplo. Otra vez la misma orden devuelve los datos reales con
-  el REGISTRO vacío desde `sesión iniciada`.
+  REGISTRO el de ejemplo. Los clics en esas filas solo suenan. Otra vez la
+  misma orden devuelve los datos reales con el REGISTRO vacío desde
+  `sesión iniciada`, y al reiniciar Herdr la demo también se apaga.
 - `node tools/capturas.mjs` deja `preview.png` en oscuro y `preview-claro.png`
   en claro, los dos con la demo y sin avisos, y la ventana vuelve a quedar como
   estaba.

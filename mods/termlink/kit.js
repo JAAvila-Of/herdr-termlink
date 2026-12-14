@@ -4,7 +4,7 @@ import { div } from "gpui-kit";
 import { theme, settings, playSound, checking, layout, layoutOptions, shared, setShared, run, keys, notify, openOverlay, panes as hPanes, window as appWindow } from "herdr";
 import { agents, focused, toggleDemo, demoOn } from "./world.js";
 import { withMosaic, mosaicAddrs, mosaicAgents } from "./mosaic.js";
-import { newPane } from "./place.js";
+import { placingStep } from "./place.js";
 import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor, atenderTarget, esperando } from "./live.js";
 
 export const UI_FONT = "VT323";
@@ -262,8 +262,8 @@ export function monitorCommand(cmd) {
 
 // ---- [+] de la cabecera de panel: menú para colocar otra terminal (placemenu.js)
 
-/** Lo que queda por hacer tras colocar a la izquierda o arriba:
- *  { from, tab, before, at }. Lo termina la cabecera del panel `from`. */
+/** Lo que queda por hacer al colocar (place.js:placingStep): lo lleva la
+ *  cabecera del panel `from`, que sigue ahí cuando la emergente ya se cerró. */
 export const PLACING = "termlink.colocar";
 
 /** Abre el menú [+] junto al puntero, para el panel `pane`. */
@@ -273,17 +273,23 @@ export function openPlaceMenu(pane) {
   openOverlay({ mod: "termlink", kind: "popup", width: 360, height: Math.min(480, 64 + (3 + n) * 24), props: { role: "colocar", pane } });
 }
 
-/** herdr abre lo nuevo a la derecha o abajo: cuando aparece en la pestaña, se
- *  intercambia con `from` para que quede a la izquierda o arriba. Si en 6 s no
- *  llega (la orden falló), se olvida. */
+const waiting = new Set(); // paneles de origen con un redibujo ya pedido
+
+/** Da el siguiente paso de colocar cuando herdr ya aplicó el anterior. Se
+ *  apunta el paso antes de lanzar sus órdenes, para no lanzarlas dos veces. */
 export function finishPlacing(from, cx) {
   const p = shared(PLACING);
   if (!p || p.from !== from || checking()) return;
-  if (Date.now() - p.at > 6000) return setShared(PLACING, null);
-  const np = newPane(p.before, hPanes(), p.tab);
-  if (!np) return;
-  setShared(PLACING, null);
-  cx.timer.after(0, () => run("pane.swap", { pane: np, target: from }));
+  const step = placingStep(p, hPanes(), Date.now());
+  if (step.next === undefined) {
+    // Sin cambios que redibujen, el plazo vencería sin que nadie lo mire:
+    // un redibujo por segundo mientras espera (uno por panel).
+    if (!waiting.has(from)) { waiting.add(from); cx.timer.after(1000, (cx) => { waiting.delete(from); cx.notify(); }); }
+    return;
+  }
+  setShared(PLACING, step.next);
+  cx.timer.after(0, () => { for (const [name, args] of step.run) run(name, args); });
+  if (step.lost) notify({ title: "No pude ponerla al lado", body: "La terminal está en una pestaña nueva de este proyecto.", level: "warning", timeout: 5000 });
 }
 
 /** "Texto (Tecla)" con la tecla que tenga `action` en keys.json; sin tecla, solo el texto. */

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sidePlan, bringable, otherProjects, newPane, SIDES, nextSide } from "../place.js";
+import { sidePlan, bringable, otherProjects, newPane, SIDES, nextSide, placingStep, PLACING_TIMEOUT } from "../place.js";
 
 const claude = { key: "claude", name: "Claude Code", icon: "icons/claude.svg", tint: false, shell: false };
 const pwsh = { key: "shell", name: "pwsh", icon: "icons/shell.svg", tint: true, shell: true };
@@ -61,4 +61,39 @@ test("newPane: el panel que apareció en la pestaña, o null mientras no llega",
   assert.equal(newPane(["p1", "p2"], panes, "a"), null);
   assert.equal(newPane(["p1", "p2"], [...panes, pane("p9", "a", "t9")], "a"), "p9");
   assert.equal(newPane(["p1"], [...panes, pane("p9", "c", "t9")], "c"), "p5");
+});
+
+// ---- colocar por pasos: cada orden espera a que la anterior se vea en panes()
+
+const tabA = [pane("pA", "a", "t1"), pane("pB", "a", "t2")];
+const traer = { from: "pA", tab: "a", before: ["pA", "pB"], swap: false, at: 0, step: "park", terminal: "t9", place: "right" };
+
+test("placingStep: traer espera a que la terminal pierda su panel antes de enfocar", () => {
+  const conPanel = [...tabA, pane("p9", "c", "t9")];
+  assert.deepEqual(placingStep(traer, conPanel, 100), { next: undefined, run: [] });
+  assert.deepEqual(placingStep(traer, tabA, 100), { next: { ...traer, step: "open", at: 100 }, run: [["pane.focus", { pane: "pA" }]] });
+});
+
+test("placingStep: con el panel de origen enfocado, lo coloca a su lado", () => {
+  const p = { ...traer, step: "open" };
+  assert.deepEqual(placingStep(p, tabA, 100).run, []);
+  const enfocado = tabA.map((x) => (x.pane === "pA" ? { ...x, focused: true } : x));
+  assert.deepEqual(placingStep(p, enfocado, 100), { next: { ...p, step: "place", at: 100 }, run: [["terminal.keep", { terminal: "t9", place: "right" }]] });
+  const carpeta = { ...p, terminal: undefined, folder: "C:/docs" };
+  assert.deepEqual(placingStep(carpeta, enfocado, 100).run, [["terminal.open", { folder: "C:/docs", place: "right" }]]);
+});
+
+test("placingStep: al aparecer el panel nuevo, lo intercambia si iba a la izquierda o arriba", () => {
+  const p = { ...traer, step: "place", swap: true };
+  assert.deepEqual(placingStep(p, tabA, 100), { next: undefined, run: [] });
+  const llego = [...tabA, pane("pN", "a", "t9")];
+  assert.deepEqual(placingStep(p, llego, 100), { next: null, run: [["pane.swap", { pane: "pN", target: "pA" }]] });
+  assert.deepEqual(placingStep({ ...p, swap: false }, llego, 100), { next: null, run: [] });
+});
+
+test("placingStep: si algo no llega, nunca deja una terminal sin panel", () => {
+  const tarde = PLACING_TIMEOUT + 1;
+  assert.deepEqual(placingStep({ ...traer, step: "open" }, tabA, tarde), { next: null, run: [["terminal.keep", { terminal: "t9" }]], lost: true });
+  assert.deepEqual(placingStep(traer, [...tabA, pane("p9", "c", "t9")], tarde), { next: null, run: [], lost: false });
+  assert.deepEqual(placingStep({ ...traer, terminal: undefined, step: "place" }, tabA, tarde), { next: null, run: [], lost: false });
 });

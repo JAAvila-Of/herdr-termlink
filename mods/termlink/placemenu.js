@@ -41,25 +41,27 @@ export default class PlaceMenu {
     return p ? spaces().find((s) => s.tabs.some((t) => t.id === p.tab)) : null;
   }
 
-  /** Pone lo elegido al lado elegido. A la izquierda o arriba, herdr lo abre a la
-   *  derecha o abajo y la cabecera de este panel lo intercambia al aparecer
-   *  (kit.js:finishPlacing), porque esta ventana se cierra antes. */
+  /** Pone lo elegido al lado elegido. Solo lanza la primera orden: las demás
+   *  esperan a que herdr aplique cada una, y las da la cabecera de este panel
+   *  (kit.js:finishPlacing, place.js:placingStep), porque esta ventana se cierra. */
   place(what) {
     const from = this.from;
     const p = panes().find((x) => x.pane === from);
     closeOverlay(props().overlay);
     if (!p) return;
     const { place, swap } = sidePlan(this.side);
-    const before = panes().filter((x) => x.tab === p.tab).map((x) => x.pane);
-    if (swap) setShared(PLACING, { from, tab: p.tab, before, at: Date.now() });
-    if (what.kind === "shell") run("pane.split", { pane: from, direction: place });
-    else if (what.kind === "agent") run("pane.split", { pane: from, direction: place, argv: what.argv });
-    else if (what.kind === "folder") { run("pane.focus", { pane: from }); run("terminal.open", { folder: what.folder, place }); }
-    else if (what.kind === "bring") {
-      // Se le quita su panel (sigue viva) y se le da otro junto a este.
-      run("terminal.park", { terminal: what.terminal });
+    const base = { from, tab: p.tab, before: panes().filter((x) => x.tab === p.tab).map((x) => x.pane), swap, place, at: Date.now() };
+    if (what.kind === "shell" || what.kind === "agent") {
+      // pane.split lleva el panel explícito: no depende del foco.
+      if (swap) setShared(PLACING, { ...base, step: "place" });
+      run("pane.split", { pane: from, direction: place, ...(what.argv ? { argv: what.argv } : {}) });
+    } else if (what.kind === "folder") {
+      setShared(PLACING, { ...base, step: "open", folder: what.folder });
       run("pane.focus", { pane: from });
-      run("terminal.keep", { terminal: what.terminal, place });
+    } else if (what.kind === "bring") {
+      // Se le quita su panel (sigue viva); el resto, cuando ya no lo tenga.
+      setShared(PLACING, { ...base, step: "park", terminal: what.terminal });
+      run("terminal.park", { terminal: what.terminal });
     }
   }
 

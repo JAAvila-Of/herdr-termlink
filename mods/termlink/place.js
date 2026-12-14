@@ -60,6 +60,39 @@ export function otherProjects(spaces, panes, from) {
     });
 }
 
+/** Cuánto espera cada paso de colocar antes de darlo por perdido. */
+export const PLACING_TIMEOUT = 6000;
+
+/** Un paso de colocar. Desde un mod, run() no espera a que herdr aplique la
+ *  orden: lanzar terminal.park y terminal.keep seguidas deja la terminal sin
+ *  panel (keep llega cuando aún lo tiene). Así que cada paso espera a ver el
+ *  anterior en `panes`:
+ *    park   la terminal que se trae ya no tiene panel → enfocar el de origen
+ *    open   el de origen tiene el foco → terminal.keep / terminal.open a su lado
+ *    place  apareció el panel nuevo → intercambiarlo si iba a la izquierda o arriba
+ *  `p`: { from, tab, before, swap, at, step, terminal?, folder?, place }.
+ *  Devuelve { next, run }: next undefined = seguir esperando, null = terminado;
+ *  run = órdenes [nombre, args] que lanzar. Pasado el tiempo, una terminal que
+ *  se quedó sin panel va a una pestaña nueva (lost: true) en vez de perderse. */
+export function placingStep(p, panes, now) {
+  const parked = Boolean(p.terminal) && !panes.some((x) => x.terminal === p.terminal);
+  if (now - p.at > PLACING_TIMEOUT) {
+    return { next: null, run: parked ? [["terminal.keep", { terminal: p.terminal }]] : [], lost: parked };
+  }
+  const wait = { next: undefined, run: [] };
+  if (p.step === "park") {
+    return parked ? { next: { ...p, step: "open", at: now }, run: [["pane.focus", { pane: p.from }]] } : wait;
+  }
+  if (p.step === "open") {
+    if (!panes.find((x) => x.pane === p.from)?.focused) return wait;
+    const open = p.terminal ? ["terminal.keep", { terminal: p.terminal, place: p.place }] : ["terminal.open", { folder: p.folder, place: p.place }];
+    return { next: { ...p, step: "place", at: now }, run: [open] };
+  }
+  const np = newPane(p.before, panes, p.tab);
+  if (!np) return wait;
+  return { next: null, run: p.swap ? [["pane.swap", { pane: np, target: p.from }]] : [] };
+}
+
 /** El panel nuevo de la pestaña `tab` (el que no estaba en `before`), o null. */
 export function newPane(before, panes, tab) {
   return panes.find((p) => p.tab === tab && !before.includes(p.pane))?.pane ?? null;

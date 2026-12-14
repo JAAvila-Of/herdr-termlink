@@ -207,14 +207,15 @@ Tiene fondo `raised` (`#062e14`), borde superior de 1 px en color encendido y
 14 px de margen lateral. De izquierda a derecha:
 
 - `>`.
-- El texto: en reposo, `escribe un comando (ir a, nueva terminal, dividir…)`
-  en color secundario; si no, la transmisión en curso.
+- El texto: en reposo, `escribe una orden o a dónde ir` en color
+  secundario; si no, la transmisión en curso.
 - Un cursor de bloque de 10×18 px en color encendido.
 - A la derecha, los recuentos que no son cero: `1 BLOQ` en rojo,
   `· 2 TRAB` y `· 1 HECHO` en color encendido.
-- En color apagado, `DD.MM.AAAA · Ctrl+Shift+P paleta · Ctrl+Shift+L layout`.
-  Las dos teclas se leen de `keys()`, las que tengan `app.palette` y
-  `layout.switch`. Si una acción no tiene tecla, su trozo no sale.
+- En color apagado, `DD.MM.AAAA · Ctrl+Shift+Espacio escribir · Ctrl+Shift+P
+  paleta · Ctrl+Shift+L layout`. Las tres teclas se leen de `keys()`, las que
+  tengan `termlink-protocol.comando`, `app.palette` y `layout.switch`. Si una
+  acción no tiene tecla, su trozo no sale.
 
 ## Cómo se comporta
 
@@ -313,8 +314,23 @@ escalonado 70 ms entre una y otra.
   (`pane.focus {terminal}`), y el aviso dice «Clic: escribir aquí · doble clic:
   ir a su panel». Un doble clic o `[IR]` cierra el mosaico y va a su panel.
   `[X]` la quita del mosaico, y si no queda ninguna, el mosaico se cierra.
-- **Línea de comando.** Un clic en cualquier punto abre la paleta de Herdr. No
-  se escribe en ella: el texto de reposo es un adorno.
+- **Línea de comando.** Un clic en cualquier punto, o Ctrl+Shift+Espacio, le
+  da el teclado: el tráfico se aparta y queda `>` con lo que escribes y, a la
+  derecha, la opción elegida (`Claude · proyecto (1/2)`) y `Tab completa ·
+  ↑↓ · Intro · Esc`. Vacía, sugiere `una orden (mosaico, atender, escena…) o a
+  dónde ir`; si nada casa, `nada coincide`. Lo escrito es una orden
+  (`atender`, `mosaico`, `monitor`, `distribucion`, `colocar`, `fijar`,
+  `ajustes` abre Ajustes > Aspecto, `ayuda`, `escena <nombre>`, `ir <algo>`) o,
+  si no empieza por ninguna, lo que buscas: proyectos y terminales cuyo nombre
+  (`proyecto › pestaña con nombre › terminal`) contenga todas las palabras, sin
+  tildes ni mayúsculas. Arriba van las órdenes que empiezan así, luego lo que
+  casa al principio de una palabra, y a igualdad, lo bloqueado y lo más corto;
+  9 opciones como mucho. Tab completa la elegida; Intro la ejecuta, o la
+  completa si espera algo detrás (`escena `); Esc cierra y devuelve el teclado
+  al panel de antes, igual que tras una orden. Ir a una terminal la busca en su
+  casilla si el mosaico la tiene; si no, cierra el mosaico, y el monitor si la
+  enseña, y va a su panel (`tab.select` + `pane.focus`). Ir a un proyecto es
+  `space.select`. La paleta de Herdr sigue en su tecla.
 
 ### Teclas (solo con este layout a la vista)
 
@@ -326,6 +342,7 @@ escalonado 70 ms entre una y otra.
 | Ctrl+Shift+A | `termlink-protocol.fijar` | fija o suelta la terminal en la que estás si es un agente; si no, muestra el aviso «Solo se fijan agentes» («Esta terminal no tiene un agente: herdr no la puede fijar.», 3 s) |
 | Ctrl+Shift+G | `termlink-protocol.mosaico` | abre o cierra el mosaico |
 | Ctrl+Shift+J | `termlink-protocol.colocar` | abre el menú COLOCAR del panel con foco, centrado (`kind: "dialog"`) |
+| Ctrl+Shift+Espacio | `termlink-protocol.comando` | da el teclado a la línea de comando (ver «Línea de comando» arriba) |
 | F1 | `termlink-protocol.ayuda` | abre la ayuda (ver «Ayuda») |
 | Ctrl+Shift+D | `termlink-protocol.distribucion` | abre el menú DISTRIBUCIÓN centrado (ver «Distribuciones y escenas») |
 | Ctrl+Shift+R | `termlink-protocol.atender` | va al agente que te espera: los bloqueados primero y luego los terminados sin mirar, cada grupo del que más lleva esperando (`since` de herdr). Desde uno de ellos, pasa al siguiente, con vuelta. Si la terminal está en el mosaico abierto, le da el teclado en su casilla; si no, cierra el mosaico, y el monitor si la enseña, y va a su panel (`agent.focus`). Sin nadie esperando avisa «Nadie te espera»; si solo espera la que tienes delante, «Solo te espera esta» |
@@ -654,7 +671,10 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
   `props().terminal`, y si esa terminal ya no está en `agents()` ni en
   `terminals()`, la quita una sola vez.
 - `cmd.js`: rol `cmd`, la línea de comando y su máquina de estados (teclear,
-  fotogramas, mantener, borrar, reposo).
+  fotogramas, mantener, borrar, reposo). Su `InputState` se dibuja siempre
+  (sin ancho mientras no escribes) porque solo un `Input` dibujado puede
+  recibir el foco; `kit.js:openPrompt` lo enfoca desde la tecla y su evento
+  `focus` abre la línea.
 - Lógica pura sin imports de Herdr, probada con `node --test`:
   - `dir.js`: `paneEntry`, `agentEntry`, `spaceRows`, `foldedStatus`,
     `spaceStatus` y `streamPace`.
@@ -670,12 +690,16 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
     `gridCols` (1→[1], 2→[1,1], 3→[1,1,1], 4→[2,2], 5→[2,2,1], 6→[2,2,2]),
     `withMosaic(layout, dirs)`, `mosaicAddrs(layout)` y `depth(valor)` (los
     niveles de anidación, contados como los cuenta Herdr).
+  - `prompt.js`: `VERBS`, `norm`, `targets` (un objetivo por proyecto y por
+    terminal), `findTargets` y `choices(texto, { targets, scenes })`
+    (`{ text, hint, complete, run? }`).
   - `demo.js`: `demoWorld(now)` (`{ spaces, panes, agents, focused, log }`, con
     la misma forma que los datos de Herdr; direcciones `d1`…`d9`, ids
     `demo-s1`…) y `demoPane(world, nombre)`. Los logos son los de Herdr
     (`icons/claude.svg`, `codex.svg`, `pi.svg`, `shell.svg`).
 - `test/`: `dir.test.mjs`, `live.test.mjs`, `chatter.test.mjs`,
-  `demo.test.mjs` y `mosaic.test.mjs` (63 pruebas). Uno de ellos carga
+  `demo.test.mjs`, `mosaic.test.mjs`, `place.test.mjs` y `prompt.test.mjs`
+  (112 pruebas). Uno de ellos carga
   `layouts/termlink-protocol.json`, abre el mosaico con 6 casillas y exige
   `depth({ layout }) <= 16`. `contrast.py <tema.json>…` exige, contra el
   fondo, texto ≥ 10:1, `muted` y `ansi[8]` ≥ 7:1, `dim` ≥ 4.5:1 y
@@ -829,10 +853,10 @@ segundos y hace esto:
   `monitor` y `tile`) y `herdr-app status` no da errores tras `layout.switch
   {"name":"termlink-protocol"}`.
 - `cd mods/termlink-protocol && node --test test/dir.test.mjs test/live.test.mjs
-  test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs` pasa las 63
-  pruebas (de uno en uno,
-  porque `node --test test/` cuenta mal). Desde la raíz, `node --test
-  tools/sync.test.mjs` pasa las 3. `python mods/termlink-protocol/test/contrast.py
+  test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs
+  test/place.test.mjs test/prompt.test.mjs` pasa las 112 pruebas (de uno en
+  uno, porque `node --test test/` cuenta mal). Desde la raíz, `node --test
+  tools/sync.test.mjs` pasa las 5. `python mods/termlink-protocol/test/contrast.py
   themes/termlink-protocol.json themes/termlink-protocol-ambar.json themes/termlink-protocol-claro.json`
   dice OK.
 - Al cambiar al layout, el rótulo se teclea, suena `boot`, el subtítulo dice
@@ -912,8 +936,10 @@ segundos y hace esto:
   agente al que va, se cierra. Sin nadie esperando sale «Nadie te espera». El
   aviso del indicador BLOQUEADOS nombra la tecla.
 - La línea de comando teclea, anima y borra transmisiones sin parar; muestra a
-  la derecha la tecla de la paleta y la de cambiar de layout, y un clic en ella
-  abre la paleta.
+  la derecha la tecla para escribir, la de la paleta y la de cambiar de layout.
+  Un clic o Ctrl+Shift+Espacio la abren: `clau` ofrece el proyecto Claude
+  con `(1/2)`, Intro va a él, `mosaico` + Intro lo abre y Esc devuelve el
+  teclado a la terminal de antes.
 - Con `appearance: "light"` en `settings.json` (o el sistema en claro), todo
   pasa a tinta `#0b3d1c` sobre papel `#eef4e8`; la cabecera y la barra lateral,
   también en riel, quedan pálidas, sin rayas negras marcadas. Con `"dark"`

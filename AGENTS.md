@@ -40,7 +40,7 @@ mano o con `--layout`, que pisa esas preferencias.
 Comprobaciones:
 
 ```sh
-cd mods/termlink-protocol && node --test test/dir.test.mjs test/live.test.mjs test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs test/place.test.mjs
+cd mods/termlink-protocol && node --test test/dir.test.mjs test/live.test.mjs test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs test/place.test.mjs test/prompt.test.mjs
 node --test tools/sync.test.mjs
 python mods/termlink-protocol/test/contrast.py themes/termlink-protocol.json themes/termlink-protocol-ambar.json themes/termlink-protocol-claro.json
 herdr-app check ~/.config/herdr-app/mods/termlink-protocol
@@ -48,7 +48,7 @@ herdr-app status        # "errors": [] tras guardar
 herdr-app shot x.png    # captura de la ventana
 ```
 
-Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 100.
+Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 112.
 
 ## MOSAICO y menú COLOCAR
 
@@ -119,7 +119,7 @@ Rehazlas cuando cambie el aspecto.
   `kit.js:monitorCommand`): Ctrl+Shift+M monitor, Alt+Shift+←/→ anterior/siguiente,
   Ctrl+Shift+I ir al panel, Ctrl+Shift+A fijar o soltar (`terminal.pin`),
   Ctrl+Shift+G mosaico, Ctrl+Shift+D distribuciones, Ctrl+Shift+J menú
-  COLOCAR, F1 ayuda (toda orden nueva va también en `live.js:HELP`; un test lo
+  COLOCAR, Ctrl+Shift+Espacio línea de comando (`prompt.js`), F1 ayuda (toda orden nueva va también en `live.js:HELP`; un test lo
   exige), Ctrl+Shift+R al agente que espera (`esperando` y
   `atenderTarget` en `live.js`). herdr ya suena y avisa cuando un agente se
   bloquea o termina (`settings.json` → `sounds`): el layout no lo duplica.

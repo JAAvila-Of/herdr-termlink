@@ -14,7 +14,10 @@ y tinta verde sobre papel en modo claro.
 
 ## Instalar
 
-Necesitas herdr y Node.js.
+Desde la galería: dile a tu agente
+`Read ~/.config/herdr-app/AGENTS.md, then add this layout: herdr.dev/layouts/JAAvila-Of/herdr-termlink-protocol`.
+
+A mano, con herdr y Node.js:
 
 ```sh
 gh repo clone JAAvila-Of/herdr-termlink-protocol

@@ -20,6 +20,13 @@ inventados para enseñarlo sin datos reales.
 
 ![Termlink Protocol en modo claro](preview-claro.png)
 
+**Al añadirlo desde la galería**, además del layout y de `mods/termlink-protocol/`,
+copia `themes/termlink-protocol*.json` a `themes/` (sin ellos no hay verde: el
+layout cae en los temas de herdr), `layouts/termlink-protocol.svg` a `layouts/`
+(la miniatura de Ajustes) y fusiona la sección `layout:termlink-protocol` de
+`keys.json` en el de la persona. El mod no usa la red, no ejecuta programas
+(`exec`, `hc`) ni lee archivos fuera de su carpeta.
+
 ## Qué se ve
 
 **Aspecto general.** El tema sigue la apariencia del sistema (o el

@@ -1,5 +1,7 @@
-// Lógica pura de EN CURSO y del monitor, sin imports para poder probarla con
-// node --test (mods/termlink/test/live.test.mjs).
+// Lógica pura de EN CURSO y del monitor, sin imports de herdr para poder
+// probarla con node --test (mods/termlink/test/live.test.mjs).
+
+import { agentEntry } from "./dir.js";
 
 const PRIO = { blocked: 0, working: 1, done: 2 };
 
@@ -68,9 +70,9 @@ export function withMonitor(tree, address) {
   return copy;
 }
 
-/** "espacio · nombre del panel" (o programa, o app) de un agente. */
+/** "proyecto · título" de un agente, el mismo texto que su fila del DIRECTORIO. */
 export function agentName(a) {
-  return `${a.space_name} · ${a.pane_name ?? a.program?.key ?? a.app ?? "agente"}`;
+  return agentEntry(a).text;
 }
 
 /** Candidatas para el monitor: sin la terminal que ya tienes delante, salvo que
@@ -90,4 +92,12 @@ export function openTarget(agents) {
 /** Ctrl+Shift+M: con el monitor abierto lo cierra (null); cerrado, abre openTarget. */
 export function toggleTarget(agents, current) {
   return current ? null : openTarget(agents);
+}
+
+/** Clic en una fila de FIJADOS / EN CURSO. Uno: la enseña en el monitor (si ya
+ *  la enseña, lo cierra). Doble: cierra el monitor y va a su panel. El primer
+ *  clic de un doble ya la abrió en el monitor; el segundo no lo deshace, lo sustituye. */
+export function rowClick(count, shown, address) {
+  if (count >= 2) return { monitor: null, focus: address };
+  return { monitor: shown === address ? null : address, focus: null };
 }

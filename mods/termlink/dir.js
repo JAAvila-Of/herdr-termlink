@@ -1,0 +1,66 @@
+// Lógica pura del DIRECTORIO (proyecto › terminales), sin imports para poder
+// probarla con node --test (mods/termlink/test/dir.test.mjs).
+//
+// Una pestaña sin nombre no tiene fila: sus terminales cuelgan del proyecto y
+// una línea tenue separa dos pestañas así seguidas. Una con nombre lleva fila
+// con el nombre, sin el número. Cada terminal se ve como logo del harness más
+// su título.
+
+/** Logo y texto de un panel. Sin logo, el texto conserva el nombre del programa. */
+export function paneEntry(p) {
+  const prog = p.program ?? {};
+  const icon = prog.icon ?? null;
+  const tint = Boolean(prog.tint);
+  if (p.name) return { icon, tint, text: p.name };
+  const base = prog.name || prog.key || p.app || "terminal";
+  // Los agentes anteponen un indicador (✳, ⠂...) al título: fuera.
+  const title = (p.title ?? "").replace(/^[^\p{L}\p{N}~/\\.]+/u, "").trim();
+  if (!title || prog.shell || title === prog.name) return { icon, tint, text: base };
+  return { icon, tint, text: icon ? title : `${base} · ${title}` };
+}
+
+/** Un agente (AgentInfo) como en el DIRECTORIO, precedido de su proyecto:
+ *  lo usan REGISTRO, FIJADOS, EN CURSO y el monitor. */
+export function agentEntry(a) {
+  const e = paneEntry({ name: a.pane_name, title: a.title, program: a.program, app: a.app ?? "agente" });
+  return { ...e, text: `${a.space_name} · ${e.text}` };
+}
+
+/** Filas de un proyecto abierto: { kind: "tab" | "pane" | "sep", tab, pane?, branch?, text? }.
+ *  La fila "[ + pestaña ]" que cierra el proyecto la pone quien llama. */
+export function spaceRows(space, panes) {
+  const out = [];
+  for (const t of space.tabs) {
+    if (t.settled) continue;
+    const ps = panes.filter((p) => p.tab === t.id);
+    if (t.named) {
+      out.push({ kind: "tab", tab: t, branch: "├─ ", text: t.name });
+      ps.forEach((p, k) => out.push({ kind: "pane", tab: t, pane: p, branch: `│  ${k === ps.length - 1 ? "└─" : "├─"} `, ...paneEntry(p) }));
+      continue;
+    }
+    if (out.length && out[out.length - 1].kind === "pane" && !out[out.length - 1].tab.named) out.push({ kind: "sep", tab: t });
+    for (const p of ps) out.push({ kind: "pane", tab: t, pane: p, branch: "├─ ", ...paneEntry(p) });
+  }
+  return out;
+}
+
+/** Estado que enseña un proyecto plegado: el más urgente de sus agentes
+ *  (herdr ya lo calcula), salvo en reposo. Desplegado, lo dicen sus terminales. */
+export function foldedStatus(space) {
+  return space.active ? null : spaceStatus(space);
+}
+
+/** Estado de un proyecto que vale la pena señalar (trabaja, bloqueado o hecho),
+ *  o null. El riel lo enseña siempre: allí ningún proyecto está desplegado. */
+export function spaceStatus(space) {
+  return ["working", "blocked", "done"].includes(space.status) ? space.status : null;
+}
+
+/** Ritmo del flujo de la barra lateral (ms por paso, o null: quieto) según los
+ *  agentes: más rápido cuantos más trabajan; con alguno bloqueado, en alerta. */
+export function streamPace(agents) {
+  const working = agents.filter((a) => a.status === "working").length;
+  const alert = agents.some((a) => a.status === "blocked");
+  if (!working) return { period: alert ? 260 : null, alert };
+  return { period: Math.max(50, 220 - (working - 1) * 50), alert };
+}

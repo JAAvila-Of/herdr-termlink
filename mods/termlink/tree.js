@@ -1,40 +1,43 @@
 // Barra lateral: el DIRECTORIO (espacio › pestaña › terminal) con la barra de
 // selección que se desliza, el REGISTRO de eventos de agentes y, cuando la
-// barra es estrecha, el riel de iniciales y estados. Entre el árbol y los
+// barra es estrecha, el riel de iniciales y estados. Cada agente se ve igual en
+// todas partes: logo del harness, proyecto y título (dir.js). ARCHIVOS y
+// CAMBIOS están en la cabecera. Entre el árbol y los
 // botones, FIJADOS (terminal.pin, siempre a la vista aunque estén paradas) y
 // EN CURSO (trabajando, bloqueados o recién terminados); un clic los abre en el
-// monitor (otra vez, lo cierra).
+// monitor (otra vez, lo cierra) y un doble clic va a su panel.
 
-import { div } from "gpui-kit";
+import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { spaces, panes, agents, focused, run, home, openOverlay, checking, nextCommand } from "herdr";
-import { C, root, statusTag, sound, hex, narrow, toggleRail, togglePanel, panelState, visible, monitorAddr, showMonitor, closeMonitorOnBoot, monitorCommand } from "./kit.js";
-import { enCurso, fijados, nextSince, ago, agentName } from "./live.js";
+import { C, root, statusTag, sound, hex, narrow, toggleRail, visible, monitorAddr, showMonitor, closeMonitorOnBoot, monitorCommand } from "./kit.js";
+import { enCurso, fijados, nextSince, ago, agentName, rowClick } from "./live.js";
+import { spaceRows, agentEntry, foldedStatus, spaceStatus, streamPace } from "./dir.js";
+import { noiseFrames, rng } from "./chatter.js";
 
 const RH = 22;        // alto de fila del árbol
+const SEP = 7;        // alto de la línea entre pestañas sin nombre
+const ICON = 14;      // logo del harness
 const LOG_MAX = 5;
 const LIVE_ROWS = 6;  // filas visibles de EN CURSO; el resto con scroll
 const PIN_ROWS = 4;   // filas visibles de FIJADOS
+// Flujo de datos entre EN CURSO y el pie: fotogramas fijos (semilla fija) para
+// que redibujar la barra no reinicie la animación nativa.
+const STREAM = noiseFrames(72, rng(11));
 
 const two = (n) => String(n).padStart(2, "0");
 const hhmm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
 
-function paneLabel(p) {
-  const prog = p.program;
-  const base = p.name || prog?.key || prog?.name || "terminal";
-  const title = (p.title ?? "").replace(/^[^\p{L}\p{N}~/\\.]+/u, "").trim();
-  if (p.name || !title || prog?.shell || title === prog?.name) return base;
-  return `${base} · ${title}`;
-}
-
-function agentLabel(a) {
-  return `${a.pane_name || a.program?.key || a.app || "agente"}·${a.tab_name}`;
+/** Logo del harness como en los mods de herdr: glifo de un color teñido, o la imagen tal cual. */
+function logo(icon, tint, color, size = ICON) {
+  return tint ? svg(icon).size(size).flex_none().text_color(color) : image(icon).w(size).h(size).flex_none();
 }
 
 export default class Tree {
   init(_props, cx) {
     this.revealed = checking();
     this.prev = null;       // address -> status, para el registro
+    this.names = new Map(); // address -> agentEntry, para nombrar a los que se desconectan
     this.since = new Map(); // address -> ms desde que está en curso o terminó
     this.ticking = false;
     this.log = [];
@@ -50,26 +53,30 @@ export default class Tree {
   track(cx) {
     const now = new Map(agents().map((a) => [a.address, a]));
     this.since = nextSince(this.since, this.prev, [...now.values()], Date.now());
+    const gone = [...(this.prev?.keys() ?? [])].filter((addr) => !now.has(addr));
+    const names = this.names;
+    this.names = new Map([...now].map(([k, a]) => [k, agentEntry(a)]));
     if (!this.prev) {
       this.prev = new Map([...now].map(([k, a]) => [k, a.status]));
-      this.push(cx, "sesión iniciada", "dim");
+      this.push(cx, null, "sesión iniciada", "dim");
       return;
     }
     for (const [addr, a] of now) {
       const before = this.prev.get(addr);
       if (before === a.status) continue;
-      const who = agentLabel(a);
-      if (before === undefined) this.push(cx, `${who} conectado`, "mid");
-      else if (a.status === "blocked") this.push(cx, `${who} ACCESO DENEGADO.`, "blocked");
-      else if (a.status === "done") this.push(cx, `${who} HECHO.`, "fg");
-      else if (a.status === "working" && before !== "working") this.push(cx, `${who} trabajando`, "mid");
+      const who = this.names.get(addr);
+      if (before === undefined) this.push(cx, who, "conectado", "mid");
+      else if (a.status === "blocked") this.push(cx, who, "ACCESO DENEGADO.", "blocked");
+      else if (a.status === "done") this.push(cx, who, "HECHO.", "fg");
+      else if (a.status === "working" && before !== "working") this.push(cx, who, "trabajando", "mid");
     }
-    for (const addr of this.prev.keys()) if (!now.has(addr)) this.push(cx, `${addr} desconectado`, "dim");
+    for (const addr of gone) this.push(cx, names.get(addr) ?? { icon: null, text: addr }, "desconectado", "dim");
     this.prev = new Map([...now].map(([k, a]) => [k, a.status]));
   }
 
-  push(cx, text, tone) {
-    this.log.push({ id: ++this.seq, at: hhmm(new Date()), text, tone, shown: checking() });
+  /** Una línea del registro: quién (agentEntry, o null para avisos de la sesión) y qué. */
+  push(cx, who, what, tone) {
+    this.log.push({ id: ++this.seq, at: hhmm(new Date()), who, what, tone, shown: checking() });
     if (this.log.length > LOG_MAX) this.log.splice(0, this.log.length - LOG_MAX);
     try {
       cx?.timer?.after(40, (cx) => { for (const e of this.log) e.shown = true; cx.notify(); });
@@ -86,28 +93,32 @@ export default class Tree {
     spaces().forEach((s, i) => {
       out.push({
         key: `s-${s.id}`, addr: hex(i), branch: s.active ? "▼ " : "▶ ", label: s.name,
-        tone: s.active ? "fg" : "mid", mark: !s.active && s.status === "blocked" ? "!" : null,
+        tone: s.active ? "fg" : "mid", status: foldedStatus(s),
         click: () => run("space.select", { id: s.id }),
       });
       if (!s.active) return;
-      for (const t of s.tabs) {
-        if (t.settled) continue;
-        const named = t.name !== String(t.index);
-        out.push({
-          key: `t-${t.id}`, branch: "├─ ", label: named ? `${t.index} · ${t.name}` : `${t.index}`,
-          tone: t.active ? "fg" : "mid", mark: t.status === "blocked" ? "!" : null,
-          click: () => run("tab.select", { id: t.id }),
-        });
-        if (t.active && sel < 0) sel = out.length - 1;
-        const ps = all.filter((p) => p.tab === t.id);
-        ps.forEach((p, k) => {
+      const activeTab = s.tabs.find((t) => t.active);
+      for (const r of spaceRows(s, all)) {
+        const t = r.tab;
+        if (r.kind === "sep") { out.push({ key: `sep-${t.id}`, sep: true }); continue; }
+        if (r.kind === "tab") {
           out.push({
-            key: `p-${p.pane}`, branch: `│  ${k === ps.length - 1 ? "└─" : "├─"} `, label: paneLabel(p),
-            tone: t.active ? "fg" : "mid", status: p.status,
-            click: () => { run("tab.select", { id: t.id }); run("pane.focus", { pane: p.pane }); },
+            key: `t-${t.id}`, branch: r.branch, label: r.text,
+            tone: t.active ? "fg" : "mid", mark: t.status === "blocked" ? "!" : null,
+            click: () => run("tab.select", { id: t.id }),
           });
-          if (foc?.pane === p.pane) sel = out.length - 1;
+          if (t.active && sel < 0) sel = out.length - 1;
+          continue;
+        }
+        const p = r.pane;
+        out.push({
+          key: `p-${p.pane}`, branch: r.branch, label: r.text, icon: r.icon, tint: r.tint,
+          tone: t.active ? "fg" : "mid", status: p.status,
+          click: () => { run("tab.select", { id: t.id }); run("pane.focus", { pane: p.pane }); },
         });
+        if (foc?.pane === p.pane) sel = out.length - 1;
+        // Sin foco reconocible, la primera terminal de la pestaña activa sin fila propia.
+        else if (sel < 0 && t === activeTab && !t.named) sel = out.length - 1;
       }
       out.push({
         key: `new-${s.id}`, branch: "└─ ", label: "[ + pestaña ]", tone: "dim",
@@ -123,19 +134,29 @@ export default class Tree {
     const c = C();
     const { rows, sel } = this.rows();
     const tone = (r, on) => (on ? c.inv : { fg: c.fg, mid: c.mid, dim: c.dim }[r.tone] ?? c.fg);
+    let top = 0, barTop = 0;
     const lines = rows.map((r, i) => {
       const on = i === sel;
+      if (i === sel) barTop = top;
+      top += r.sep ? SEP : RH;
+      if (r.sep) {
+        // Línea tenue entre dos pestañas sin nombre.
+        return h_flex().id(r.key).h(SEP).pl(24).pr(4).items_center()
+          .opacity(this.revealed ? 1 : 0).transition("opacity", { duration: 160, delay: this.revealed ? i * 35 : 0 })
+          .child(div().flex_1().h(1).bg(c.line));
+      }
       return h_flex().id(r.key).h(RH).px(4).gap(0).items_center().cursor_pointer()
         .opacity(this.revealed ? 1 : 0).transition("opacity", { duration: 160, delay: this.revealed ? i * 35 : 0 })
         .text_color(tone(r, on))
         .on_click(() => { sound("tick"); r.click(); })
         .when(Boolean(r.addr), (el) => el.child(div().flex_none().mr(6).text_color(on ? c.inv : c.dim).child(r.addr)))
         .child(div().flex_none().whitespace_nowrap().text_color(on ? c.inv : c.dim).child(r.branch))
+        .when(Boolean(r.icon), (el) => el.child(div().flex_none().mr(6).flex().items_center().child(logo(r.icon, r.tint, on ? c.inv : tone(r, false)))))
         .child(div().flex_1().min_w(0).truncate().child(r.label))
         .when(Boolean(r.mark), (el) => el.child(div().flex_none().ml(6).text_color(on ? c.inv : c.blocked).loop("opacity", { from: 0.15, to: 1, period: 900, easing: "linear" }).child(r.mark)))
         .when(Boolean(r.status), (el) => el.child(div().flex_none().ml(6).child(statusTag(r.status, on ? { color: c.inv } : {}))));
     });
-    const bar = div().id("sel-bar").absolute().left(0).right(0).h(RH).top(Math.max(0, sel) * RH).bg(c.fg)
+    const bar = div().id("sel-bar").absolute().left(0).right(0).h(RH).top(barTop).bg(c.fg)
       .opacity(this.revealed && sel >= 0 ? 1 : 0)
       .transition("top", { duration: 160, easing: "ease-out" });
     return div().id("tree-scroll").flex_1().min_h(0).overflow_y_scrollbar()
@@ -148,9 +169,14 @@ export default class Tree {
     return v_flex().flex_none().gap(1).text_size(18)
       .child(div().text_color(c.mid).child("> REGISTRO"))
       .children(this.log.map((e) => {
-        let el = div().id(`log-${e.id}`).truncate().text_color(col[e.tone] ?? c.mid)
+        const ink = col[e.tone] ?? c.mid;
+        // Hora, logo, quién y qué; si no cabe, se recorta el título y el estado sigue a la vista.
+        let el = h_flex().id(`log-${e.id}`).gap(6).items_center().text_color(ink)
           .opacity(e.shown ? 1 : 0).transition("opacity", { duration: 450, easing: "ease-out" })
-          .child(`${e.at} ${e.text}`);
+          .child(div().flex_none().child(e.at))
+          .when(Boolean(e.who?.icon), (r) => r.child(logo(e.who.icon, e.who.tint, ink, 13)))
+          .child(div().flex_shrink(1).min_w(0).truncate().child(e.who ? e.who.text : e.what))
+          .when(Boolean(e.who), (r) => r.child(div().flex_none().whitespace_nowrap().child(e.what)));
         if (e.tone === "blocked" && e === this.log[this.log.length - 1]) el = el.loop("opacity", { from: 0.2, to: 1, period: 900, easing: "linear" });
         return el;
       }));
@@ -162,12 +188,19 @@ export default class Tree {
     const on = a.address === shown;
     const ink = on ? c.inv : a.status === "done" || a.status === "idle" ? c.mid : c.fg;
     const since = this.since.get(a.address);
+    const who = agentEntry(a);
     return h_flex().id(`live-${a.address}`).h(RH).px(4).gap(6).items_center().cursor_pointer()
       .text_color(ink).when(on, (el) => el.bg(c.fg))
       .hover((s) => (on ? s : s.bg(c.faint)))
-      .tooltip(on ? "Cerrar monitor" : "Ver en el monitor")
-      .on_click(() => { sound("tick"); showMonitor(on ? null : a.address); })
-      .child(div().flex_1().min_w(0).truncate().child(agentName(a)))
+      .tooltip(`${on ? "Cerrar monitor" : "Ver en el monitor"} · doble clic: abrir su panel`)
+      .on_click((e) => {
+        const act = rowClick(e?.click_count ?? 1, shown, a.address);
+        if (!act.focus) sound("tick");
+        showMonitor(act.monitor);
+        if (act.focus) run("agent.focus", { terminal: act.focus });
+      })
+      .when(Boolean(who.icon), (el) => el.child(logo(who.icon, who.tint, ink)))
+      .child(div().flex_1().min_w(0).truncate().child(who.text))
       .child(statusTag(a.status, { color: a.status === "blocked" && !on ? undefined : ink }))
       .child(div().flex_none().w(40).text_color(on ? c.inv : c.mid).child(since == null ? "" : ago(t - since)));
   }
@@ -196,17 +229,25 @@ export default class Tree {
       .child(this.section("live", "EN CURSO", list, LIVE_ROWS, "sin actividad"));
   }
 
-  footer() {
+  /** Flujo de datos: corre más rápido cuantos más agentes trabajan, quieto sin
+   *  trabajo, rojo y parpadeando con alguno bloqueado. Animación nativa. */
+  stream() {
     const c = C();
-    const open = panelState().open;
-    const b = (id, label, act, on) => div().id(id).px(2).cursor_pointer()
-      .text_color(on ? c.inv : c.mid).when(on, (el) => el.bg(c.fg))
-      .hover((s) => s.text_color(on ? c.inv : c.fg)).on_click(() => { sound("tick"); act(); }).child(label);
-    return h_flex().flex_none().gap(8).items_center()
-      .child(b("p-files", "[ ARCHIVOS ]", () => togglePanel("files"), open === "files"))
-      .child(b("p-changes", "[ CAMBIOS ]", () => togglePanel("changes"), open === "changes"))
-      .child(div().flex_1())
-      .child(b("fold", "[<]", toggleRail, false).tooltip("Plegar a riel"));
+    const { period, alert } = streamPace(agents());
+    let el = div().id(`stream-${period ?? "stop"}`).flex_none().whitespace_nowrap().overflow_hidden()
+      .text_color(alert ? c.blocked : period ? c.mid : c.dim);
+    el = period ? el.frames(STREAM, period) : el.child(STREAM[0]);
+    if (alert) el = el.loop("opacity", { from: 0.35, to: 1, period: 900, easing: "linear" });
+    return el;
+  }
+
+  /** "> DIRECTORIO" con el botón de plegar a riel a la derecha. */
+  heading() {
+    const c = C();
+    return h_flex().flex_none().items_center().text_color(c.mid)
+      .child(div().flex_1().child("> DIRECTORIO"))
+      .child(div().id("fold").px(2).cursor_pointer().hover((s) => s.text_color(c.fg))
+        .on_click(() => { sound("tick"); toggleRail(); }).tooltip("Plegar a riel").child("[<]"));
   }
 
   rail() {
@@ -221,15 +262,15 @@ export default class Tree {
       return div().text_color(on ? c.inv : c.dim).child("·");
     };
     const sep = () => div().text_color(c.dim).child("──");
-    const open = panelState().open;
+    const STATE = { working: "trabajando", blocked: "bloqueado", done: "hecho" };
     return v_flex().size_full().items_center().gap(6).py(10).text_color(c.mid)
-      .children(spaces().map((s) => cell(`r-${s.id}`, s.name.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "··", s.name,
-        () => run("space.select", { id: s.id }), s.active)))
+      .children(spaces().map((s) => {
+        const st = spaceStatus(s), initials = s.name.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "··";
+        const label = st ? h_flex().gap(1).items_center().child(initials).child(glyph(st, s.active)) : initials;
+        return cell(`r-${s.id}`, label, st ? `${s.name} · ${STATE[st]}` : s.name, () => run("space.select", { id: s.id }), s.active);
+      }))
       .child(sep())
-      .children(agents().map((a) => cell(`ra-${a.address}`, glyph(a.status, a.focused),agentLabel(a), () => run("agent.focus", { terminal: a.address }), a.focused)))
-      .child(sep())
-      .child(cell("r-files", "[F]", "Archivos", () => togglePanel("files"), open === "files"))
-      .child(cell("r-changes", "[C]", "Cambios", () => togglePanel("changes"), open === "changes"))
+      .children(agents().map((a) => cell(`ra-${a.address}`, glyph(a.status, a.focused), agentName(a), () => run("agent.focus", { terminal: a.address }), a.focused)))
       .child(div().flex_1())
       .child(cell("r-unfold", "[>]", "Desplegar", toggleRail));
   }
@@ -239,11 +280,10 @@ export default class Tree {
     const c = C();
     if (narrow()) return root(div().size_full().border_r(1).border_color(c.line)).child(this.rail());
     return root(v_flex().size_full().p(10).gap(10).border_r(1).border_color(c.line))
-      .child(div().flex_none().text_color(c.mid).child("> DIRECTORIO"))
+      .child(this.heading())
       .child(this.tree())
       .child(this.liveView(cx))
-      .child(div().flex_none().text_color(c.dim).whitespace_nowrap().overflow_hidden().child("..$#{}[]<>..%!*'\"..;:..|/..$#{}[]<>..%!*"))
-      .child(this.footer())
+      .child(this.stream())
       .child(this.logView());
   }
 }

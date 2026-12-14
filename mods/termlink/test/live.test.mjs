@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enCurso, fijados, pinTarget, ronda, nextSince, openTarget, toggleTarget, stepAddr, ago, withMonitor, agentName, monitorable } from "../live.js";
+import { enCurso, fijados, pinTarget, ronda, nextSince, openTarget, toggleTarget, stepAddr, ago, withMonitor, agentName, monitorable, rowClick } from "../live.js";
 
 const ag = (address, status, seq = 0) => ({ address, status, seq });
 const lista = [ag("t1", "idle"), ag("t2", "working", 5), ag("t3", "blocked", 1), ag("t4", "working", 9), ag("t5", "done")];
@@ -81,11 +81,13 @@ test("withMonitor con null oculta el monitor y deja su terminal", () => {
   assert.deepEqual(nodo(r, "monitor-term").content, { terminal: "t7" });
 });
 
-test("agentName: espacio y el nombre del panel, o el programa, o la app", () => {
-  assert.equal(agentName({ space_name: "Infra", pane_name: "api", program: { key: "claude" }, app: "claude-code" }), "Infra · api");
-  assert.equal(agentName({ space_name: "Infra", pane_name: null, program: { key: "claude" }, app: "claude-code" }), "Infra · claude");
-  assert.equal(agentName({ space_name: "Docs", pane_name: null, program: null, app: "codex" }), "Docs · codex");
-  assert.equal(agentName({ space_name: "Docs", pane_name: null, program: null, app: null }), "Docs · agente");
+test("agentName: proyecto y el título de la terminal, como en el DIRECTORIO", () => {
+  const claude = { key: "claude", name: "Claude Code", icon: "icons/claude.svg", shell: false };
+  assert.equal(agentName({ space_name: "Docs", pane_name: null, title: "✳ Dónde nos quedamos", program: claude }), "Docs · Dónde nos quedamos");
+  assert.equal(agentName({ space_name: "Infra", pane_name: "api", title: "algo", program: claude }), "Infra · api");
+  assert.equal(agentName({ space_name: "Infra", pane_name: null, title: "", program: claude }), "Infra · Claude Code");
+  assert.equal(agentName({ space_name: "Docs", pane_name: null, title: "", program: null, app: "codex" }), "Docs · codex");
+  assert.equal(agentName({ space_name: "Docs", pane_name: null, title: "", program: null, app: null }), "Docs · agente");
 });
 
 test("monitorable quita la terminal que ya tienes delante, salvo que sea la mostrada o la única", () => {
@@ -132,4 +134,16 @@ test("pinTarget: la terminal en la que estás y si hay que fijarla o soltarla", 
   assert.deepEqual(pinTarget([pin("t2", "working", true, true)], { terminal: "t2" }), { terminal: "t2", pinned: false });
   assert.equal(pinTarget([pin("t2", "idle")], { terminal: "t9" }), null, "no es un agente");
   assert.equal(pinTarget([pin("t2", "idle")], null), null);
+});
+
+test("rowClick: un clic abre en el monitor o lo cierra si ya la enseña", () => {
+  assert.deepEqual(rowClick(1, null, "t2"), { monitor: "t2", focus: null });
+  assert.deepEqual(rowClick(1, "t2", "t2"), { monitor: null, focus: null });
+  assert.deepEqual(rowClick(1, "t5", "t2"), { monitor: "t2", focus: null });
+});
+
+test("rowClick: doble clic cierra el monitor y va a su panel, a pantalla completa", () => {
+  // El primer clic ya la puso en el monitor: el segundo no debe cerrarlo sin más.
+  assert.deepEqual(rowClick(2, "t2", "t2"), { monitor: null, focus: "t2" });
+  assert.deepEqual(rowClick(3, null, "t2"), { monitor: null, focus: "t2" });
 });

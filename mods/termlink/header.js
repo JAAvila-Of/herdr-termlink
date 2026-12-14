@@ -1,10 +1,11 @@
-// Cabecera: el rótulo TERMLINK que se teclea al arrancar, los contadores ▮▯
-// de agentes bloqueados y trabajando, la hora y los botones de ventana.
+// Cabecera: el rótulo TERMLINK que se teclea al arrancar, los botones de los
+// paneles ARCHIVOS y CAMBIOS, los contadores ▮▯ de agentes bloqueados y
+// trabajando, la hora y los botones de ventana.
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, spaces, run, window as appWindow, checking } from "herdr";
-import { C, root, own, sound, showMonitor } from "./kit.js";
+import { C, root, own, sound, showMonitor, togglePanel, panelState } from "./kit.js";
 import { openTarget } from "./live.js";
 
 const TITLE = "HERDR INDUSTRIES (TM) TERMLINK PROTOCOL";
@@ -69,11 +70,21 @@ export default class Header {
     let sub = div().text_size(17).text_color(c.mid).h(18).whitespace_nowrap().child(subText);
     if (this.sub === "granted") sub = sub.text_color(c.fg);
 
+    // Archivos / Cambios: invertido el que está abierto.
+    const open = panelState().open;
+    const panelBtn = (id, label) => own(div().id(`p-${id}`).flex_none().px(2).cursor_pointer()
+      .text_color(open === id ? c.inv : c.mid).when(open === id, (el) => el.bg(c.fg))
+      .hover((s) => s.text_color(open === id ? c.inv : c.fg))
+      .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); togglePanel(id); })).child(label);
+
     const btn = (id, label, cmd) => own(div().id(id).px(4).text_color(c.mid).cursor_pointer()
       .hover((s) => s.text_color(c.fg)).on_click(() => run(cmd))).child(label);
 
     return root(h_flex().size_full().px(16).gap(22).items_center().border_b(1).border_color(c.line))
       .child(v_flex().flex_1().min_w(0).overflow_hidden().child(div().whitespace_nowrap().child(title)).child(sub))
+      .child(h_flex().flex_none().gap(8).items_center()
+        .child(panelBtn("files", "[ ARCHIVOS ]"))
+        .child(panelBtn("changes", "[ CAMBIOS ]")))
       .child(this.gauge("BLOQUEADOS", blocked, true, () => { const t = openTarget(list); if (t) showMonitor(t); }))
       .child(this.gauge("TRABAJANDO", working, false))
       .child(div().flex_none().text_color(c.mid).child(hhmm(this.now)))

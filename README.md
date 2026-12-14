@@ -58,9 +58,13 @@ lateral pierden las líneas de barrido. Los colores siguen diciendo lo mismo.
 
 ## Varias terminales
 
-- Cada panel lleva en su cabecera `[|]` (dividir a la derecha), `[—]` (dividir
-  abajo), `[Z]` (ampliar) y `[X]` (cerrar): siempre a la vista en el panel con
-  foco y al pasar el ratón en los demás. Para recolocar un panel, arrástralo
+- Cada panel lleva en su cabecera `[+]`, `[Z]` (ampliar) y `[X]` (cerrar):
+  siempre a la vista en el panel con foco y al pasar el ratón en los demás.
+  `[+]` abre un menú para poner otra terminal a cualquier lado (`[←] [→] [↑]
+  [↓]`): una shell aquí, un agente nuevo (Claude, Codex…), una shell en otro
+  proyecto o una terminal que ya existe en otra pestaña, que se mueve junto a
+  esta. Si era la única de su proyecto, el menú avisa: ese proyecto se cerrará.
+  Teclado: flechas para el lado, 1-9 para elegir. Para recolocar un panel, arrástralo
   desde su borde superior y suéltalo junto a otro o encima (intercambia).
 - El **MOSAICO** (Ctrl+Shift+G o `[ MOSAICO ]` en la cabecera) enseña a la vez,
   en casillas iguales, las terminales fijadas y las que están en curso, hasta 6

@@ -167,9 +167,9 @@ agente con foco va invertida). Abajo del todo, `[>]`.
   `[ programa :: ~/carpeta :: rama ]`, de 560 px como máximo y recortada, con
   `:: ZOOM` al final si el panel está ampliado. Después, una raya de 1 px que
   ocupa el resto del ancho y, al final, el estado en largo (`[TRABAJANDO...]`,
-  `[BLOQUEADO]`, `[HECHO]`, `[INACTIVO]`). Detrás van los botones `[|]`
-  (dividir a la derecha), `[—]` (dividir abajo), `[Z]` (ampliar; `[z]` si ya lo
-  está) y `[X]` (cerrar), en color apagado. En el panel con foco se ven
+  `[BLOQUEADO]`, `[HECHO]`, `[INACTIVO]`). Detrás van los botones `[+]`
+  (poner otra terminal a un lado, ver «Cabecera de panel» en «Clics»), `[Z]`
+  (ampliar; `[z]` si ya lo está) y `[X]` (cerrar), en color apagado. En el panel con foco se ven
   siempre; en los demás, solo al pasar el ratón. En el panel con foco, la
   cabecera va en color encendido y la raya también, al 60 %. En los demás, el
   texto va en color secundario y la raya en `border`.
@@ -266,13 +266,34 @@ escalonado 70 ms entre una y otra.
   pasa a la siguiente de la ronda (o se cierra si no queda ninguna). Si eso no
   la cambia, a los 50 ms siguientes lo cierra, y si tampoco se puede, deja de
   intentarlo. Si el agente solo termina, el monitor se queda en él.
-- **Cabecera de panel.** Un clic enfoca el panel. `[|]` y `[—]` lo dividen a la
-  derecha o abajo (`pane.split`), `[Z]` lo amplía o lo devuelve a la vista
-  dividida (`pane.zoom`) y `[X]` lo cierra, terminando su terminal
-  (`pane.close`). Sus avisos («Dividir a la derecha», «Dividir abajo»,
-  «Ampliar» o «Volver a la vista dividida», «Cerrar el panel (termina su
-  terminal)») llevan entre paréntesis la tecla que `keys()` tenga para
-  `pane.split:right`, `pane.split:down`, `pane.zoom` o `pane.close`.
+- **Cabecera de panel.** Un clic enfoca el panel. `[Z]` lo amplía o lo devuelve
+  a la vista dividida (`pane.zoom`) y `[X]` lo cierra, terminando su terminal
+  (`pane.close`); sus avisos llevan entre paréntesis la tecla que `keys()`
+  tenga para esas órdenes. `[+]` (aviso «Poner otra terminal a un lado: shell,
+  agente, otro proyecto o una que ya existe») abre junto al puntero el menú
+  **COLOCAR**, una emergente de 360 px de ancho (rol `colocar`):
+  - Arriba, `> COLOCAR` y `[←] [→] [↑] [↓]`: el lado elegido va invertido (de
+    serie, `[→]`).
+  - Filas numeradas: `shell aquí`, `shell en otro proyecto…`, `traer una que
+    ya existe…` y, después, `<agente> nuevo` por cada agente instalado
+    (`knownAgents()`, con su logo; la última lista se guarda en
+    `shared("termlink.agentes")` para enseñarla al momento la vez siguiente).
+  - «shell en otro proyecto…» lista los otros proyectos de la misma máquina,
+    con la última carpeta de su ruta en color apagado; «traer una que ya
+    existe…» lista las terminales de otras pestañas de la misma máquina,
+    agentes primero, como `proyecto · título` con su logo y su estado, y
+    `cierra «proyecto»` en rojo si es la única terminal de su proyecto (herdr
+    cierra un proyecto que se queda vacío). `[<]` vuelve atrás.
+  - Teclado: las flechas eligen el lado, 1-9 elige fila, Intro la primera,
+    Retroceso vuelve atrás y Esc cierra.
+  - Qué hace: shell, `pane.split {pane, direction}`; agente, lo mismo con
+    `argv`; otro proyecto, `pane.focus` y `terminal.open {folder, place}`;
+    traer, `terminal.park`, `pane.focus` y `terminal.keep {terminal, place}`.
+    herdr solo abre a la derecha o abajo: con `[←]` o `[↑]` se abre así y, en
+    cuanto aparece el panel nuevo, la cabecera del panel de origen lo
+    intercambia con él (`pane.swap {pane, target}`), según lo pendiente en
+    `shared("termlink.colocar")`; si en 6 s no aparece, se olvida.
+  - `herdr-app do termlink.colocar` (sin tecla) lo abre para el panel con foco.
 - **Casilla del mosaico.** Un clic en la cabecera da el teclado a esa terminal
   (`pane.focus {terminal}`), y el aviso dice «Clic: escribir aquí · doble clic:
   ir a su panel». Un doble clic o `[IR]` cierra el mosaico y va a su panel.
@@ -590,7 +611,8 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
 las animaciones nativas `.frames()`, `.loop()` y `.transition()`.
 
 **Órdenes que lanza:** `space.select`, `tab.select`, `pane.focus` (`{pane}` y
-`{terminal}`), `pane.split` (`direction: right | down`), `pane.zoom`,
+`{terminal}`), `pane.split` (`direction: right | down`, con `argv` para un
+agente), `pane.swap`, `terminal.open`, `terminal.park`, `terminal.keep`, `pane.zoom`,
 `pane.close`, `agent.focus`, `terminal.pin`, `layout.set`, `layout.resize`,
 `layout.show`, `layout.hide`, `layout.select`, `app.palette`,
 `window.minimize`, `window.maximize` y `window.close`. Abre como emergente el mod
@@ -762,10 +784,16 @@ segundos y hace esto:
   «Solo se fijan agentes».
 - `[ ARCHIVOS ]` y `[ CAMBIOS ]` abren y cierran el panel derecho, y el botón
   del panel abierto se ve invertido.
-- La cabecera del panel con foco enseña `[|] [—] [Z] [X]`, y la de los demás
-  solo al pasar el ratón. `[|]` divide a la derecha, `[—]` abajo, `[Z]` amplía
-  (y pasa a `[z]`) y `[X]` cierra. Sus avisos nombran la tecla de `keys.json`
-  cuando la hay.
+- La cabecera del panel con foco enseña `[+] [Z] [X]`, y la de los demás
+  solo al pasar el ratón. `[Z]` amplía (y pasa a `[z]`) y `[X]` cierra; sus
+  avisos nombran la tecla de `keys.json` cuando la hay.
+- `[+]` en la cabecera de un panel abre junto al puntero el menú COLOCAR:
+  `[←] [→] [↑] [↓]` (derecha de serie) y las filas «shell aquí», «shell en
+  otro proyecto…», «traer una que ya existe…» y un «<agente> nuevo» por agente
+  instalado. Con `[←]`, la shell nueva queda a la izquierda del panel. «Traer»
+  lista las terminales de otras pestañas, agentes primero, y marca en rojo
+  `cierra «proyecto»` la que es la única de su proyecto; al elegirla, pasa
+  junto al panel y su pestaña de antes desaparece si queda vacía.
 - Con dos agentes en curso y uno fijado, Ctrl+Shift+G (o `[ MOSAICO ]`, que se
   invierte) enseña tres columnas: primero el fijado, sin las terminales de la
   pestaña ni el monitor. Con cuatro, salen en 2×2; con cinco o seis, en tres

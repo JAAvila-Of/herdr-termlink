@@ -1,9 +1,9 @@
 // TermLink: piezas comunes a todos los roles (colores, letra, estados, sonidos).
 
 import { div } from "gpui-kit";
-import { theme, settings, playSound, checking, layout, layoutOptions, shared, setShared, run, keys, notify, openOverlay, panes as hPanes, window as appWindow } from "herdr";
+import { theme, settings, playSound, checking, layout, layoutOptions, shared, setShared, run, keys, notify, openOverlay, terminals, panes as hPanes, window as appWindow } from "herdr";
 import { agents, focused, toggleDemo, demoOn } from "./world.js";
-import { withMosaic, mosaicAddrs, mosaicAgents } from "./mosaic.js";
+import { withMosaic, mosaicAgents, mosaicState, dropSlot, setSlot, withShape, saveScene, fromScene, SHAPES } from "./mosaic.js";
 import { placingStep } from "./place.js";
 import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor, atenderTarget, esperando } from "./live.js";
 
@@ -167,13 +167,18 @@ export function showMonitor(address) {
   run("layout.set", { layout: withMonitor(base, address) });
 }
 
-// ---- MOSAICO (mosaic.js): FIJADOS y EN CURSO a la vez, en cuadrícula
+// ---- MOSAICO (mosaic.js): varias terminales a la vez, en casillas
 
-export const mosaicOpen = () => mosaicAddrs(layout()).length > 0;
+export const mosaicOpen = () => mosaicState(layout()) !== null;
+/** ¿El abierto es el automático (FIJADOS y EN CURSO)? */
+export const mosaicAuto = () => Boolean(mosaicState(layout())?.auto);
 
-function setMosaic(addresses) {
-  run("layout.set", { layout: withMosaic(layout(), addresses) });
+/** Pone el mosaico `m` (o la lista de direcciones del automático); null lo cierra. */
+function setMosaic(m) {
+  run("layout.set", { layout: withMosaic(layout(), m) });
 }
+
+const demoNotice = () => notify({ title: "El mosaico enseña terminales reales", body: "Sal del modo demo (herdr-app do termlink.demo) para usarlo.", level: "info", timeout: 3000 });
 
 /** Abre el mosaico con las fijadas y las que están en curso, o lo cierra. */
 export function toggleMosaic() {
@@ -184,10 +189,7 @@ export function toggleMosaic() {
 /** Vuelve a mirar quién está en curso (las casillas se fijan al abrir, para que
  *  no salten de sitio cada vez que un agente cambia de estado). */
 export function openMosaic() {
-  if (demoOn()) {
-    notify({ title: "El mosaico enseña terminales reales", body: "Sal del modo demo (herdr-app do termlink.demo) para usarlo.", level: "info", timeout: 3000 });
-    return;
-  }
+  if (demoOn()) return demoNotice();
   const { list, extra } = mosaicAgents(agents());
   if (!list.length) {
     notify({ title: "Nada que enseñar en el mosaico", body: "No hay agentes fijados ni en curso.", level: "info", timeout: 3000 });
@@ -197,9 +199,55 @@ export function openMosaic() {
   if (extra) notify({ title: `El mosaico enseña ${list.length}`, body: `${extra} más no caben: fija las que quieras ver siempre.`, level: "info", timeout: 3500 });
 }
 
-/** Quita una terminal del mosaico; sin ninguna, lo cierra. */
+/** Quita una terminal del mosaico: el automático se rehace, una distribución
+ *  deja el hueco. Sin ninguna terminal, lo cierra. */
 export function dropFromMosaic(address) {
-  setMosaic(mosaicAddrs(layout()).filter((a) => a !== address));
+  const m = mosaicState(layout());
+  if (m) setMosaic(dropSlot(m, address));
+}
+
+/** Pone una terminal en la casilla `i` (desde un hueco). */
+export function assignSlot(i, address) {
+  const m = mosaicState(layout());
+  if (m) setMosaic(setSlot(m, i, address));
+}
+
+// ---- DISTRIBUCIONES y ESCENAS (formas.js): formas fijas, como las de Windows
+
+export const SCENES = "termlink.escenas";
+export const scenes = () => shared(SCENES) ?? [];
+
+/** Abre la forma `id`, con la terminal que tienes delante en la casilla `zone`
+ *  (como al soltar una ventana en una zona de Windows); el resto, huecos. */
+export function openShape(id, zone = 0) {
+  if (demoOn()) return demoNotice();
+  const s = SHAPES.find((x) => x.id === id);
+  if (s) setMosaic(withShape(s, zone, focused()?.terminal ?? null));
+}
+
+/** Abre una escena guardada; donde su terminal ya no existe, queda un hueco. */
+export function openScene(name) {
+  if (demoOn()) return demoNotice();
+  const sc = scenes().find((s) => s.name === name);
+  if (sc) setMosaic(fromScene(sc, new Set(terminals().map((t) => t.address))));
+}
+
+/** Guarda el mosaico abierto como escena `name`. */
+export function saveCurrentScene(name) {
+  const m = mosaicState(layout());
+  if (!m || !String(name ?? "").trim()) return;
+  setShared(SCENES, saveScene(scenes(), name, m));
+  notify({ title: `Escena «${String(name).trim()}» guardada`, body: "La abres desde DISTRIBUCIÓN.", level: "info", timeout: 2500 });
+}
+
+export function deleteScene(name) {
+  setShared(SCENES, scenes().filter((s) => s.name !== name));
+}
+
+/** El menú DISTRIBUCIÓN: junto al puntero desde la cabecera, centrado desde una tecla. */
+export function openShapesMenu(kind = "popup") {
+  const n = scenes().length;
+  openOverlay({ mod: "termlink", kind, width: 470, height: Math.min(560, 300 + (n + 1) * 24), props: { role: "formas" } });
 }
 
 /** Cierra el mosaico y va al panel de esa terminal. */
@@ -234,7 +282,7 @@ export function atender() {
     notify({ title: n ? "Solo te espera esta" : "Nadie te espera", body: n ? "No hay otro agente bloqueado ni terminado sin mirar." : "Ningún agente está bloqueado ni ha terminado sin que lo mires.", level: "info", timeout: 2500 });
     return;
   }
-  if (mosaicAddrs(layout()).includes(target)) return run("pane.focus", { terminal: target });
+  if ((mosaicState(layout())?.slots ?? []).includes(target)) return run("pane.focus", { terminal: target });
   if (mosaicOpen()) setMosaic(null);
   if (monitorAddr() === target) showMonitor(null);
   run("agent.focus", { terminal: target });
@@ -244,7 +292,7 @@ export function atender() {
 export function monitorCommand(cmd) {
   // En la demo las terminales son de ejemplo: el monitor y fijar irían a
   // direcciones que no existen. Solo responden la propia demo y el aviso del mosaico.
-  if (demoOn() && cmd !== "demo" && cmd !== "mosaico") return;
+  if (demoOn() && cmd !== "demo" && cmd !== "mosaico" && cmd !== "distribucion") return;
   if (cmd === "monitor") showMonitor(toggleTarget(agents(), monitorAddr()));
   else if (cmd === "prev") stepMonitor(-1);
   else if (cmd === "next") stepMonitor(1);
@@ -253,6 +301,7 @@ export function monitorCommand(cmd) {
   else if (cmd === "mosaico") toggleMosaic();
   else if (cmd === "atender") atender();
   else if (cmd === "colocar") openPlaceMenu(focused()?.pane);
+  else if (cmd === "distribucion") openShapesMenu("dialog");
   else if (cmd === "fijar") {
     const target = pinTarget(agents(), focused());
     if (target) pin(target);

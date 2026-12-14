@@ -1,8 +1,13 @@
-// MOSAICO: las terminales de FIJADOS y EN CURSO a la vez, en una cuadrícula de
-// casillas iguales que ocupa el sitio del panel principal. Es un nodo que el mod
-// añade al layout (como el monitor, con layout.set) y quita al cerrarlo, así
-// funciona también con una copia del layout instalada antes de existir.
-// Puro: sin imports de herdr.
+// MOSAICO: varias terminales a la vez, en casillas que ocupan el sitio del panel
+// principal. Es un nodo que el mod añade al layout (como el monitor, con
+// layout.set) y quita al cerrarlo, así funciona también con una copia del layout
+// instalada antes de existir. Puro: sin imports de herdr.
+//
+// Un mosaico es { cols: [{ w, n }], slots: [dirección | null], auto? }: columnas
+// con su peso y cuántas casillas apiladas lleva cada una, y qué terminal va en
+// cada casilla (null: hueco, donde se elige una). Ctrl+Shift+G lo arma solo con
+// FIJADOS y EN CURSO (auto); las DISTRIBUCIONES (SHAPES) son formas fijas, como
+// las de Windows, y las ESCENAS, distribuciones guardadas con nombre.
 
 import { fijados, enCurso } from "./live.js";
 
@@ -25,6 +30,70 @@ export function gridCols(n) {
   return [2, 2, n - 4];
 }
 
+/** Formas fijas, como las de Windows: columnas con peso y casillas apiladas. */
+export const SHAPES = [
+  { id: "dos", name: "2 columnas", cols: [{ w: 1, n: 1 }, { w: 1, n: 1 }] },
+  { id: "asim", name: "66 / 33", cols: [{ w: 2, n: 1 }, { w: 1, n: 1 }] },
+  { id: "tres", name: "3 columnas", cols: [{ w: 1, n: 1 }, { w: 1, n: 1 }, { w: 1, n: 1 }] },
+  { id: "cuadro", name: "2×2", cols: [{ w: 1, n: 2 }, { w: 1, n: 2 }] },
+  { id: "grande2", name: "grande + 2", cols: [{ w: 1, n: 1 }, { w: 1, n: 2 }] },
+  { id: "grande3", name: "grande + 3", cols: [{ w: 3, n: 1 }, { w: 2, n: 3 }] },
+  { id: "seis", name: "3×2", cols: [{ w: 1, n: 2 }, { w: 1, n: 2 }, { w: 1, n: 2 }] },
+];
+
+/** Casillas de unas columnas. */
+export const slotCount = (cols) => cols.reduce((s, c) => s + c.n, 0);
+
+/** El nombre de la forma de unas columnas, o "N casillas". */
+export function shapeName(cols) {
+  const key = JSON.stringify(cols.map(({ w, n }) => ({ w, n })));
+  return SHAPES.find((s) => JSON.stringify(s.cols) === key)?.name ?? `${slotCount(cols)} casillas`;
+}
+
+/** El mosaico automático (Ctrl+Shift+G) con estas terminales. */
+export function autoMosaic(addresses) {
+  return { cols: gridCols(addresses.length).map((n) => ({ w: 1, n })), slots: [...addresses], auto: true };
+}
+
+/** Una forma recién elegida: todo huecos, salvo `addr` en la casilla `zone`. */
+export function withShape(shape, zone, addr) {
+  const slots = Array(slotCount(shape.cols)).fill(null);
+  if (addr && zone >= 0 && zone < slots.length) slots[zone] = addr;
+  return { cols: shape.cols.map((c) => ({ ...c })), slots };
+}
+
+/** Pone `addr` en la casilla `i`. Si ya estaba en otra, se cambian de sitio. */
+export function setSlot(m, i, addr) {
+  const slots = [...m.slots];
+  const j = slots.indexOf(addr);
+  if (j >= 0 && j !== i) slots[j] = slots[i];
+  slots[i] = addr;
+  return { ...m, slots };
+}
+
+/** Quita `addr`. El automático se rehace con las que quedan; una distribución
+ *  deja el hueco, para elegir otra. Sin ninguna terminal, null (se cierra). */
+export function dropSlot(m, addr) {
+  if (m.auto) {
+    const rest = m.slots.filter((a) => a && a !== addr);
+    return rest.length ? autoMosaic(rest) : null;
+  }
+  const slots = m.slots.map((a) => (a === addr ? null : a));
+  return slots.some(Boolean) ? { ...m, slots } : null;
+}
+
+/** Guarda `m` como escena `name` (reemplaza la del mismo nombre). */
+export function saveScene(scenes, name, m) {
+  const clean = String(name ?? "").trim();
+  if (!clean || !m) return scenes;
+  return [...scenes.filter((s) => s.name !== clean), { name: clean, cols: m.cols.map(({ w, n }) => ({ w, n })), slots: [...m.slots] }];
+}
+
+/** Una escena guardada, con hueco donde su terminal ya no existe. */
+export function fromScene(scene, alive) {
+  return { cols: scene.cols.map((c) => ({ ...c })), slots: scene.slots.map((a) => (a && alive.has(a) ? a : null)) };
+}
+
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 function parentOf(node, id) {
@@ -39,56 +108,80 @@ function parentOf(node, id) {
 // herdr no acepta argumentos de órdenes con más de 16 niveles de anidación, y el
 // layout entero va dentro de layout.set: por eso el mosaico es plano, una fila de
 // columnas con la cabecera y la terminal de cada casilla seguidas, sin envoltorio.
-function cell(address, i) {
+// Un hueco lleva debajo el rol "slot" (elegir qué va) en vez de la terminal. La
+// cabecera guarda en sus props la casilla y si el mosaico es automático, para
+// poder leerlo de vuelta del layout (mosaicState).
+function cell(address, i, auto) {
   return [
     { id: `mosaic-h${i}`, type: "block", size: { px: 26 }, border: { width: 1, color: "border" },
-      content: { mod: "termlink", props: { role: "tile", terminal: address } } },
+      content: { mod: "termlink", props: { role: "tile", slot: i, ...(address ? { terminal: address } : {}), ...(auto ? { auto: true } : {}) } } },
     { id: `mosaic-b${i}`, type: "block", border: { width: 1, color: "border" },
-      focus: { border: { width: 2, color: "accent" } }, content: { terminal: address } },
+      focus: { border: { width: 2, color: "accent" } },
+      content: address ? { terminal: address } : { mod: "termlink", props: { role: "slot", slot: i } } },
   ];
 }
 
-function grid(addresses) {
+function grid(m) {
   let i = 0;
-  const cols = gridCols(addresses.length).map((count, k) => {
+  const cols = m.cols.map((c, k) => {
     const children = [];
-    for (let j = 0; j < count; j++) {
+    for (let j = 0; j < c.n; j++) {
       if (j) children.push({ id: `mosaic-s${i}`, type: "row", size: { px: 12 }, children: [] });
-      children.push(...cell(addresses[i], i++));
+      children.push(...cell(m.slots[i] ?? null, i++, m.auto));
     }
-    return { id: `mosaic-c${k}`, type: "column", children };
+    return { id: `mosaic-c${k}`, type: "column", size: { weight: c.w }, children };
   });
   return { id: "mosaic", type: "row", gap: 12, padding: 12, size: { weight: 1 }, children: cols };
 }
 
-/** Copia del layout con el mosaico enseñando `addresses` (junto a `main`, que se
- *  oculta, igual que el monitor), o sin mosaico y con `main` de vuelta si no hay ninguna. */
-export function withMosaic(tree, addresses) {
+/** Copia del layout con el mosaico `m` (un mosaico, o una lista de direcciones
+ *  para el automático) junto a `main`, que se oculta, igual que el monitor; o sin
+ *  mosaico y con `main` de vuelta si `m` es null o no tiene casillas. */
+export function withMosaic(tree, m) {
   const copy = clone(tree);
   const work = parentOf(copy, "main");
   if (!work) return copy;
   work.children = work.children.filter((c) => c.id !== "mosaic");
   const main = work.children.find((c) => c.id === "main");
-  const on = Boolean(addresses?.length);
+  const mos = Array.isArray(m) ? (m.length ? autoMosaic(m) : null) : m;
+  const on = Boolean(mos?.slots?.length);
   main.hidden = on;
   if (on) {
-    work.children.splice(work.children.indexOf(main) + 1, 0, grid(addresses));
+    work.children.splice(work.children.indexOf(main) + 1, 0, grid(mos));
     const mon = work.children.find((c) => c.id === "monitor");
     if (mon) mon.hidden = true;
   }
   return copy;
 }
 
-/** Las terminales que enseña el mosaico, en el orden en que se abrió; [] si está cerrado. */
+function findNode(n, id) {
+  if (n?.id === id) return n;
+  for (const ch of n?.children ?? []) { const f = findNode(ch, id); if (f) return f; }
+  return null;
+}
+
+/** El mosaico que enseña el layout ({ cols, slots, auto }), o null si está cerrado. */
+export function mosaicState(tree) {
+  const node = findNode(tree, "mosaic");
+  if (!node) return null;
+  const slots = [];
+  let auto = false;
+  const cols = (node.children ?? []).filter((c) => /^mosaic-c\d+$/.test(c.id ?? "")).map((col) => {
+    let n = 0;
+    for (const ch of col.children ?? []) {
+      const h = /^mosaic-h(\d+)$/.exec(ch.id ?? "");
+      if (h && ch.content?.props?.auto) auto = true;
+      const b = /^mosaic-b(\d+)$/.exec(ch.id ?? "");
+      if (b) { slots[Number(b[1])] = ch.content?.terminal ?? null; n++; }
+    }
+    return { w: col.size?.weight ?? 1, n };
+  });
+  return { cols, slots: Array.from({ length: slots.length }, (_, i) => slots[i] ?? null), ...(auto ? { auto } : {}) };
+}
+
+/** Las terminales que enseña el mosaico, por casilla y sin huecos; [] si está cerrado. */
 export function mosaicAddrs(tree) {
-  const out = [];
-  const walk = (n) => {
-    const m = /^mosaic-b(\d+)$/.exec(n.id ?? "");
-    if (m && n.content?.terminal) out.push([Number(m[1]), n.content.terminal]);
-    (n.children ?? []).forEach(walk);
-  };
-  walk(tree);
-  return out.sort((a, b) => a[0] - b[0]).map(([, t]) => t);
+  return mosaicState(tree)?.slots.filter(Boolean) ?? [];
 }
 
 /** Niveles de anidación de un valor (objetos y listas), como los cuenta herdr. */

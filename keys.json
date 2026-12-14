@@ -6,6 +6,7 @@
     "ctrl-shift-i": "termlink.ir",
     "ctrl-shift-a": "termlink.fijar",
     "ctrl-shift-g": "termlink.mosaico",
-    "ctrl-shift-r": "termlink.atender"
+    "ctrl-shift-r": "termlink.atender",
+    "ctrl-shift-d": "termlink.distribucion"
   }
 }

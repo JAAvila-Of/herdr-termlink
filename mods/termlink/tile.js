@@ -1,6 +1,7 @@
 // Cabecera de una casilla del MOSAICO: logo proyecto · título  [ESTADO] [IR] [X].
 // Debajo, el layout pone la terminal en vivo. Un clic le da el teclado; doble
 // clic (o IR) cierra el mosaico y va a su panel; X la quita del mosaico.
+// En un hueco de una distribución: [ HUECO n ], y debajo la lista (slot.js).
 
 import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
@@ -15,6 +16,12 @@ export default class Tile {
   render(cx) {
     const c = C();
     const addr = props()?.terminal;
+    if (!addr) {
+      return root(h_flex().id(`tile-hueco-${props()?.slot}`).size_full().px(8).gap(8).items_center().border_b(1).border_color(c.line), 19)
+        .text_color(c.dim)
+        .child(div().flex_none().text_color(c.mid).child(`[ HUECO ${(props()?.slot ?? 0) + 1} ]`))
+        .child(div().flex_1().min_w(0).truncate().child("elige abajo qué terminal va aquí"));
+    }
     const a = agents().find((x) => x.address === addr);
 
     // Su terminal terminó: fuera del mosaico (una vez; fuera del render).

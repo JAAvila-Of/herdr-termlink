@@ -6,7 +6,7 @@ import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { run, layout, settings, window as appWindow, checking } from "herdr";
 import { agents, spaces, demoOn } from "./world.js";
-import { C, root, own, sound, blink, calm, showMonitor, togglePanel, panelState, tip, paper, mosaicOpen, toggleMosaic, openMosaic } from "./kit.js";
+import { C, root, own, sound, blink, calm, showMonitor, togglePanel, panelState, tip, paper, mosaicOpen, mosaicAuto, toggleMosaic, openMosaic, openShapesMenu } from "./kit.js";
 import { openTarget } from "./live.js";
 
 const TITLE = "HERDR INDUSTRIES (TM) TERMLINK PROTOCOL";
@@ -59,7 +59,8 @@ export default class Header {
       .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); open(); }));
   }
 
-  /** [ MOSAICO ] invertido mientras está abierto, con [↻] para volver a mirar quién está en curso. */
+  /** [ MOSAICO ] invertido mientras está abierto, con [↻] para volver a mirar quién
+   *  está en curso, y [▦] para elegir una distribución o una escena. */
   mosaicBtn() {
     const c = C();
     const on = mosaicOpen();
@@ -69,7 +70,8 @@ export default class Header {
       .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); act(); })).child(label);
     return h_flex().flex_none().gap(4).items_center()
       .child(b("m-toggle", "[ MOSAICO ]", tip(on ? "Cerrar el mosaico" : "FIJADOS y EN CURSO a la vez", "termlink.mosaico"), toggleMosaic))
-      .when(on, (el) => el.child(b("m-refresh", "[↻]", "Volver a mirar quién está en curso", openMosaic)));
+      .child(b("m-shapes", "[▦]", tip("Distribuciones y escenas", "termlink.distribucion"), () => openShapesMenu()))
+      .when(on && mosaicAuto(), (el) => el.child(b("m-refresh", "[↻]", "Volver a mirar quién está en curso", openMosaic)));
   }
 
   render() {

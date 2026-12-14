@@ -7,6 +7,8 @@
 //   monitor cabecera del monitor: otra terminal en vivo, ◄ ► entre las que están en curso
 //   tile    cabecera de cada casilla del MOSAICO (el nodo lo pone mosaic.js)
 //   colocar menú del [+] de la cabecera de panel (ventana emergente, placemenu.js)
+//   slot    hueco de una distribución del MOSAICO: qué terminal va ahí (slot.js)
+//   formas  menú DISTRIBUCIÓN: formas fijas y escenas guardadas (formas.js)
 // Y como `"toast"` del layout (solo lo pone tools/capturas.mjs) recibe los avisos
 // sin role y los cierra al momento, para que no salgan en las capturas.
 
@@ -19,8 +21,10 @@ import Cmd from "./cmd.js";
 import Monitor from "./monitor.js";
 import Tile from "./tile.js";
 import PlaceMenu from "./placemenu.js";
+import Slot from "./slot.js";
+import Formas from "./formas.js";
 
-const ROLES = { header: Header, tree: Tree, pane: PaneHead, cmd: Cmd, monitor: Monitor, tile: Tile, colocar: PlaceMenu };
+const ROLES = { header: Header, tree: Tree, pane: PaneHead, cmd: Cmd, monitor: Monitor, tile: Tile, colocar: PlaceMenu, slot: Slot, formas: Formas };
 
 export default class TermLink extends View {
   init(p, cx) {

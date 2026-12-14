@@ -19,6 +19,9 @@ export function nextSide(side, key) {
   return SIDES.includes(k) ? k : side;
 }
 
+/** La última carpeta de una ruta, para distinguir shells iguales. */
+export const folderName = (cwd) => (cwd ? cwd.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || cwd : "");
+
 const spaceOf = (spaces) => {
   const m = new Map();
   for (const s of spaces) for (const t of s.tabs) m.set(t.id, s);
@@ -39,7 +42,7 @@ export function bringable(spaces, panes, from) {
     .filter((p) => p.terminal && p.tab !== here.tab && of.get(p.tab)?.machine === home.machine)
     .map((p) => {
       const s = of.get(p.tab);
-      return { terminal: p.terminal, pane: p.pane, space: s.name, ...paneEntry(p), status: p.status ?? null, closes: count.get(s.id) === 1 ? s.name : null };
+      return { terminal: p.terminal, pane: p.pane, space: s.name, ...paneEntry(p), folder: folderName(p.cwd), status: p.status ?? null, closes: count.get(s.id) === 1 ? s.name : null };
     });
   return [...list.filter((x) => x.status), ...list.filter((x) => !x.status)];
 }
@@ -96,4 +99,14 @@ export function placingStep(p, panes, now) {
 /** El panel nuevo de la pestaña `tab` (el que no estaba en `before`), o null. */
 export function newPane(before, panes, tab) {
   return panes.find((p) => p.tab === tab && !before.includes(p.pane))?.pane ?? null;
+}
+
+/** Para un hueco del mosaico: todas las terminales menos las que ya están en
+ *  él (`taken`), agentes primero, como "proyecto · título". */
+export function slotChoices(spaces, panes, taken) {
+  const of = spaceOf(spaces);
+  const list = panes
+    .filter((p) => p.terminal && !taken.includes(p.terminal) && of.has(p.tab))
+    .map((p) => ({ terminal: p.terminal, space: of.get(p.tab).name, ...paneEntry(p), folder: folderName(p.cwd), status: p.status ?? null }));
+  return [...list.filter((x) => x.status), ...list.filter((x) => !x.status)];
 }

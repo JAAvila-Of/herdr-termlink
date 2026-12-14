@@ -75,7 +75,7 @@ export default class PlaceMenu {
     }
     if (this.view === "traer") {
       return bringable(spaces(), panes(), this.from).map((t) => ({
-        id: `tr-${t.terminal}`, label: `${t.space} · ${t.text}`, icon: t.icon, tint: t.tint, status: t.status,
+        id: `tr-${t.terminal}`, label: `${t.space} · ${t.text}`, icon: t.icon, tint: t.tint, status: t.status, hint: t.folder,
         warn: t.closes ? `cierra «${t.closes}»` : null,
         act: () => this.place({ kind: "bring", terminal: t.terminal }),
       }));

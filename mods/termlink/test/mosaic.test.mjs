@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { mosaicAgents, gridCols, withMosaic, mosaicAddrs, depth, MOSAIC_MAX } from "../mosaic.js";
+import { mosaicAgents, gridCols, withMosaic, mosaicAddrs, depth, MOSAIC_MAX, SHAPES, slotCount, shapeName, autoMosaic, withShape, setSlot, dropSlot, saveScene, fromScene, mosaicState } from "../mosaic.js";
 
 const ag = (address, status, pinned = false) => ({ address, status, pinned });
 
@@ -68,4 +68,74 @@ test("withMosaic: con el layout real y 6 casillas, layout.set no pasa de 16 nive
   const out = withMosaic(real, ["t1", "t2", "t3", "t4", "t5", "t6"]);
   assert.ok(depth({ layout: out }) <= 16, `profundidad ${depth({ layout: out })}`);
   assert.deepEqual(mosaicAddrs(out), ["t1", "t2", "t3", "t4", "t5", "t6"]);
+});
+
+// ---- DISTRIBUCIONES y ESCENAS
+
+const shape = (id) => SHAPES.find((s) => s.id === id);
+
+test("SHAPES: como mucho MOSAIC_MAX casillas, y cada una con nombre", () => {
+  for (const s of SHAPES) {
+    assert.ok(slotCount(s.cols) <= MOSAIC_MAX, s.id);
+    assert.equal(shapeName(s.cols), s.name);
+  }
+  assert.equal(shapeName([{ w: 5, n: 1 }]), "1 casillas");
+});
+
+test("withShape: la terminal en la casilla elegida y el resto huecos", () => {
+  assert.deepEqual(withShape(shape("cuadro"), 2, "t7").slots, [null, null, "t7", null]);
+  assert.deepEqual(withShape(shape("dos"), 0, null).slots, [null, null]);
+});
+
+test("withMosaic + mosaicState: una distribución con huecos va y vuelve del layout", () => {
+  const m = { cols: [{ w: 2, n: 1 }, { w: 1, n: 2 }], slots: ["t1", null, "t3"] };
+  const out = withMosaic(layout(), m);
+  assert.deepEqual(mosaicState(out), m);
+  assert.deepEqual(mosaicAddrs(out), ["t1", "t3"]);
+  // El hueco lleva debajo el rol slot en vez de una terminal.
+  assert.deepEqual(find(out, "mosaic-b1").content, { mod: "termlink", props: { role: "slot", slot: 1 } });
+  assert.equal(find(out, "mosaic-c0").size.weight, 2);
+  assert.equal(mosaicState(layout()), null);
+});
+
+test("mosaicState: el automático se reconoce, para rehacerlo al quitar una", () => {
+  assert.equal(mosaicState(withMosaic(layout(), ["t1", "t2"])).auto, true);
+});
+
+test("setSlot: pone la terminal; si ya estaba en otra casilla, se cambian", () => {
+  const m = { cols: shape("tres").cols, slots: ["t1", null, "t3"] };
+  assert.deepEqual(setSlot(m, 1, "t9").slots, ["t1", "t9", "t3"]);
+  assert.deepEqual(setSlot(m, 1, "t3").slots, ["t1", "t3", null]);
+  assert.deepEqual(setSlot(m, 0, "t3").slots, ["t3", null, "t1"]);
+});
+
+test("dropSlot: el automático se rehace; una distribución deja hueco; sin nada, null", () => {
+  assert.deepEqual(dropSlot(autoMosaic(["t1", "t2", "t3"]), "t2"), autoMosaic(["t1", "t3"]));
+  const m = { cols: shape("dos").cols, slots: ["t1", "t2"] };
+  assert.deepEqual(dropSlot(m, "t1").slots, [null, "t2"]);
+  assert.equal(dropSlot({ ...m, slots: ["t1", null] }, "t1"), null);
+  assert.equal(dropSlot(autoMosaic(["t1"]), "t1"), null);
+});
+
+test("saveScene: guarda con nombre, reemplaza el mismo nombre e ignora nombres vacíos", () => {
+  const m = { cols: shape("dos").cols, slots: ["t1", "t2"], auto: true };
+  const one = saveScene([], " revisión ", m);
+  assert.deepEqual(one, [{ name: "revisión", cols: shape("dos").cols, slots: ["t1", "t2"] }]);
+  assert.equal(saveScene(one, "revisión", { ...m, slots: ["t3", "t4"] }).length, 1);
+  assert.deepEqual(saveScene(one, "  ", m), one);
+});
+
+test("fromScene: las terminales que ya no existen quedan como hueco", () => {
+  const scene = { name: "x", cols: shape("dos").cols, slots: ["t1", "t2"] };
+  assert.deepEqual(fromScene(scene, new Set(["t2"])).slots, [null, "t2"]);
+});
+
+test("withMosaic: cualquier distribución, llena o con huecos, cabe en 16 niveles con el layout real", () => {
+  const real = JSON.parse(fs.readFileSync(new URL("../../../layouts/termlink.json", import.meta.url), "utf8"));
+  for (const s of SHAPES) {
+    for (const m of [withShape(s, 0, "t1"), { cols: s.cols, slots: Array.from({ length: slotCount(s.cols) }, (_, i) => `t${i}`) }]) {
+      const d = depth({ layout: withMosaic(real, m) });
+      assert.ok(d <= 16, `${s.id}: profundidad ${d}`);
+    }
+  }
 });

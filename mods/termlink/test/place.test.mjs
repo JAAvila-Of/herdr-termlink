@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sidePlan, bringable, otherProjects, newPane, SIDES, nextSide, placingStep, PLACING_TIMEOUT } from "../place.js";
+import { sidePlan, bringable, otherProjects, newPane, SIDES, nextSide, placingStep, PLACING_TIMEOUT, slotChoices, folderName } from "../place.js";
 
 const claude = { key: "claude", name: "Claude Code", icon: "icons/claude.svg", tint: false, shell: false };
 const pwsh = { key: "shell", name: "pwsh", icon: "icons/shell.svg", tint: true, shell: true };
@@ -96,4 +96,17 @@ test("placingStep: si algo no llega, nunca deja una terminal sin panel", () => {
   assert.deepEqual(placingStep({ ...traer, step: "open" }, tabA, tarde), { next: null, run: [["terminal.keep", { terminal: "t9" }]], lost: true });
   assert.deepEqual(placingStep(traer, [...tabA, pane("p9", "c", "t9")], tarde), { next: null, run: [], lost: false });
   assert.deepEqual(placingStep({ ...traer, terminal: undefined, step: "place" }, tabA, tarde), { next: null, run: [], lost: false });
+});
+
+test("slotChoices: todas las terminales de cualquier proyecto salvo las del mosaico, agentes primero", () => {
+  const l = slotChoices(spaces, panes, ["t1", "t5"]);
+  assert.deepEqual(l.map((x) => x.terminal), ["t4", "t2", "t3", "t6"]);
+  assert.equal(l[0].space, "web");
+});
+
+test("folderName: la última carpeta, con barras de Windows o no", () => {
+  assert.equal(folderName("C:\\work\\trabajo\\boletines"), "boletines");
+  assert.equal(folderName("/home/x/web/"), "web");
+  assert.equal(folderName(null), "");
+  assert.equal(bringable(spaces, panes, "p1").find((x) => x.terminal === "t5").folder, "docs");
 });

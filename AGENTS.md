@@ -134,10 +134,12 @@ Rehazlas cuando cambie el aspecto.
 - Archivos con CRLF en su mayoría y `core.autocrlf=false` en este repo: no
   normalizar finales de línea (`sed -i` en Git Bash quita el CRLF).
 
-## Antes de hacerlo público
+## Publicación
 
-La tienda (herdr.dev/layouts) lista repos **públicos** con el topic `herdr-layout`,
-`RECIPE.md` y `preview.png`.
+Público desde 2026-12-14, con el topic `herdr-layout`: la tienda
+(herdr.dev/layouts) lista repos públicos con ese topic, `RECIPE.md` y
+`preview.png`. Todo lo que se sube se ve: nada de nombres de proyectos reales,
+rutas de usuario ni conversaciones, tampoco en tests ni mensajes de commit.
 
 El nombre "termlink", el rótulo de la cabecera, "VAULT" y "ACCESO DENEGADO."
 se quedan: son términos de uso común en la estética de terminal retro. Lo que

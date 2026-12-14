@@ -137,12 +137,12 @@ Rehazlas cuando cambie el aspecto.
 ## Antes de hacerlo público
 
 La tienda (herdr.dev/layouts) lista repos **públicos** con el topic `herdr-layout`,
-`RECIPE.md` y `preview.png`. Pendiente antes de publicar:
+`RECIPE.md` y `preview.png`.
 
-- Cambiar la cabecera "HERDR INDUSTRIES (TM) TERMLINK PROTOCOL" y el nombre
-  "termlink": copian casi literalmente las terminales de Fallout.
-- Otros guiños a Fallout: "VAULT LOCAL-01 · ENTER COMMAND" en la cabecera y
-  "ACCESO DENEGADO." en el REGISTRO.
+El nombre "termlink", el rótulo de la cabecera, "VAULT" y "ACCESO DENEGADO."
+se quedan: son términos de uso común en la estética de terminal retro. Lo que
+no va en ningún sitio (código, documentos, commits) es el nombre de un juego u
+otra obra concreta.
 
 Hecho: vistas previas reales con el modo demo, en oscuro y claro, y nombres de
 proyectos reales y rutas de usuario quitados de los tests, los documentos y todo

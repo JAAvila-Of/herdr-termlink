@@ -78,7 +78,8 @@ lateral pierden las líneas de barrido. Los colores siguen diciendo lo mismo.
   delante; en cada hueco que queda eliges otra de una lista, de cualquier
   proyecto. Las terminales no salen de su pestaña: el mosaico solo las enseña.
   Una distribución montada se guarda con nombre como **escena** y se reabre
-  desde el mismo menú.
+  desde el mismo menú, también tras reiniciar: cada casilla vuelve a encontrar
+  su terminal por proyecto, carpeta y programa.
 
 ## Desarrollar
 

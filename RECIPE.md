@@ -373,11 +373,19 @@ casilla y `auto` en las props de su cabecera) y se lee de vuelta con
 - **`[X]` en una casilla**: en el automático, la quita y lo rehace con las que
   quedan; en una distribución, deja el hueco. Sin ninguna terminal, el mosaico
   se cierra.
-- **Escenas** (`shared("termlink.escenas")`): `{ name, cols, slots }`. Con el
+- **Escenas** (`shared("termlink.escenas")`): `{ name, cols, slots, who }`. Con el
   mosaico abierto, el menú enseña «guardar el actual como» con un campo y
   `[ GUARDAR ]` (o Intro); el mismo nombre reemplaza. Cada escena es una fila
   con su nombre, su forma en color apagado y `[X]` para borrarla; un clic la
-  abre, con hueco donde su terminal ya no existe. Sin escenas: «aún no hay
+  abre.
+- **Tras reiniciar**: las direcciones (`t13`) cambian al reiniciar herdr, o pasan
+  a otra terminal. Por eso cada casilla guarda también su huella (`who`:
+  proyecto, carpeta, programa y nombre del panel; `place.js:fingerprints`). Al
+  abrir, vale la dirección si su terminal aún se parece a la huella; si no, la
+  terminal libre más parecida (mismo programa, y carpeta o proyecto iguales;
+  `matchScene`); si ninguna, hueco. Una terminal no se repite en dos casillas.
+  Las escenas guardadas antes de existir la huella usan la dirección si sigue
+  viva. Sin escenas: «aún no hay
   escenas: abre un mosaico y guárdalo aquí».
 - Con la demo activa, abrir una forma o una escena solo avisa, como el mosaico.
 - Profundidad: cualquier forma, llena o con huecos, cabe en los 16 niveles de
@@ -852,8 +860,9 @@ segundos y hace esto:
   tienes delante en la zona grande y dos huecos que listan las demás
   terminales (las shells, con su carpeta); un clic en una la pone ahí, y si ya
   estaba en otra casilla, se cambian. Guardar el mosaico como «revisión» lo
-  añade a ESCENAS; cerrarlo y pulsar la escena lo vuelve a abrir igual. `[X]`
-  en una escena la borra.
+  añade a ESCENAS; cerrarlo y pulsar la escena lo vuelve a abrir igual, también
+  tras reiniciar herdr (cada casilla encuentra su terminal por proyecto,
+  carpeta y programa). `[X]` en una escena la borra.
 - `[↻]`, solo con el mosaico automático, lo vuelve a montar con quien esté en curso. Abrir el monitor
   con el mosaico abierto lo cierra. Sin nada fijado ni en curso, Ctrl+Shift+G
   avisa «Nada que enseñar en el mosaico»; con la demo activa, avisa de que

@@ -48,7 +48,7 @@ herdr-app status        # "errors": [] tras guardar
 herdr-app shot x.png    # captura de la ventana
 ```
 
-Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 92.
+Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 96.
 
 ## MOSAICO y menú COLOCAR
 

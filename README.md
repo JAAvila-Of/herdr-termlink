@@ -47,6 +47,7 @@ de la carpeta de herdr.
 | Ctrl+Shift+I | ir al panel de la terminal del monitor |
 | Ctrl+Shift+A | fijar o soltar la terminal en la que estás |
 | Ctrl+Shift+G | abrir o cerrar el MOSAICO: FIJADOS y EN CURSO a la vez |
+| Ctrl+Shift+D | DISTRIBUCIÓN: formas fijas del mosaico y escenas guardadas |
 | Ctrl+Shift+R | ir al agente que te espera: el bloqueado que más lleva esperando, luego los terminados sin mirar; pulsa otra vez para el siguiente |
 
 ## Modo calma
@@ -71,6 +72,13 @@ lateral pierden las líneas de barrido. Los colores siguen diciendo lo mismo.
   y aunque sean de proyectos distintos. Un clic en una casilla y escribes en ella;
   doble clic (o `[IR]`) va a su panel; `[X]` la quita; `[↻]` vuelve a mirar quién
   está en curso.
+- **Distribuciones**, como las de Windows: `[▦]` en la cabecera (o
+  Ctrl+Shift+D) enseña formas fijas (2 columnas, 66/33, 3 columnas, 2×2, grande
+  + 2, grande + 3, 3×2). Un clic en una zona pone ahí la terminal que tienes
+  delante; en cada hueco que queda eliges otra de una lista, de cualquier
+  proyecto. Las terminales no salen de su pestaña: el mosaico solo las enseña.
+  Una distribución montada se guarda con nombre como **escena** y se reabre
+  desde el mismo menú.
 
 ## Desarrollar
 

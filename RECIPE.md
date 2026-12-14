@@ -81,7 +81,8 @@ deja sitio a los botones de la ventana: `(traffic_lights[0] + 64) / zoom` px
   del proyecto activo en mayúsculas, o `LOCAL-01` si es esta.
 - **`[ MOSAICO ]` `[ ARCHIVOS ]` `[ CAMBIOS ]`**, en color secundario y
   separados 8 px. `[ MOSAICO ]` se ve invertido mientras el mosaico está
-  abierto, y entonces le sigue `[↻]`. De `[ ARCHIVOS ]` y `[ CAMBIOS ]`, el que
+  abierto. Le sigue `[▦]` (distribuciones y escenas) y, si el abierto es el
+  automático, `[↻]`. De `[ ARCHIVOS ]` y `[ CAMBIOS ]`, el que
   está abierto se ve invertido.
 - **Contador `BLOQUEADOS`**: la palabra y, a su lado, cuatro celdas de 12×13 px
   separadas 2 px dentro de un marco de 1 px en color secundario. Cada agente
@@ -234,7 +235,8 @@ escalonado 70 ms entre una y otra.
 ### Clics
 
 - **Cabecera.** `[ MOSAICO ]` abre o cierra el mosaico (ver «Mosaico» más
-  abajo), y `[↻]` lo vuelve a montar con quien esté en curso en ese momento.
+  abajo), `[▦]` abre junto al puntero el menú DISTRIBUCIÓN, y `[↻]` vuelve a
+  montar el automático con quien esté en curso en ese momento.
   `[ ARCHIVOS ]` y `[ CAMBIOS ]` abren ese panel a la derecha, y
   pulsar otra vez el que está abierto lo cierra. El contador `BLOQUEADOS`, solo
   cuando marca algo, abre en el monitor la primera bloqueada que no tienes
@@ -316,6 +318,7 @@ escalonado 70 ms entre una y otra.
 | Ctrl+Shift+I | `termlink.ir` | va al panel de la terminal del monitor y lo cierra |
 | Ctrl+Shift+A | `termlink.fijar` | fija o suelta la terminal en la que estás si es un agente; si no, muestra el aviso «Solo se fijan agentes» («Esta terminal no tiene un agente: herdr no la puede fijar.», 3 s) |
 | Ctrl+Shift+G | `termlink.mosaico` | abre o cierra el mosaico |
+| Ctrl+Shift+D | `termlink.distribucion` | abre el menú DISTRIBUCIÓN centrado (ver «Distribuciones y escenas») |
 | Ctrl+Shift+R | `termlink.atender` | va al agente que te espera: los bloqueados primero y luego los terminados sin mirar, cada grupo del que más lleva esperando (`since` de herdr). Desde uno de ellos, pasa al siguiente, con vuelta. Si la terminal está en el mosaico abierto, le da el teclado en su casilla; si no, cierra el mosaico, y el monitor si la enseña, y va a su panel (`agent.focus`). Sin nadie esperando avisa «Nadie te espera»; si solo espera la que tienes delante, «Solo te espera esta» |
 | (sin tecla) | `termlink.demo` | entra o sale del modo demo: `herdr-app do termlink.demo` |
 
@@ -344,6 +347,41 @@ sigue cerrado.
   cierra el mosaico.
 - Al arrancar Herdr, el mosaico se cierra igual que el monitor, porque sus
   direcciones pueden ser ya otras terminales.
+
+### Distribuciones y escenas
+
+Formas fijas del mosaico, como las de Windows. El mosaico pasa a ser
+`{ cols: [{ w, n }], slots, auto? }`: columnas con su peso y cuántas casillas
+apiladas lleva cada una, y qué terminal va en cada casilla (null: hueco). Se
+guarda en el propio layout (pesos en `size.weight` de cada `mosaic-cK`, la
+casilla y `auto` en las props de su cabecera) y se lee de vuelta con
+`mosaicState`. Formas (`SHAPES`, en este orden): `2 columnas`, `66 / 33`,
+`3 columnas`, `2×2`, `grande + 2`, `grande + 3` (pesos 3:2) y `3×2`.
+
+- **Menú DISTRIBUCIÓN** (rol `formas`, 470 px de ancho): `> DISTRIBUCIÓN` con la
+  pista «clic en una zona: ahí va la terminal que tienes delante», las siete
+  formas en miniatura (100×60 px, zonas en color secundario que se encienden al
+  pasar el ratón, el nombre debajo) y `> ESCENAS`.
+- **Clic en una zona** abre esa forma con la terminal que tienes delante en esa
+  zona; las demás quedan como huecos. Abrirla cierra el monitor y reemplaza el
+  mosaico que hubiera.
+- **Hueco**: su cabecera dice `[ HUECO n ] elige abajo qué terminal va aquí`, y
+  debajo, en vez de una terminal, el rol `slot` lista `> ¿QUÉ VA AQUÍ?` con
+  todas las terminales de cualquier proyecto que no estén ya en el mosaico,
+  agentes primero, como `proyecto · título`, con su estado y, en color apagado,
+  la última carpeta de su ruta. Un clic la pone ahí.
+- **`[X]` en una casilla**: en el automático, la quita y lo rehace con las que
+  quedan; en una distribución, deja el hueco. Sin ninguna terminal, el mosaico
+  se cierra.
+- **Escenas** (`shared("termlink.escenas")`): `{ name, cols, slots }`. Con el
+  mosaico abierto, el menú enseña «guardar el actual como» con un campo y
+  `[ GUARDAR ]` (o Intro); el mismo nombre reemplaza. Cada escena es una fila
+  con su nombre, su forma en color apagado y `[X]` para borrarla; un clic la
+  abre, con hueco donde su terminal ya no existe. Sin escenas: «aún no hay
+  escenas: abre un mosaico y guárdalo aquí».
+- Con la demo activa, abrir una forma o una escena solo avisa, como el mosaico.
+- Profundidad: cualquier forma, llena o con huecos, cabe en los 16 niveles de
+  `layout.set` (`test/mosaic.test.mjs` lo mide con el layout real).
 
 ### Modo claro y oscuro
 
@@ -809,7 +847,14 @@ segundos y hace esto:
   y borde `accent` de 2 px). El doble clic o `[IR]` cierra el mosaico y va a
   su panel, y `[X]` quita la casilla. Al quitar la última, o al cerrar la
   terminal de la última, el mosaico se cierra y vuelven las terminales.
-- `[↻]` vuelve a montar el mosaico con quien esté en curso. Abrir el monitor
+- `[▦]` (o Ctrl+Shift+D) abre DISTRIBUCIÓN con siete formas en miniatura. Un
+  clic en la zona grande de `grande + 2` abre esa forma con la terminal que
+  tienes delante en la zona grande y dos huecos que listan las demás
+  terminales (las shells, con su carpeta); un clic en una la pone ahí, y si ya
+  estaba en otra casilla, se cambian. Guardar el mosaico como «revisión» lo
+  añade a ESCENAS; cerrarlo y pulsar la escena lo vuelve a abrir igual. `[X]`
+  en una escena la borra.
+- `[↻]`, solo con el mosaico automático, lo vuelve a montar con quien esté en curso. Abrir el monitor
   con el mosaico abierto lo cierra. Sin nada fijado ni en curso, Ctrl+Shift+G
   avisa «Nada que enseñar en el mosaico»; con la demo activa, avisa de que
   enseña terminales reales.

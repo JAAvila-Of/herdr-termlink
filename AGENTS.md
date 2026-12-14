@@ -12,7 +12,7 @@ Igual que la carpeta de herdr, que es lo que pide la tienda herdr.dev/layouts:
 - `themes/termlink.json` (verde, modo oscuro), `themes/termlink-claro.json`
   (tinta verde sobre papel, modo claro) y `themes/termlink-ambar.json` (ámbar)
 - `mods/termlink/`: un mod con roles (`header`, `tree`, `monitor`, `pane`, `cmd`, `tile`,
-  `colocar`)
+  `colocar`, `slot`, `formas`)
   - `fonts/`: VT323 (interfaz) e IBM Plex Mono (terminales), ambas OFL.
   - `sounds/`: pitidos propios generados con ffmpeg (boot, tick, key).
   - `img/scanlines.png`: líneas de barrido + viñeteado, fondo de `header` y `sidebar`.
@@ -48,7 +48,7 @@ herdr-app status        # "errors": [] tras guardar
 herdr-app shot x.png    # captura de la ventana
 ```
 
-Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 81.
+Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 92.
 
 ## MOSAICO y menú COLOCAR
 
@@ -68,8 +68,11 @@ Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 81.
 - `herdr-app` no lee `shared.json` en vivo: para probar lo pendiente de
   `termlink.colocar` hace falta lanzarlo desde el mod (una orden temporal en
   la copia instalada, que `sync` quita después).
-- MOSAICO: lógica pura en `mosaic.js` (qué terminales, reparto, edición del
-  layout), cabecera de casilla en `tile.js` (rol `tile`), acciones en `kit.js`.
+- MOSAICO: lógica pura en `mosaic.js` (qué terminales, formas, huecos,
+  escenas, edición del layout), cabecera de casilla en `tile.js` (rol `tile`),
+  hueco en `slot.js`, menú DISTRIBUCIÓN en `formas.js`, acciones en `kit.js`.
+  El estado del mosaico vive en el propio layout y se lee con `mosaicState`:
+  no hay otra copia que pueda desincronizarse.
   El nodo `mosaic` lo pone y lo quita el mod con `layout.set` junto a `main`.
 - **Límite de herdr: los argumentos de una orden lanzada desde un mod no pueden
   anidar más de 16 niveles**, y `layout.set` lleva el layout entero. El del repo

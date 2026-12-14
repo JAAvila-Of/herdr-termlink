@@ -1,0 +1,4 @@
+# Tipos que herdr copia en cada mod al arrancar
+gpui-kit.d.ts
+herdr.d.ts
+__pycache__/

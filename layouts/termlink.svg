@@ -10,7 +10,7 @@
     <text x="8" y="14">TERMLINK PROTOCOL</text>
     <rect x="232" y="8" width="7" height="7"/><rect x="241" y="8" width="7" height="7" opacity=".2"/>
     <rect x="276" y="8" width="7" height="7"/><rect x="285" y="8" width="7" height="7"/>
-    <text x="6" y="36" fill="#0f7a35">0xF4A0</text><text x="6" y="48">▼ tienda</text>
+    <text x="6" y="36" fill="#0f7a35">0xF4A0</text><text x="6" y="48">▼ proyecto</text>
     <rect x="4" y="52" width="72" height="10"/><text x="10" y="60" fill="#020a04">├ claude</text>
     <text x="10" y="72">└ pwsh</text>
     <text x="94" y="42">[ claude :: ~ ]</text><text x="94" y="58" fill="#13b84a">&gt; arregla el test</text>

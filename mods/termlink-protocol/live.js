@@ -147,6 +147,7 @@ export const HELP = [
     ["space.new", "proyecto nuevo"],
     ["layout.toggle:sidebar", "ocultar o enseñar la barra lateral"],
     ["layout.switch", "cambiar de layout"],
+    ["termlink-protocol.comando", "escribir una orden o a dónde ir"],
     ["termlink-protocol.ayuda", "esta ayuda"],
   ]],
 ];

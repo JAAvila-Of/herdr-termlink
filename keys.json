@@ -9,6 +9,7 @@
     "ctrl-shift-r": "termlink-protocol.atender",
     "ctrl-shift-d": "termlink-protocol.distribucion",
     "ctrl-shift-j": "termlink-protocol.colocar",
+    "ctrl-shift-space": "termlink-protocol.comando",
     "f1": "termlink-protocol.ayuda"
   }
 }

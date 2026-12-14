@@ -2,7 +2,9 @@
 
 import { div } from "gpui-kit";
 import { theme, settings, playSound, checking, layout, layoutOptions, shared, setShared, run, keys, notify, openOverlay, panes as hPanes, spaces as hSpaces, window as appWindow } from "herdr";
-import { agents, focused, toggleDemo, demoOn } from "./world.js";
+import { agents, focused, toggleDemo, demoOn, spaces as wSpaces, panes as wPanes } from "./world.js";
+import { paneEntry } from "./dir.js";
+import { choices, targets } from "./prompt.js";
 import { withMosaic, mosaicAgents, mosaicState, dropSlot, setSlot, withShape, saveScene, SHAPES } from "./mosaic.js";
 import { placingStep, fingerprints, matchScene } from "./place.js";
 import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor, atenderTarget, esperando } from "./live.js";
@@ -293,7 +295,7 @@ export function atender() {
 export function monitorCommand(cmd) {
   // En la demo las terminales son de ejemplo: el monitor y fijar irían a
   // direcciones que no existen. Solo responden la propia demo y el aviso del mosaico.
-  if (demoOn() && !["demo", "mosaico", "distribucion", "ayuda"].includes(cmd)) return;
+  if (demoOn() && !["demo", "mosaico", "distribucion", "ayuda", "comando"].includes(cmd)) return;
   if (cmd === "monitor") showMonitor(toggleTarget(agents(), monitorAddr()));
   else if (cmd === "prev") stepMonitor(-1);
   else if (cmd === "next") stepMonitor(1);
@@ -304,11 +306,48 @@ export function monitorCommand(cmd) {
   else if (cmd === "colocar") openPlaceMenu(focused()?.pane, "dialog");
   else if (cmd === "ayuda") openOverlay({ mod: "termlink-protocol", kind: "dialog", width: 640, height: 800, props: { role: "ayuda" } });
   else if (cmd === "distribucion") openShapesMenu("dialog");
+  else if (cmd === "comando") openPrompt();
+  else if (cmd === "ajustes") run("app.settings", { section: "look" });
   else if (cmd === "fijar") {
     const target = pinTarget(agents(), focused());
     if (target) pin(target);
     else notify({ title: "Solo se fijan agentes", body: "Esta terminal no tiene un agente: herdr no la puede fijar.", level: "info", timeout: 3000 });
   }
+}
+
+// ---- LÍNEA DE COMANDO que se escribe (cmd.js; la búsqueda, en prompt.js)
+
+let promptInput = null; // el InputState de la línea de comando; lo deja cmd.js
+
+export const setPromptInput = (state) => { promptInput = state; };
+
+/** El teclado a la línea de comando: su evento focus la abre (cmd.js). */
+export function openPrompt() {
+  promptInput?.focus();
+}
+
+/** Opciones para lo escrito, con los proyectos, terminales y escenas de ahora. */
+export function promptChoices(text) {
+  return choices(text, { targets: targets(wSpaces(), wPanes(), paneEntry), scenes: scenes().map((s) => s.name) });
+}
+
+/** Ejecuta una opción de promptChoices: una orden, una escena o ir a algo. */
+export function runPromptChoice(r) {
+  if (!r) return;
+  if (r.cmd) return monitorCommand(r.cmd);
+  if (r.scene) return openScene(r.scene);
+  if (r.go && !demoOn()) goToTarget(r.go);
+}
+
+/** A un proyecto, o al panel de una terminal: en su casilla si el mosaico la
+ *  tiene; si no, quitando el mosaico o el monitor que la taparían. */
+function goToTarget(t) {
+  if (t.kind === "space") return run("space.select", { id: t.space });
+  if (t.terminal && (mosaicState(layout())?.slots ?? []).includes(t.terminal)) return run("pane.focus", { terminal: t.terminal });
+  if (mosaicOpen()) setMosaic(null);
+  if (t.terminal && monitorAddr() === t.terminal) showMonitor(null);
+  run("tab.select", { id: t.tab });
+  run("pane.focus", { pane: t.pane });
 }
 
 // ---- [+] de la cabecera de panel: menú para colocar otra terminal (placemenu.js)

@@ -14,6 +14,7 @@ const CLICS = [
   ["[+] en un panel", "poner otra terminal a un lado"],
   ["[▦] en la cabecera", "distribuciones y escenas"],
   ["casilla del mosaico", "escribir en ella · doble clic: ir a su panel"],
+  ["línea de abajo  >", "escribir una orden o a dónde ir"],
 ];
 
 export default class Ayuda {

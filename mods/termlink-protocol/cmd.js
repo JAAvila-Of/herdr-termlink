@@ -1,5 +1,8 @@
-// Línea de comando: "> escribe un comando…" con cursor parpadeante. Un clic
-// abre la paleta de Herdr. A la derecha, el recuento de agentes y la fecha.
+// Línea de comando: "> escribe una orden…" con cursor parpadeante. Un clic o
+// su tecla (Ctrl+Shift+Espacio) la abren para escribir: una orden (mosaico,
+// escena trabajo…) o a dónde ir; a la derecha sale la mejor opción, Tab la
+// completa, ↑↓ cambian de opción, Intro la ejecuta y Esc vuelve a tu terminal
+// (la búsqueda está en prompt.js). A la derecha, el recuento de agentes y la fecha.
 // Entre tanto, tráfico: ráfagas de mensajes que se escriben letra a letra
 // (buscar canales, paquetes, sondeos a terminales reales), barras y barridos
 // que siguen moviéndose, cada línea borrada hacia atrás antes de la siguiente,
@@ -10,16 +13,16 @@
 // un rato, MIENTRAS NO ESTABAS resume qué terminó y quién espera. Ver chatter.js.
 
 import { div } from "gpui-kit";
-import { h_flex } from "gpui-base";
+import { h_flex, InputState, Input } from "gpui-base";
 import { keys, run, checking, window as appWindow } from "herdr";
-import { agents, spaces } from "./world.js";
-import { C, root, sound, visible, calm, blink } from "./kit.js";
+import { agents, spaces, focused } from "./world.js";
+import { C, root, sound, visible, calm, blink, setPromptInput, promptChoices, runPromptChoice } from "./kit.js";
 import { keyFor } from "./live.js";
 import { agentEntry } from "./dir.js";
 import { burst, eventLine, awayLine, reveal, typeDelay, pauseAfter, glitch } from "./chatter.js";
 
 const R = Math.random;
-const PLACEHOLDER = "escribe un comando (ir a, nueva terminal, dividir…)";
+const PLACEHOLDER = "escribe una orden o a dónde ir";
 
 export default class Cmd {
   init(_props, cx) {
@@ -37,6 +40,23 @@ export default class Cmd {
     this.st = { seq: Math.floor(R() * 4000) }; // número de paquete, solo sube
     this.prev = null;    // address -> status, para los avisos
     this.gen = 0;        // cada interrupción invalida las esperas anteriores
+    // Lo que se escribe: siempre dibujado (sin foco, sin ancho) para poder
+    // recibir el teclado cuando una tecla o un clic lo piden.
+    this.prompting = false;
+    this.sel = 0;        // opción elegida con ↑↓
+    this.back = null;    // panel al que vuelve el teclado con Esc
+    this.input = InputState.new({ value: "" });
+    this.input.on("focus", (_e, cx) => {
+      if (this.prompting) return;
+      this.back = focused()?.pane ?? null;
+      this.prompting = true;
+      this.sel = 0;
+      cx.notify();
+    });
+    this.input.on("change", (_e, cx) => { this.sel = 0; cx.notify(); });
+    this.input.on("submit", (_e, cx) => this.submit(cx));
+    this.input.on("blur", (_e, cx) => { if (this.prompting) this.close(cx, false); });
+    setPromptInput(this.input);
     if (!checking()) this.wait(cx, 2500 + R() * 3000, (cx) => this.next(cx));
   }
 
@@ -202,7 +222,67 @@ export default class Cmd {
     this.announce(cx, news);
   }
 
+  /** Opciones para lo escrito y la elegida. */
+  choices() {
+    const list = promptChoices(this.input.value());
+    return { list, pick: list[Math.min(this.sel, list.length - 1)] ?? null };
+  }
+
+  /** Intro: ejecuta la opción elegida; si espera algo detrás, la completa. */
+  submit(cx) {
+    const { pick } = this.choices();
+    if (!pick) return;
+    if (!pick.run) return this.complete(cx, pick);
+    sound("key");
+    this.close(cx, !pick.run.go);
+    runPromptChoice(pick.run);
+  }
+
+  complete(cx, pick) {
+    if (!pick) return;
+    this.input.set_value(pick.complete);
+    this.sel = 0;
+    cx.notify();
+  }
+
+  /** Cierra la línea; con `back`, el teclado vuelve al panel de antes. */
+  close(cx, back) {
+    this.prompting = false;
+    this.input.set_value("");
+    this.input.blur();
+    if (back && this.back) run("pane.focus", { pane: this.back });
+    cx.notify();
+  }
+
+  keyDown(e, cx) {
+    if (!this.prompting) return;
+    const { list, pick } = this.choices();
+    const k = e.keystroke;
+    if (k === "escape") this.close(cx, true);
+    else if (k === "tab") this.complete(cx, pick);
+    else if (k === "up" || k === "down") {
+      this.sel = Math.max(0, Math.min(list.length - 1, Math.min(this.sel, list.length - 1) + (k === "up" ? -1 : 1)));
+      cx.notify();
+    }
+  }
+
+  /** La línea mientras se escribe: lo escrito y, a la derecha, la opción elegida. */
+  renderPrompt(c) {
+    const { list, pick } = this.choices();
+    const i = list.indexOf(pick);
+    const hint = !this.input.value().trim() ? "una orden (mosaico, atender, escena…) o a dónde ir"
+      : !pick ? "nada coincide"
+      : `${pick.text} · ${pick.hint}${list.length > 1 ? ` (${i + 1}/${list.length})` : ""}`;
+    return root(h_flex().id("cmd").size_full().px(14).gap(10).items_center().bg(c.faint).border_t(1).border_color(c.fg))
+      .on_key_down((e, cx) => this.keyDown(e, cx))
+      .child(div().flex_none().child(">"))
+      .child(Input.new(this.input).flex_1().min_w(120).h(26).bg(c.faint).text_color(c.fg))
+      .child(div().flex_shrink(1).min_w(0).truncate().text_color(pick ? c.fg : c.dim).child(hint))
+      .child(div().flex_none().text_color(c.dim).child("Tab completa · ↑↓ · Intro · Esc"));
+  }
+
   render(cx) {
+    if (this.prompting) return this.renderPrompt(C());
     this.track(cx);
     this.away(cx);
     const c = C();
@@ -216,6 +296,7 @@ export default class Cmd {
     const d = this.today;
     const date = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
     const key = checking() ? null : keyFor(keys(), "app.palette");
+    const cmdKey = checking() ? null : keyFor(keys(), "termlink-protocol.comando");
     const layoutKey = checking() ? null : keyFor(keys(), "layout.switch");
 
     const l = this.cur;
@@ -234,12 +315,13 @@ export default class Cmd {
     if (!busy) cursor = blink(cursor, 0, 1060);
 
     return root(h_flex().id("cmd").size_full().px(14).gap(10).items_center().bg(c.faint).border_t(1).border_color(c.fg).cursor_pointer())
-      .on_click(() => { sound("key"); run("app.palette"); })
+      .on_click(() => { sound("key"); this.input.focus(); })
       .child(div().flex_none().child(">"))
+      .child(div().w(0).h(0).overflow_hidden().child(Input.new(this.input)))
       .child(text)
       .child(cursor)
       .child(div().flex_1())
       .children(parts.map(([n, w, col], i) => div().flex_none().text_color(col).child(`${i ? "· " : ""}${n} ${w}`)))
-      .child(div().flex_none().text_color(c.dim).child(`${date}${key ? ` · ${key} paleta` : ""}${layoutKey ? ` · ${layoutKey} layout` : ""}`));
+      .child(div().flex_none().text_color(c.dim).child(`${date}${cmdKey ? ` · ${cmdKey} escribir` : ""}${key ? ` · ${key} paleta` : ""}${layoutKey ? ` · ${layoutKey} layout` : ""}`));
   }
 }

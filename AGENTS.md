@@ -48,7 +48,7 @@ herdr-app status        # "errors": [] tras guardar
 herdr-app shot x.png    # captura de la ventana
 ```
 
-Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 77.
+Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 81.
 
 ## MOSAICO y menú COLOCAR
 
@@ -59,8 +59,15 @@ Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 77.
   porque la emergente ya se cerró. Traer una terminal existente es
   `terminal.park` + `terminal.keep`; si era la única de su proyecto, herdr
   cierra el proyecto (el menú lo avisa).
+- **`run()` desde un mod no espera** a que herdr aplique la orden (devuelve
+  null). Dos órdenes que dependen una de otra seguidas fallan aunque por
+  `herdr-app do` funcionen: `terminal.park` + `terminal.keep` dejó terminales
+  sin panel, y el proyecto, al quedarse vacío, se cerró. Por eso colocar va por
+  pasos que esperan a verse en `panes()` (`placingStep`), con salida de
+  emergencia: nunca dejar una terminal apartada.
 - `herdr-app` no lee `shared.json` en vivo: para probar lo pendiente de
-  `termlink.colocar` hace falta lanzarlo desde el mod.
+  `termlink.colocar` hace falta lanzarlo desde el mod (una orden temporal en
+  la copia instalada, que `sync` quita después).
 - MOSAICO: lógica pura en `mosaic.js` (qué terminales, reparto, edición del
   layout), cabecera de casilla en `tile.js` (rol `tile`), acciones en `kit.js`.
   El nodo `mosaic` lo pone y lo quita el mod con `layout.set` junto a `main`.

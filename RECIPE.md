@@ -289,10 +289,16 @@ escalonado 70 ms entre una y otra.
   - Qué hace: shell, `pane.split {pane, direction}`; agente, lo mismo con
     `argv`; otro proyecto, `pane.focus` y `terminal.open {folder, place}`;
     traer, `terminal.park`, `pane.focus` y `terminal.keep {terminal, place}`.
-    herdr solo abre a la derecha o abajo: con `[←]` o `[↑]` se abre así y, en
-    cuanto aparece el panel nuevo, la cabecera del panel de origen lo
-    intercambia con él (`pane.swap {pane, target}`), según lo pendiente en
-    `shared("termlink.colocar")`; si en 6 s no aparece, se olvida.
+    Desde un mod, `run()` no espera a que herdr aplique la orden, así que cada
+    paso espera a verse el anterior en `panes()`: la terminal que se trae ya
+    sin panel, luego el panel de origen con el foco, luego el panel nuevo
+    (`place.js:placingStep`). Lo lleva la cabecera del panel de origen, según
+    lo pendiente en `shared("termlink.colocar")`, redibujándose cada segundo
+    mientras espera. herdr solo abre a la derecha o abajo: con `[←]` o `[↑]`
+    el panel nuevo se intercambia con el de origen al aparecer
+    (`pane.swap {pane, target}`). Si un paso no llega en 6 s, se abandona; y
+    si la terminal traída se quedó sin panel, va a una pestaña nueva con el
+    aviso «No pude ponerla al lado».
   - `herdr-app do termlink.colocar` (sin tecla) lo abre para el panel con foco.
 - **Casilla del mosaico.** Un clic en la cabecera da el teclado a esa terminal
   (`pane.focus {terminal}`), y el aviso dice «Clic: escribir aquí · doble clic:
@@ -790,7 +796,8 @@ segundos y hace esto:
 - `[+]` en la cabecera de un panel abre junto al puntero el menú COLOCAR:
   `[←] [→] [↑] [↓]` (derecha de serie) y las filas «shell aquí», «shell en
   otro proyecto…», «traer una que ya existe…» y un «<agente> nuevo» por agente
-  instalado. Con `[←]`, la shell nueva queda a la izquierda del panel. «Traer»
+  instalado. Con `[←]`, la shell nueva queda a la izquierda del panel, también
+  si el foco estaba en otro panel. «Traer»
   lista las terminales de otras pestañas, agentes primero, y marca en rojo
   `cierra «proyecto»` la que es la única de su proyecto; al elegirla, pasa
   junto al panel y su pestaña de antes desaparece si queda vacía.

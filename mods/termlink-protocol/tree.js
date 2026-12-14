@@ -10,7 +10,7 @@ import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { run, openOverlay, checking, nextCommand } from "herdr";
 import { spaces, panes, agents, focused, demoOn, demo } from "./world.js";
-import { C, root, statusTag, sound, hex, narrow, toggleRail, visible, monitorAddr, showMonitor, closeMonitorOnBoot, monitorCommand, paper, calm, blink, frames } from "./kit.js";
+import { C, root, statusTag, sound, hex, narrow, toggleRail, visible, monitorAddr, showMonitor, onBoot, monitorCommand, paper, calm, blink, frames } from "./kit.js";
 import { enCurso, fijados, nextSince, ago, agentName, rowClick } from "./live.js";
 import { spaceRows, agentEntry, foldedStatus, spaceStatus, streamPace, isOpen, toggleOpen } from "./dir.js";
 import { noiseFrames, rng } from "./chatter.js";
@@ -46,7 +46,7 @@ export default class Tree {
     this.log = [];
     this.seq = 0;
     if (!this.revealed) cx.timer.after(1250, (cx) => { this.revealed = true; cx.notify(); });
-    closeMonitorOnBoot(cx);
+    onBoot(cx);
     // Teclas del monitor (keys.json, layout:termlink-protocol). Solo escucha esta copia.
     // Un error en una orden no puede matar el bucle: dejaría muertas todas las teclas.
     if (!checking()) cx.spawn(async () => {

@@ -6,7 +6,7 @@
 import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { props, terminals, focused, run } from "herdr";
-import { C, root, statusTag, sound, dropFromMosaic, goFromMosaic } from "./kit.js";
+import { C, root, statusTag, sound, dropFromMosaic, goFromMosaic, mosaicSettled } from "./kit.js";
 import { agents } from "./world.js";
 import { agentEntry } from "./dir.js";
 
@@ -26,7 +26,7 @@ export default class Tile {
 
     // Su terminal terminó: fuera del mosaico (una vez; fuera del render).
     const alive = a || terminals().some((t) => t.address === addr);
-    if (addr && !alive && !this.gone) {
+    if (addr && !alive && !this.gone && mosaicSettled()) {
       this.gone = true;
       cx.timer.after(50, () => dropFromMosaic(addr));
     }

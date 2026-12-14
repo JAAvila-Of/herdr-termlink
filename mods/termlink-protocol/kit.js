@@ -6,7 +6,7 @@ import { agents, focused, toggleDemo, demoOn, spaces as wSpaces, panes as wPanes
 import { paneEntry } from "./dir.js";
 import { choices, targets } from "./prompt.js";
 import { withMosaic, mosaicAgents, mosaicState, dropSlot, setSlot, withShape, saveScene, SHAPES } from "./mosaic.js";
-import { placingStep, fingerprints, matchScene } from "./place.js";
+import { placingStep, fingerprints, matchScene, restoreMosaic } from "./place.js";
 import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor, atenderTarget, esperando } from "./live.js";
 
 export const UI_FONT = "VT323";
@@ -153,12 +153,14 @@ let booted = false;
 
 /** Al arrancar, el monitor empieza cerrado: la dirección guardada puede ser ya
  *  otra terminal. Lo llama la barra lateral en init. */
-export function closeMonitorOnBoot(cx) {
+export function onBoot(cx) {
   if (booted || checking()) return;
   booted = true;
+  if (!mosaicOpen()) settled = true;
   if (monitorAddr()) cx.timer.after(50, () => showMonitor(null));
-  // Igual con el mosaico: sus direcciones pueden ser ya otras terminales.
-  if (mosaicOpen()) cx.timer.after(80, () => setMosaic(null));
+  // El mosaico se queda, pero sus direcciones pueden ser ya otras terminales:
+  // cada casilla vuelve a buscar la suya (restoreMosaicOnBoot).
+  if (mosaicOpen()) cx.timer.after(80, (cx) => restoreMosaicOnBoot(cx, 0));
   // El modo demo es para enseñar el layout un rato, no para quedarse puesto.
   if (demoOn()) cx.timer.after(50, () => toggleDemo());
 }
@@ -175,10 +177,37 @@ export const mosaicOpen = () => mosaicState(layout()) !== null;
 /** ¿El abierto es el automático (FIJADOS y EN CURSO)? */
 export const mosaicAuto = () => Boolean(mosaicState(layout())?.auto);
 
-/** Pone el mosaico `m` (o la lista de direcciones del automático); null lo cierra. */
+/** Pone el mosaico `m` (o la lista de direcciones del automático); null lo cierra.
+ *  Apunta la huella de cada casilla para encontrarlas tras reiniciar herdr. */
 function setMosaic(m) {
   run("layout.set", { layout: withMosaic(layout(), m) });
+  const slots = m == null ? null : Array.isArray(m) ? m : m.slots;
+  if (slots) setShared(LAST_MOSAIC, { slots: [...slots], who: fingerprints(slots, hSpaces(), hPanes()) });
 }
+
+const LAST_MOSAIC = "termlink-protocol.mosaico";
+
+/** Al arrancar con el mosaico abierto: una distribución busca sus terminales por
+ *  la huella; el automático se rehace con quien esté fijado o en curso. Si no
+ *  queda nada que enseñar, se cierra. Las terminales tardan un poco en
+ *  aparecer al arrancar: se esperan hasta unos 6 s. */
+function restoreMosaicOnBoot(cx, tries) {
+  const m = mosaicState(layout());
+  if (m && !hPanes().some((p) => p.terminal) && tries < 20) return cx.timer.after(300, (cx) => restoreMosaicOnBoot(cx, tries + 1));
+  settled = true;
+  if (!m) return;
+  if (m.auto) {
+    const { list } = mosaicAgents(agents());
+    return setMosaic(list.length ? list.map((a) => a.address) : null);
+  }
+  setMosaic(restoreMosaic(m, shared(LAST_MOSAIC), hSpaces(), hPanes()));
+}
+
+let settled = false;
+/** ¿Ya buscó el mosaico sus terminales tras arrancar? Hasta entonces una casilla
+ *  sin terminal no se quita sola (tile.js): al arrancar, las terminales tardan
+ *  en aparecer y el mosaico se vaciaría antes de poder recuperarlo. */
+export const mosaicSettled = () => settled || checking();
 
 const demoNotice = () => notify({ title: "El mosaico enseña terminales reales", body: "Sal del modo demo (herdr-app do termlink-protocol.demo) para usarlo.", level: "info", timeout: 3000 });
 

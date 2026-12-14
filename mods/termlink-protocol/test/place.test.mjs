@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sidePlan, bringable, otherProjects, newPane, SIDES, nextSide, placingStep, PLACING_TIMEOUT, slotChoices, folderName, fingerprints, matchScene } from "../place.js";
+import { sidePlan, bringable, otherProjects, newPane, SIDES, nextSide, placingStep, PLACING_TIMEOUT, slotChoices, folderName, fingerprints, matchScene, restoreMosaic } from "../place.js";
 
 const claude = { key: "claude", name: "Claude Code", icon: "icons/claude.svg", tint: false, shell: false };
 const pwsh = { key: "shell", name: "pwsh", icon: "icons/shell.svg", tint: true, shell: true };
@@ -147,4 +147,28 @@ test("matchScene: sin parecida, hueco; y una terminal no se repite en dos casill
   assert.deepEqual(matchScene({ cols: [], slots: ["t99"], who }, spaces, conCwd), [null]);
   const dos = fingerprints(["t5", "t5"], spaces, conCwd);
   assert.deepEqual(matchScene({ cols: [], slots: ["x", "y"], who: dos }, spaces, conCwd), ["t5", null]);
+});
+
+const forma = { cols: [{ w: 1, n: 1 }, { w: 1, n: 1 }], slots: ["t40", null] };
+
+test("restoreMosaic: al arrancar, cada casilla busca su terminal por la huella guardada", () => {
+  const saved = { slots: ["t40", null], who: [fingerprints(["t4"], spaces, conCwd)[0], null] };
+  assert.deepEqual(restoreMosaic(forma, saved, spaces, conCwd), { cols: forma.cols, slots: ["t4", null] });
+});
+
+test("restoreMosaic: sin huella guardada, o de otro mosaico, no recupera nada", () => {
+  assert.equal(restoreMosaic(forma, null, spaces, conCwd), null);
+  const otro = { slots: ["t1", "t2"], who: fingerprints(["t4", "t5"], spaces, conCwd) };
+  assert.equal(restoreMosaic(forma, otro, spaces, conCwd), null);
+});
+
+test("restoreMosaic: si ninguna casilla encuentra terminal, null (se cierra)", () => {
+  const saved = { slots: ["t40", null], who: [{ space: "web", cwd: "C:/otra", program: "codex", name: null }, null] };
+  assert.equal(restoreMosaic(forma, saved, spaces, conCwd), null);
+});
+
+test("restoreMosaic: el automático no se recupera aquí (se rehace con quien esté en curso)", () => {
+  const auto = { cols: [{ w: 1, n: 1 }], slots: ["t4"], auto: true };
+  assert.equal(restoreMosaic(auto, { slots: ["t4"], who: fingerprints(["t4"], spaces, conCwd) }, spaces, conCwd), null);
+  assert.equal(restoreMosaic(null, null, spaces, conCwd), null);
 });

@@ -161,3 +161,14 @@ export function matchScene(scene, spaces, panes) {
     return best?.terminal ?? null;
   });
 }
+
+/** Al arrancar con una distribución abierta: la misma, con cada casilla en la
+ *  terminal que se parece a la que tenía (`saved`, la huella que se apuntó al
+ *  ponerla), o null si no hay huella de este mosaico o ninguna casilla encuentra
+ *  terminal. El automático no pasa por aquí: se rehace con quien esté en curso. */
+export function restoreMosaic(m, saved, spaces, panes) {
+  if (!m || m.auto || !saved?.who) return null;
+  if (saved.slots?.length !== m.slots.length || saved.slots.some((a, i) => a !== m.slots[i])) return null;
+  const slots = matchScene({ slots: m.slots, who: saved.who }, spaces, panes);
+  return slots.some(Boolean) ? { cols: m.cols, slots } : null;
+}

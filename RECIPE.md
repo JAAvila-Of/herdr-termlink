@@ -371,8 +371,16 @@ sigue cerrado.
   mosaico, y si era la última, el mosaico se cierra.
 - Abrir el monitor (con un clic en EN CURSO, en BLOQUEADOS o con sus teclas)
   cierra el mosaico.
-- Al arrancar Herdr, el mosaico se cierra igual que el monitor, porque sus
-  direcciones pueden ser ya otras terminales.
+- Al arrancar Herdr con el mosaico abierto, el mosaico se queda, pero sus
+  direcciones pueden ser ya otras terminales. Cada vez que el mosaico cambia
+  se apunta la huella de cada casilla (proyecto, carpeta, programa y nombre,
+  en `termlink-protocol.mosaico`); al arrancar, una distribución busca sus
+  terminales por ella como una escena (`place.js:restoreMosaic`) y el
+  automático se rehace con quien esté fijado o en curso. Si nada casa, se
+  cierra. Las terminales tardan en aparecer al arrancar: se esperan hasta
+  unos 6 s, y mientras tanto una casilla sin terminal no se quita sola
+  (`kit.js:mosaicSettled`), o el mosaico se vaciaría antes de recuperarlo.
+  El monitor sí empieza cerrado.
 
 ### Ayuda
 
@@ -662,8 +670,8 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
   `layout().traffic_lights` y `settings().zoom`.
 - `tree.js`: rol `tree`, con el DIRECTORIO, FIJADOS, EN CURSO, el flujo, el
   REGISTRO y el riel. Su raíz pasa por `paper()` también en el riel. En `init`
-  escucha `nextCommand()` para las teclas `termlink-protocol.*` y cierra el monitor al
-  arrancar, y también el mosaico. Cada orden va en `try/catch`. Al cambiar
+  escucha `nextCommand()` para las teclas `termlink-protocol.*` y llama a
+  `onBoot`, que cierra el monitor y recupera el mosaico al arrancar. Cada orden va en `try/catch`. Al cambiar
   `demoOn()`, reinicia el REGISTRO.
 - `monitor.js`: rol `monitor`, la cabecera del monitor.
 - `pane.js`: rol `pane`, la cabecera de cada panel con sus cuatro botones.
@@ -798,7 +806,7 @@ segundos y hace esto:
   FIJADOS/EN CURSO y del contador BLOQUEADOS no hacen nada (`go()` en `tree.js`,
   `demoOn()` en `header.js`), y las teclas `termlink-protocol.*` tampoco, salvo `demo` y
   `mosaico` (que avisa) (`monitorCommand` en `kit.js`). `termlink-protocol.demo` se guarda en un valor compartido,
-  pero `closeMonitorOnBoot` apaga la demo al arrancar: no sobrevive a un
+  pero `onBoot` apaga la demo al arrancar: no sobrevive a un
   reinicio. No tiene tecla.
 - **Medidores con `▰▱`.** En VT323, `▁▂▃` salen con huecos.
 - **Animaciones nativas, no temporizadores.** Las etiquetas, los parpadeos, el
@@ -917,9 +925,11 @@ segundos y hace esto:
   con el mosaico abierto lo cierra. Sin nada fijado ni en curso, Ctrl+Shift+G
   avisa «Nada que enseñar en el mosaico»; con la demo activa, avisa de que
   enseña terminales reales.
-- Al recargar el mod o reiniciar Herdr con el mosaico abierto, empieza
-  cerrado, y Ctrl+Shift+G sigue respondiendo después de una orden que haya
-  fallado.
+- Al recargar el mod o reiniciar Herdr con una distribución abierta, sigue
+  abierta y cada casilla enseña la terminal que tenía, aunque su dirección
+  haya cambiado (probado cambiando la dirección por `t999`: vuelve a la suya);
+  la casilla cuya terminal ya no existe queda como hueco. Ctrl+Shift+G sigue
+  respondiendo después de una orden que haya fallado.
 - `[<]` pliega la barra a un riel de 58 px con iniciales e indicadores, y `[>]`
   la devuelve a su ancho.
 - Con «Modo calma» encendido en Ajustes > Aspecto, nada parpadea ni se anima,

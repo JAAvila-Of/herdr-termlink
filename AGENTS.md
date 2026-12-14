@@ -114,7 +114,8 @@ Rehazlas cuando cambie el aspecto.
   real y solo es nítida a 16/32 px.
 - Monitor: nodo `monitor` (oculto, weight 1) con el rol `monitor` y el bloque
   `monitor-term` `{terminal}`. `showMonitor()` en `kit.js` usa `layout.set`, que
-  reescribe el layout instalado. Al arrancar empieza cerrado (`closeMonitorOnBoot`).
+  reescribe el layout instalado. Al arrancar el monitor empieza cerrado y el mosaico
+  busca sus terminales por la huella (`onBoot`).
 - Teclas (`keys.json`, sección `layout:termlink-protocol` → `termlink-protocol.<orden>`, despacho en
   `kit.js:monitorCommand`): Ctrl+Shift+M monitor, Alt+Shift+←/→ anterior/siguiente,
   Ctrl+Shift+I ir al panel, Ctrl+Shift+A fijar o soltar (`terminal.pin`),

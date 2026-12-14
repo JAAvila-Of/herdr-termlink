@@ -6,7 +6,7 @@ import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { run, layout, settings, window as appWindow, checking } from "herdr";
 import { agents, spaces, demoOn } from "./world.js";
-import { C, root, own, sound, showMonitor, togglePanel, panelState, tip, paper, mosaicOpen, toggleMosaic, openMosaic } from "./kit.js";
+import { C, root, own, sound, blink, calm, showMonitor, togglePanel, panelState, tip, paper, mosaicOpen, toggleMosaic, openMosaic } from "./kit.js";
 import { openTarget } from "./live.js";
 
 const TITLE = "HERDR INDUSTRIES (TM) TERMLINK PROTOCOL";
@@ -22,9 +22,11 @@ export default class Header {
     cx.timer.after(60000 - (Date.now() % 60000) + 50, (cx) => { tick(cx); cx.timer.every(60000, tick); });
 
     // Arranque: el rótulo se escribe letra a letra (solo estos segundos usan temporizador).
-    this.typed = checking() ? TITLE.length : 0;
-    this.sub = checking() ? "done" : "typing";
-    if (!checking()) {
+    // En modo calma no se escribe: sale entero desde el principio.
+    const still = checking() || calm();
+    this.typed = still ? TITLE.length : 0;
+    this.sub = still ? "done" : "typing";
+    if (!still) {
       const t = cx.timer.every(28, (cx) => {
         this.typed++;
         if (this.typed >= TITLE.length) {
@@ -38,16 +40,16 @@ export default class Header {
     }
   }
 
-  gauge(label, n, blink, open) {
+  gauge(label, n, blinks, open) {
     const c = C();
     const cells = [0, 1, 2, 3].map((i) => {
       let cell = div().id(`g-${label}-${i}`).w(12).h(13).bg(c.fg).opacity(i < n ? 1 : 0.14).transition("opacity", { duration: 450, delay: i * 70, easing: "ease-out" });
-      if (blink && i < n) cell = cell.loop("opacity", { from: 0.2, to: 1, period: 900, easing: "linear" });
+      if (blinks && i < n) cell = blink(cell, 0.2);
       return cell;
     });
-    const alert = blink && n > 0;
+    const alert = blinks && n > 0;
     let name = div().child(label);
-    if (alert) name = name.text_color(c.blocked).loop("opacity", { from: 0.35, to: 1, period: 900, easing: "linear" });
+    if (alert) name = blink(name.text_color(c.blocked), 0.35);
     const g = h_flex().id(`gauge-${label}`).flex_none().gap(8).items_center().text_color(c.mid)
       .child(name)
       .child(h_flex().gap(2).p(1).border(1).border_color(alert ? c.blocked : c.mid).children(cells))

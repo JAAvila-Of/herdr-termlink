@@ -2,6 +2,7 @@
 // (~/.config/herdr-app, o $HERDR_APP_HOME).
 //
 //   node tools/sync.mjs            copia mod, temas y atajos; el layout solo si falta
+//                                  (si ya está, solo le lleva las opciones de Ajustes > Aspecto)
 //   node tools/sync.mjs --watch    lo mismo, y sigue copiando cada cambio (desarrollo)
 //   node tools/sync.mjs --layout   también sobrescribe layouts/termlink.json
 //
@@ -36,6 +37,18 @@ export function mergeKeys(mine, ours) {
     }
   }
   return { merged, added, conflicts };
+}
+
+/** El layout instalado con las opciones (Ajustes > Aspecto) del repo. Son
+ *  declaraciones, no preferencias: lo que elige el usuario va a settings.json,
+ *  y el resto del layout (anchos, monitor, tema) sigue siendo suyo. */
+export function withOptions(mine, options) {
+  const same = JSON.stringify(mine.options) === JSON.stringify(options);
+  if (same) return { layout: mine, changed: false };
+  const layout = structuredClone(mine);
+  if (options === undefined) delete layout.options;
+  else layout.options = structuredClone(options);
+  return { layout, changed: true };
 }
 
 const digest = (file) => createHash("sha1").update(fs.readFileSync(file)).digest("hex");
@@ -81,6 +94,10 @@ export function install({ home = herdrHome(), layout = false, log = console.log 
   const layoutDst = path.join(home, "layouts", `${NAME}.json`);
   if (layout || !fs.existsSync(layoutDst)) {
     for (const f of [`${NAME}.json`, `${NAME}.svg`]) if (copyIfChanged(path.join(REPO, "layouts", f), path.join(home, "layouts", f))) log(`layout   ${f}`);
+  } else {
+    const ours = JSON.parse(fs.readFileSync(path.join(REPO, "layouts", `${NAME}.json`), "utf8"));
+    const { layout: merged, changed } = withOptions(JSON.parse(fs.readFileSync(layoutDst, "utf8")), ours.options);
+    if (changed) { fs.writeFileSync(layoutDst, JSON.stringify(merged, null, 2) + "\n"); log("layout   opciones de Ajustes > Aspecto"); }
   }
 
   const keysFile = path.join(home, "keys.json");
@@ -91,7 +108,7 @@ export function install({ home = herdrHome(), layout = false, log = console.log 
 }
 
 function watch(home) {
-  const roots = [path.join(REPO, "mods", NAME), path.join(REPO, "themes")];
+  const roots = [path.join(REPO, "mods", NAME), path.join(REPO, "themes"), path.join(REPO, "layouts")];
   let timer = null;
   const run = () => { timer = null; try { install({ home, log: (m) => console.log(`${new Date().toLocaleTimeString()}  ${m}`) }); } catch (e) { console.error(e.message); } };
   for (const dir of roots) {

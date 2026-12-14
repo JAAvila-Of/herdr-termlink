@@ -10,7 +10,7 @@ import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { run, openOverlay, checking, nextCommand } from "herdr";
 import { spaces, panes, agents, focused, demoOn, demo } from "./world.js";
-import { C, root, statusTag, sound, hex, narrow, toggleRail, visible, monitorAddr, showMonitor, closeMonitorOnBoot, monitorCommand, paper } from "./kit.js";
+import { C, root, statusTag, sound, hex, narrow, toggleRail, visible, monitorAddr, showMonitor, closeMonitorOnBoot, monitorCommand, paper, calm, blink, frames } from "./kit.js";
 import { enCurso, fijados, nextSince, ago, agentName, rowClick } from "./live.js";
 import { spaceRows, agentEntry, foldedStatus, spaceStatus, streamPace } from "./dir.js";
 import { noiseFrames, rng } from "./chatter.js";
@@ -37,7 +37,7 @@ function logo(icon, tint, color, size = ICON) {
 
 export default class Tree {
   init(_props, cx) {
-    this.revealed = checking();
+    this.revealed = checking() || calm(); // en modo calma, sin aparición escalonada
     this.prev = null;       // address -> status, para el registro
     this.names = new Map(); // address -> agentEntry, para nombrar a los que se desconectan
     this.since = new Map(); // address -> ms desde que está en curso o terminó
@@ -176,7 +176,7 @@ export default class Tree {
         .child(div().flex_none().whitespace_nowrap().text_color(on ? c.inv : c.dim).child(r.branch))
         .when(Boolean(r.icon), (el) => el.child(div().flex_none().mr(6).flex().items_center().child(logo(r.icon, r.tint, on ? c.inv : tone(r, false)))))
         .child(div().flex_1().min_w(0).truncate().child(r.label))
-        .when(Boolean(r.mark), (el) => el.child(div().flex_none().ml(6).text_color(on ? c.inv : c.blocked).loop("opacity", { from: 0.15, to: 1, period: 900, easing: "linear" }).child(r.mark)))
+        .when(Boolean(r.mark), (el) => el.child(blink(div().flex_none().ml(6).text_color(on ? c.inv : c.blocked)).child(r.mark)))
         .when(Boolean(r.status), (el) => el.child(div().flex_none().ml(6).child(statusTag(r.status, on ? { color: c.inv } : {}))));
     });
     const bar = div().id("sel-bar").absolute().left(0).right(0).h(RH).top(barTop).bg(c.fg)
@@ -200,7 +200,7 @@ export default class Tree {
           .when(Boolean(e.who?.icon), (r) => r.child(logo(e.who.icon, e.who.tint, ink, 13)))
           .child(div().flex_shrink(1).min_w(0).truncate().child(e.who ? e.who.text : e.what))
           .when(Boolean(e.who), (r) => r.child(div().flex_none().whitespace_nowrap().child(e.what)));
-        if (e.tone === "blocked" && e === this.log[this.log.length - 1]) el = el.loop("opacity", { from: 0.2, to: 1, period: 900, easing: "linear" });
+        if (e.tone === "blocked" && e === this.log[this.log.length - 1]) el = blink(el, 0.2);
         return el;
       }));
   }
@@ -260,8 +260,8 @@ export default class Tree {
     const { period, alert } = streamPace(agents());
     let el = div().id(`stream-${period ?? "stop"}`).flex_none().whitespace_nowrap().overflow_hidden()
       .text_color(alert ? c.blocked : period ? c.mid : c.dim);
-    el = period ? el.frames(STREAM, period) : el.child(STREAM[0]);
-    if (alert) el = el.loop("opacity", { from: 0.35, to: 1, period: 900, easing: "linear" });
+    el = period ? frames(el, STREAM, period) : el.child(STREAM[0]);
+    if (alert) el = blink(el, 0.35);
     return el;
   }
 
@@ -280,8 +280,8 @@ export default class Tree {
       .when(on, (e) => e.bg(c.fg).text_color(c.inv)).hover((s) => (on ? s : s.text_color(c.fg)))
       .tooltip(tip).on_click(() => { sound("tick"); act(); }).child(el);
     const glyph = (st, on) => {
-      if (st === "working") return div().frames(["▖", "▘", "▝", "▗"], 220);
-      if (st === "blocked") return div().text_color(on ? c.inv : c.blocked).loop("opacity", { from: 0.15, to: 1, period: 900, easing: "linear" }).child("!");
+      if (st === "working") return frames(div(), ["▖", "▘", "▝", "▗"], 220);
+      if (st === "blocked") return blink(div().text_color(on ? c.inv : c.blocked)).child("!");
       if (st === "done") return div().child("✓");
       return div().text_color(on ? c.inv : c.dim).child("·");
     };

@@ -3,7 +3,24 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { mergeKeys, install } from "./sync.mjs";
+import { fileURLToPath } from "node:url";
+import { mergeKeys, install, withOptions } from "./sync.mjs";
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+test("withOptions: pone las opciones del repo y deja todo lo demás", () => {
+  const mine = { id: "root", sidebar: 281, options: { vieja: {} } };
+  const { layout, changed } = withOptions(mine, { calma: { kind: "switch" } });
+  assert.equal(changed, true);
+  assert.deepEqual(layout, { id: "root", sidebar: 281, options: { calma: { kind: "switch" } } });
+  assert.deepEqual(mine.options, { vieja: {} }, "no muta el original");
+  assert.equal(withOptions(layout, { calma: { kind: "switch" } }).changed, false);
+});
+
+test("withOptions: sin opciones en el repo, quita las que hubiera", () => {
+  assert.deepEqual(withOptions({ id: "root", options: { calma: {} } }, undefined), { layout: { id: "root" }, changed: true });
+  assert.equal(withOptions({ id: "root" }, undefined).changed, false);
+});
 
 const ours = { "layout:termlink": { "ctrl-shift-m": "termlink.monitor", "ctrl-shift-a": "termlink.fijar" } };
 
@@ -38,7 +55,9 @@ test("install: copia mod, temas y layout en un herdr vacío, y respeta el layout
     fs.writeFileSync(path.join(home, "mods/termlink/herdr.d.ts"), "//");
     fs.writeFileSync(path.join(home, "mods/termlink/viejo.js"), "//");
     install({ home, log: () => {} });
-    assert.equal(fs.readFileSync(path.join(home, "layouts/termlink.json"), "utf8"), "{\"mio\":true}");
+    // Solo se le llevan las opciones (Ajustes > Aspecto); lo demás sigue siendo suyo.
+    const repoOpts = JSON.parse(fs.readFileSync(path.join(REPO, "layouts/termlink.json"), "utf8")).options;
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, "layouts/termlink.json"), "utf8")), { mio: true, options: repoOpts });
     assert.ok(fs.existsSync(path.join(home, "mods/termlink/herdr.d.ts")));
     assert.ok(!fs.existsSync(path.join(home, "mods/termlink/viejo.js")));
   } finally {

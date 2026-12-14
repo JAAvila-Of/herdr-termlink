@@ -189,6 +189,20 @@
     }
   ],
   "background": "background",
+  "options": {
+    "calma": {
+      "kind": "switch",
+      "label": "Modo calma",
+      "description": "Sin parpadeos, sin texto animado ni tráfico en la línea de comando y sin líneas de barrido. Los avisos de agentes siguen saliendo, quietos.",
+      "default": false,
+      "set": {
+        "on": {
+          "header": { "background": "background" },
+          "sidebar": { "background": "background" }
+        }
+      }
+    }
+  },
   "theme": {
     "light": "termlink-claro",
     "dark": "termlink"

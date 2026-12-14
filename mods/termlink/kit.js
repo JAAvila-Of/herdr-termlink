@@ -1,7 +1,7 @@
 // TermLink: piezas comunes a todos los roles (colores, letra, estados, sonidos).
 
 import { div } from "gpui-kit";
-import { theme, settings, playSound, checking, layout, shared, setShared, run, keys, notify, window as appWindow } from "herdr";
+import { theme, settings, playSound, checking, layout, layoutOptions, shared, setShared, run, keys, notify, window as appWindow } from "herdr";
 import { agents, focused, toggleDemo, demoOn } from "./world.js";
 import { withMosaic, mosaicAddrs, mosaicAgents } from "./mosaic.js";
 import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor, atenderTarget, esperando } from "./live.js";
@@ -48,6 +48,23 @@ export function root(el, size = 20) {
 export const WORD = { working: "TRAB", blocked: "BLOQ", done: "HECHO", idle: "--" };
 export const LONG = { working: "TRABAJANDO", blocked: "BLOQUEADO", done: "HECHO", idle: "INACTIVO" };
 
+/** Modo calma (opción del layout en Ajustes > Aspecto): sin parpadeos ni texto
+ *  animado. herdr vuelve a dibujar los roles al cambiarla. */
+export function calm() {
+  if (checking()) return false;
+  try { return layoutOptions().calma === true; } catch { return false; }
+}
+
+/** Parpadeo de aviso, salvo en modo calma (el color ya lo dice). */
+export function blink(el, from = 0.15, period = 900) {
+  return calm() ? el : el.loop("opacity", { from, to: 1, period, easing: "linear" });
+}
+
+/** Fotogramas en bucle; en modo calma, el primero quieto. */
+export function frames(el, list, ms) {
+  return calm() ? el.child(list[0]) : el.frames(list, ms);
+}
+
 /** [TRAB...] animado, [BLOQ] parpadeando, el resto fijo. Animaciones nativas. */
 export function statusTag(status, o = {}) {
   if (!status) return div();
@@ -55,10 +72,10 @@ export function statusTag(status, o = {}) {
   const word = o.long ? LONG[status] : WORD[status];
   if (status === "working") {
     const f = ["", ".", "..", "..."].map((d) => `[${word}${d}]${" ".repeat(3 - d.length)}`);
-    return div().flex_none().whitespace_nowrap().text_color(o.color ?? c.fg).frames(f, 350);
+    return frames(div().flex_none().whitespace_nowrap().text_color(o.color ?? c.fg), f, 350);
   }
   let el = div().flex_none().whitespace_nowrap().child(`[${word}]`);
-  if (status === "blocked") el = el.text_color(o.color ?? c.blocked).loop("opacity", { from: 0.15, to: 1, period: 900, easing: "linear" });
+  if (status === "blocked") el = blink(el.text_color(o.color ?? c.blocked));
   else if (status === "idle") el = el.text_color(o.color ?? c.dim);
   else el = el.text_color(o.color ?? c.fg);
   return el;

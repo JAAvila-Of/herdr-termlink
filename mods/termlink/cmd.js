@@ -5,13 +5,14 @@
 // que siguen moviéndose, cada línea borrada hacia atrás antes de la siguiente,
 // y silencios cortos en los que la línea en reposo sufre fallos de señal. De
 // vez en cuando (más de madrugada), un mensaje misterioso que tiembla al leerlo. Que un agente termine o se bloquee corta el ruido y
-// se anuncia al momento. Con la ventana oculta, nada corre. Ver chatter.js.
+// se anuncia al momento. Con la ventana oculta, nada corre. En modo calma no
+// hay tráfico: solo esos avisos, enteros y quietos. Ver chatter.js.
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { keys, run, checking } from "herdr";
 import { agents, spaces } from "./world.js";
-import { C, root, sound, visible } from "./kit.js";
+import { C, root, sound, visible, calm, blink } from "./kit.js";
 import { keyFor } from "./live.js";
 import { agentEntry } from "./dir.js";
 import { burst, eventLine, reveal, typeDelay, pauseAfter, glitch } from "./chatter.js";
@@ -66,6 +67,12 @@ export default class Cmd {
       this.wait(cx, 3000, (cx) => this.next(cx));
       return;
     }
+    // Modo calma: nada de ráfagas; solo salen los avisos que pone track().
+    if (calm() && !this.queue.length) {
+      if (this.cur) { this.cur = null; this.phase = null; cx.notify(); }
+      this.wait(cx, 3000, (cx) => this.next(cx));
+      return;
+    }
     if (!this.queue.length && this.cur) {
       this.cur = null;
       this.phase = null;
@@ -87,6 +94,12 @@ export default class Cmd {
 
   type(cx) {
     const l = this.cur;
+    if (calm()) {
+      // Entera de una vez, y si es animada, en su último fotograma.
+      if (l.frames) this.txt = l.frames[l.frames.length - 1];
+      this.shown = this.txt.length;
+      return this.hold(cx);
+    }
     this.shown++;
     cx.notify();
     if (this.shown < this.txt.length) return this.wait(cx, typeDelay(this.txt[this.shown - 1], R), (cx) => this.type(cx));
@@ -98,7 +111,7 @@ export default class Cmd {
   /** Mensaje misterioso: mientras se lee, la señal se descompone a ratos. */
   haunt(cx, turn) {
     this.wait(cx, 250 + R() * 650, (cx) => {
-      if (turn !== this.line || this.phase === "erase") return;
+      if (turn !== this.line || this.phase === "erase" || calm()) return;
       this.haunted = glitch(this.txt, R);
       cx.notify();
       this.wait(cx, 60 + R() * 110, (cx) => {
@@ -130,7 +143,7 @@ export default class Cmd {
   /** Borrado hacia atrás, a tirones, antes de la siguiente. */
   erase(cx) {
     this.phase = "erase";
-    this.shown = Math.max(0, this.shown - (2 + Math.floor(R() * 4)));
+    this.shown = calm() ? 0 : Math.max(0, this.shown - (2 + Math.floor(R() * 4)));
     cx.notify();
     if (this.shown > 0) this.wait(cx, 8 + R() * 10, (cx) => this.erase(cx));
     else this.wait(cx, 90 + R() * 160, (cx) => this.next(cx));
@@ -139,7 +152,7 @@ export default class Cmd {
   /** En reposo, de vez en cuando un fallo de señal de un instante. */
   glitches(cx, turn) {
     this.wait(cx, 600 + R() * 1800, (cx) => {
-      if (this.cur || turn !== this.idle || !visible()) return;
+      if (this.cur || turn !== this.idle || !visible() || calm()) return;
       this.glitched = glitch(PLACEHOLDER, R);
       cx.notify();
       this.wait(cx, 50 + R() * 90, (cx) => { this.glitched = null; cx.notify(); this.glitches(cx, turn); });
@@ -189,10 +202,10 @@ export default class Cmd {
       : this.haunted && this.phase !== "erase" ? this.haunted
       : this.txt.slice(0, this.shown);
     let text = div().flex_shrink(1).min_w(0).truncate().text_color(tone).child(shown);
-    if (toneName === "blocked" && this.phase === "hold") text = text.loop("opacity", { from: 0.35, to: 1, period: 900, easing: "linear" });
+    if (toneName === "blocked" && this.phase === "hold") text = blink(text, 0.35);
     // Con algo en marcha, el cursor va fijo; leyendo o en reposo, parpadea.
     let cursor = div().flex_none().w(10).h(18).bg(c.fg);
-    if (!busy) cursor = cursor.loop("opacity", { from: 0, to: 1, period: 1060, easing: "linear" });
+    if (!busy) cursor = blink(cursor, 0, 1060);
 
     return root(h_flex().id("cmd").size_full().px(14).gap(10).items_center().bg(c.faint).border_t(1).border_color(c.fg).cursor_pointer())
       .on_click(() => { sound("key"); run("app.palette"); })

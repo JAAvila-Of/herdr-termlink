@@ -4,8 +4,9 @@
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, spaces, run, window as appWindow, checking } from "herdr";
-import { C, root, own, sound, showMonitor, togglePanel, panelState } from "./kit.js";
+import { run, layout, settings, window as appWindow, checking } from "herdr";
+import { agents, spaces, demoOn } from "./world.js";
+import { C, root, own, sound, showMonitor, togglePanel, panelState, tip, paper } from "./kit.js";
 import { openTarget } from "./live.js";
 
 const TITLE = "HERDR INDUSTRIES (TM) TERMLINK PROTOCOL";
@@ -52,7 +53,7 @@ export default class Header {
       .child(h_flex().gap(2).p(1).border(1).border_color(alert ? c.blocked : c.mid).children(cells))
       .when(n > 4, (el) => el.child(`+${n - 4}`));
     if (!alert || !open) return g;
-    return own(g.cursor_pointer().tooltip("Ver la bloqueada en el monitor (Ctrl+Shift+M)")
+    return own(g.cursor_pointer().tooltip(tip("Ver la bloqueada en el monitor", "termlink.monitor"))
       .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); open(); }));
   }
 
@@ -80,12 +81,16 @@ export default class Header {
     const btn = (id, label, cmd) => own(div().id(id).px(4).text_color(c.mid).cursor_pointer()
       .hover((s) => s.text_color(c.fg)).on_click(() => run(cmd))).child(label);
 
-    return root(h_flex().size_full().px(16).gap(22).items_center().border_b(1).border_color(c.line))
+    // macOS sin barra de título: los botones de la ventana van sobre la cabecera.
+    const lay = layout();
+    const lights = w?.platform === "macos" && w.titlebar === "none" && !w.fullscreen && lay?.traffic_lights
+      ? (lay.traffic_lights[0] + 64) / (settings()?.zoom ?? 1) : 16;
+    return root(paper(h_flex().size_full().pl(lights).pr(16).gap(22).items_center().border_b(1).border_color(c.line)))
       .child(v_flex().flex_1().min_w(0).overflow_hidden().child(div().whitespace_nowrap().child(title)).child(sub))
       .child(h_flex().flex_none().gap(8).items_center()
         .child(panelBtn("files", "[ ARCHIVOS ]"))
         .child(panelBtn("changes", "[ CAMBIOS ]")))
-      .child(this.gauge("BLOQUEADOS", blocked, true, () => { const t = openTarget(list); if (t) showMonitor(t); }))
+      .child(this.gauge("BLOQUEADOS", blocked, true, () => { const t = openTarget(list); if (t && !demoOn()) showMonitor(t); }))
       .child(this.gauge("TRABAJANDO", working, false))
       .child(div().flex_none().text_color(c.mid).child(hhmm(this.now)))
       .when(Boolean(w?.buttons), (el) => el.child(h_flex().flex_none().gap(4)

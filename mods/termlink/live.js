@@ -101,3 +101,23 @@ export function rowClick(count, shown, address) {
   if (count >= 2) return { monitor: null, focus: address };
   return { monitor: shown === address ? null : address, focus: null };
 }
+
+/** "ctrl-shift-m" → "Ctrl+Shift+M"; "alt-shift-left" → "Alt+Shift+←". */
+export function keyLabel(keys) {
+  const NAMES = { left: "←", right: "→", up: "↑", down: "↓", pageup: "RePág", pagedown: "AvPág", escape: "Esc", enter: "Intro", space: "Espacio" };
+  return keys.split(" ").map((chord) => chord.split("-").map((k) => NAMES[k] ?? (k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1))).join("+")).join(" ");
+}
+
+/** La tecla de `action` según keys.json (las de este layout primero), o null. */
+export function keyFor(bindings, action) {
+  const all = bindings.filter((b) => b.action === action);
+  const b = all.find((x) => x.section === "layout:termlink") ?? all.find((x) => x.section === "global") ?? all[0];
+  return b ? keyLabel(b.keys) : null;
+}
+
+/** El monitor enseña una terminal que ya no existe: primero se intenta pasar a
+ *  la siguiente, luego cerrarlo, y si tampoco cambia nada, se deja de intentar
+ *  (antes reintentaba cada 50 ms para siempre). */
+export function deadMonitorStep(tries) {
+  return tries === 0 ? "next" : tries === 1 ? "close" : null;
+}

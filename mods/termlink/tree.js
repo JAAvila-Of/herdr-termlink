@@ -1,16 +1,16 @@
-// Barra lateral: el DIRECTORIO (espacio › pestaña › terminal) con la barra de
-// selección que se desliza, el REGISTRO de eventos de agentes y, cuando la
-// barra es estrecha, el riel de iniciales y estados. Cada agente se ve igual en
-// todas partes: logo del harness, proyecto y título (dir.js). ARCHIVOS y
-// CAMBIOS están en la cabecera. Entre el árbol y los
-// botones, FIJADOS (terminal.pin, siempre a la vista aunque estén paradas) y
-// EN CURSO (trabajando, bloqueados o recién terminados); un clic los abre en el
-// monitor (otra vez, lo cierra) y un doble clic va a su panel.
+// Barra lateral, de arriba abajo: el DIRECTORIO (espacio › pestaña › terminal)
+// con la barra de selección que se desliza; FIJADOS (terminal.pin, siempre a la
+// vista aunque estén paradas) y EN CURSO (trabajando, bloqueados o recién
+// terminados), donde un clic abre el agente en el monitor (otra vez, lo cierra)
+// y un doble clic va a su panel; el flujo de datos; y el REGISTRO de eventos.
+// Estrecha (< 160 px), se dibuja como riel de iniciales y estados. Cada agente se
+// ve igual en todas partes: logo del harness, proyecto y título (dir.js).
 
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { spaces, panes, agents, focused, run, home, openOverlay, checking, nextCommand } from "herdr";
-import { C, root, statusTag, sound, hex, narrow, toggleRail, visible, monitorAddr, showMonitor, closeMonitorOnBoot, monitorCommand } from "./kit.js";
+import { run, openOverlay, checking, nextCommand } from "herdr";
+import { spaces, panes, agents, focused, demoOn, demo } from "./world.js";
+import { C, root, statusTag, sound, hex, narrow, toggleRail, visible, monitorAddr, showMonitor, closeMonitorOnBoot, monitorCommand, paper } from "./kit.js";
 import { enCurso, fijados, nextSince, ago, agentName, rowClick } from "./live.js";
 import { spaceRows, agentEntry, foldedStatus, spaceStatus, streamPace } from "./dir.js";
 import { noiseFrames, rng } from "./chatter.js";
@@ -25,6 +25,8 @@ const PIN_ROWS = 4;   // filas visibles de FIJADOS
 // que redibujar la barra no reinicie la animación nativa.
 const STREAM = noiseFrames(72, rng(11));
 
+// En modo demo las filas son de ejemplo: sus ids no existen en herdr.
+const go = (name, args) => (demoOn() ? null : run(name, args));
 const two = (n) => String(n).padStart(2, "0");
 const hhmm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
 
@@ -51,6 +53,21 @@ export default class Tree {
   // ---- registro de eventos
 
   track(cx) {
+    // Al entrar o salir del modo demo, el registro empieza de cero (con el de
+    // ejemplo en la demo): mezclar los dos mundos daría conexiones falsas.
+    if (this.demo !== demoOn()) {
+      this.demo = demoOn();
+      this.prev = null;
+      this.names = new Map();
+      this.since = new Map();
+      this.log = [];
+      if (this.demo) {
+        this.prev = new Map(agents().map((a) => [a.address, a.status]));
+        this.since = new Map(agents().map((a) => [a.address, a.since]));
+        for (const e of demo().log) this.push(cx, e.who ? agentEntry(e.who) : null, e.what, e.tone);
+        return;
+      }
+    }
     const now = new Map(agents().map((a) => [a.address, a]));
     this.since = nextSince(this.since, this.prev, [...now.values()], Date.now());
     const gone = [...(this.prev?.keys() ?? [])].filter((addr) => !now.has(addr));
@@ -94,7 +111,7 @@ export default class Tree {
       out.push({
         key: `s-${s.id}`, addr: hex(i), branch: s.active ? "▼ " : "▶ ", label: s.name,
         tone: s.active ? "fg" : "mid", status: foldedStatus(s),
-        click: () => run("space.select", { id: s.id }),
+        click: () => go("space.select", { id: s.id }),
       });
       if (!s.active) return;
       const activeTab = s.tabs.find((t) => t.active);
@@ -105,7 +122,7 @@ export default class Tree {
           out.push({
             key: `t-${t.id}`, branch: r.branch, label: r.text,
             tone: t.active ? "fg" : "mid", mark: t.status === "blocked" ? "!" : null,
-            click: () => run("tab.select", { id: t.id }),
+            click: () => go("tab.select", { id: t.id }),
           });
           if (t.active && sel < 0) sel = out.length - 1;
           continue;
@@ -114,7 +131,7 @@ export default class Tree {
         out.push({
           key: `p-${p.pane}`, branch: r.branch, label: r.text, icon: r.icon, tint: r.tint,
           tone: t.active ? "fg" : "mid", status: p.status,
-          click: () => { run("tab.select", { id: t.id }); run("pane.focus", { pane: p.pane }); },
+          click: () => { go("tab.select", { id: t.id }); go("pane.focus", { pane: p.pane }); },
         });
         if (foc?.pane === p.pane) sel = out.length - 1;
         // Sin foco reconocible, la primera terminal de la pestaña activa sin fila propia.
@@ -196,6 +213,7 @@ export default class Tree {
       .on_click((e) => {
         const act = rowClick(e?.click_count ?? 1, shown, a.address);
         if (!act.focus) sound("tick");
+        if (demoOn()) return;
         showMonitor(act.monitor);
         if (act.focus) run("agent.focus", { terminal: act.focus });
       })
@@ -267,10 +285,10 @@ export default class Tree {
       .children(spaces().map((s) => {
         const st = spaceStatus(s), initials = s.name.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "··";
         const label = st ? h_flex().gap(1).items_center().child(initials).child(glyph(st, s.active)) : initials;
-        return cell(`r-${s.id}`, label, st ? `${s.name} · ${STATE[st]}` : s.name, () => run("space.select", { id: s.id }), s.active);
+        return cell(`r-${s.id}`, label, st ? `${s.name} · ${STATE[st]}` : s.name, () => go("space.select", { id: s.id }), s.active);
       }))
       .child(sep())
-      .children(agents().map((a) => cell(`ra-${a.address}`, glyph(a.status, a.focused), agentName(a), () => run("agent.focus", { terminal: a.address }), a.focused)))
+      .children(agents().map((a) => cell(`ra-${a.address}`, glyph(a.status, a.focused), agentName(a), () => go("agent.focus", { terminal: a.address }), a.focused)))
       .child(div().flex_1())
       .child(cell("r-unfold", "[>]", "Desplegar", toggleRail));
   }
@@ -278,8 +296,8 @@ export default class Tree {
   render(cx) {
     this.track(cx);
     const c = C();
-    if (narrow()) return root(div().size_full().border_r(1).border_color(c.line)).child(this.rail());
-    return root(v_flex().size_full().p(10).gap(10).border_r(1).border_color(c.line))
+    if (narrow()) return root(paper(div().size_full().border_r(1).border_color(c.line))).child(this.rail());
+    return root(paper(v_flex().size_full().p(10).gap(10).border_r(1).border_color(c.line)))
       .child(this.heading())
       .child(this.tree())
       .child(this.liveView(cx))

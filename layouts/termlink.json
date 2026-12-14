@@ -83,7 +83,7 @@
                         "width": 2,
                         "color": "accent"
                       },
-                      "veil": 0.3499999940395355,
+                      "veil": 0.35,
                       "radius": 0,
                       "gap": 12,
                       "lone": true
@@ -189,7 +189,10 @@
     }
   ],
   "background": "background",
-  "theme": "termlink",
+  "theme": {
+    "light": "termlink-claro",
+    "dark": "termlink"
+  },
   "font": "IBM Plex Mono",
   "font_size": 14,
   "font_weight": 400,

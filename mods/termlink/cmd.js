@@ -9,19 +9,15 @@
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { agents, spaces, keys, run, checking } from "herdr";
+import { keys, run, checking } from "herdr";
+import { agents, spaces } from "./world.js";
 import { C, root, sound, visible } from "./kit.js";
+import { keyFor } from "./live.js";
 import { agentEntry } from "./dir.js";
 import { burst, eventLine, reveal, typeDelay, pauseAfter, glitch } from "./chatter.js";
 
 const R = Math.random;
 const PLACEHOLDER = "escribe un comando (ir a, nueva terminal, dividir…)";
-
-function paletteKey() {
-  const b = keys().find((k) => k.section === "global" && k.action === "app.palette");
-  if (!b) return null;
-  return b.keys.split("-").map((p) => ({ ctrl: "ctrl", shift: "shift", alt: "alt" }[p.toLowerCase()] ?? p.toUpperCase())).join("-");
-}
 
 export default class Cmd {
   init(_props, cx) {
@@ -180,7 +176,8 @@ export default class Cmd {
     ].filter(([n]) => n > 0);
     const d = this.today;
     const date = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
-    const key = paletteKey();
+    const key = checking() ? null : keyFor(keys(), "app.palette");
+    const layoutKey = checking() ? null : keyFor(keys(), "layout.switch");
 
     const l = this.cur;
     const busy = l && this.phase !== "hold"; // escribiendo, animando o borrando
@@ -204,6 +201,6 @@ export default class Cmd {
       .child(cursor)
       .child(div().flex_1())
       .children(parts.map(([n, w, col], i) => div().flex_none().text_color(col).child(`${i ? "· " : ""}${n} ${w}`)))
-      .child(div().flex_none().text_color(c.dim).child(`${date}${key ? ` · ${key} paleta` : ""} · ctrl-shift-l layout`));
+      .child(div().flex_none().text_color(c.dim).child(`${date}${key ? ` · ${key} paleta` : ""}${layoutKey ? ` · ${layoutKey} layout` : ""}`));
   }
 }

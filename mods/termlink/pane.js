@@ -4,6 +4,7 @@
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, props, run, home } from "herdr";
+import { paneView } from "./world.js";
 import { C, root, statusTag, short } from "./kit.js";
 
 export default class PaneHead {
@@ -12,7 +13,7 @@ export default class PaneHead {
   render() {
     const c = C();
     const id = props()?.pane;
-    const p = panes().find((x) => x.pane === id);
+    const p = paneView(panes().find((x) => x.pane === id));
     if (!p) return div();
     const on = p.focused;
     const prog = p.program;

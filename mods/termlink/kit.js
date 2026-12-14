@@ -1,8 +1,9 @@
 // TermLink: piezas comunes a todos los roles (colores, letra, estados, sonidos).
 
 import { div } from "gpui-kit";
-import { theme, settings, playSound, checking, layout, shared, setShared, run, agents, focused, window as appWindow } from "herdr";
-import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget } from "./live.js";
+import { theme, settings, playSound, checking, layout, shared, setShared, run, keys, notify, window as appWindow } from "herdr";
+import { agents, focused, toggleDemo, demoOn } from "./world.js";
+import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor } from "./live.js";
 
 export const UI_FONT = "VT323";
 export const ASSETS = "mods/termlink";
@@ -21,6 +22,19 @@ export function C() {
     done: t.done,
     working: t.working,
   };
+}
+
+/** ¿Tema claro? Por la luminancia del fondo, para no depender de su nombre. */
+export function light() {
+  const h = (theme().background ?? "#000000").slice(1, 7);
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5;
+}
+
+/** Las líneas de barrido del layout son negras, pensadas para el fósforo: con
+ *  tema claro ensuciarían el papel, así que se cubren con un velo de su color. */
+export function paper(el) {
+  return light() ? el.bg(`${theme().background.slice(0, 7)}d9`) : el;
 }
 
 /** Raíz de cada rol: letra VT323, tamaño y color de fósforo. */
@@ -122,6 +136,8 @@ export function closeMonitorOnBoot(cx) {
   if (booted || checking()) return;
   booted = true;
   if (monitorAddr()) cx.timer.after(50, () => showMonitor(null));
+  // El modo demo es para enseñar el layout un rato, no para quedarse puesto.
+  if (demoOn()) cx.timer.after(50, () => toggleDemo());
 }
 
 /** Enseña `address` en el monitor, o lo oculta con null. */
@@ -150,7 +166,18 @@ export function monitorCommand(cmd) {
   else if (cmd === "prev") stepMonitor(-1);
   else if (cmd === "next") stepMonitor(1);
   else if (cmd === "ir") goToMonitored();
-  else if (cmd === "fijar") pin(pinTarget(agents(), focused()));
+  else if (cmd === "demo") toggleDemo();
+  else if (cmd === "fijar") {
+    const target = pinTarget(agents(), focused());
+    if (target) pin(target);
+    else notify({ title: "Solo se fijan agentes", body: "Esta terminal no tiene un agente: herdr no la puede fijar.", level: "info", timeout: 3000 });
+  }
+}
+
+/** "Texto (Tecla)" con la tecla que tenga `action` en keys.json; sin tecla, solo el texto. */
+export function tip(text, action) {
+  const k = checking() ? null : keyFor(keys(), action);
+  return k ? `${text} (${k})` : text;
 }
 
 /** Fija o suelta una terminal ({terminal, pinned} o null para nada). */

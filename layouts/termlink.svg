@@ -4,18 +4,18 @@
     <line x1="0" y1="22" x2="320" y2="22"/><line x1="80" y1="22" x2="80" y2="186"/>
     <rect x="88" y="30" width="126" height="148"/><rect x="220" y="30" width="92" height="148"/>
   </g>
-  <rect x="88" y="30" width="126" height="148" fill="none" stroke="#1aff66" stroke-width="2"/>
-  <rect x="0" y="186" width="320" height="14" fill="#062e14"/><line x1="0" y1="186" x2="320" y2="186" stroke="#1aff66"/>
-  <g fill="#1aff66" font-family="monospace" font-size="9">
+  <rect x="88" y="30" width="126" height="148" fill="none" stroke="#5ff08c" stroke-width="2"/>
+  <rect x="0" y="186" width="320" height="14" fill="#062e14"/><line x1="0" y1="186" x2="320" y2="186" stroke="#5ff08c"/>
+  <g fill="#5ff08c" font-family="monospace" font-size="9">
     <text x="8" y="14">TERMLINK PROTOCOL</text>
     <rect x="232" y="8" width="7" height="7"/><rect x="241" y="8" width="7" height="7" opacity=".2"/>
     <rect x="276" y="8" width="7" height="7"/><rect x="285" y="8" width="7" height="7"/>
-    <text x="6" y="36" fill="#0f7a35">0xF4A0</text><text x="6" y="48">▼ proyecto</text>
+    <text x="6" y="36" fill="#239a4c">0xF4A0</text><text x="6" y="48">▼ proyecto</text>
     <rect x="4" y="52" width="72" height="10"/><text x="10" y="60" fill="#020a04">├ claude</text>
     <text x="10" y="72">└ pwsh</text>
-    <text x="94" y="42">[ claude :: ~ ]</text><text x="94" y="58" fill="#13b84a">&gt; arregla el test</text>
+    <text x="94" y="42">[ claude :: ~ ]</text><text x="94" y="58" fill="#46c873">&gt; arregla el test</text>
     <text x="94" y="70" fill="#ff6b4a">- 42 filter(...)</text><text x="94" y="82">+ 42 filter(...)</text>
-    <text x="226" y="42" fill="#13b84a">[ pwsh ]</text>
+    <text x="226" y="42" fill="#46c873">[ pwsh ]</text>
     <text x="6" y="196">&gt; _</text>
   </g>
   <g stroke="#000" stroke-opacity=".25"><path d="M0 1h320M0 4h320M0 7h320M0 10h320M0 13h320M0 16h320M0 19h320M0 25h320M0 28h320M0 31h320M0 34h320M0 37h320M0 40h320M0 43h320M0 46h320M0 49h320M0 52h320M0 55h320M0 58h320M0 61h320M0 64h320M0 67h320M0 70h320M0 73h320M0 76h320M0 79h320M0 82h320M0 85h320M0 88h320M0 91h320M0 94h320M0 97h320M0 100h320M0 103h320M0 106h320M0 109h320M0 112h320M0 115h320M0 118h320M0 121h320M0 124h320M0 127h320M0 130h320M0 133h320M0 136h320M0 139h320M0 142h320M0 145h320M0 148h320M0 151h320M0 154h320M0 157h320M0 160h320M0 163h320M0 166h320M0 169h320M0 172h320M0 175h320M0 178h320M0 181h320M0 184h320"/></g>

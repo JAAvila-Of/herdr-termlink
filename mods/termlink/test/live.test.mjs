@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enCurso, fijados, pinTarget, ronda, nextSince, openTarget, toggleTarget, stepAddr, ago, withMonitor, agentName, monitorable, rowClick } from "../live.js";
+import { enCurso, fijados, pinTarget, ronda, nextSince, openTarget, toggleTarget, stepAddr, ago, withMonitor, agentName, monitorable, rowClick, keyLabel, keyFor, deadMonitorStep } from "../live.js";
 
 const ag = (address, status, seq = 0) => ({ address, status, seq });
 const lista = [ag("t1", "idle"), ag("t2", "working", 5), ag("t3", "blocked", 1), ag("t4", "working", 9), ag("t5", "done")];
@@ -146,4 +146,25 @@ test("rowClick: doble clic cierra el monitor y va a su panel, a pantalla complet
   // El primer clic ya la puso en el monitor: el segundo no debe cerrarlo sin más.
   assert.deepEqual(rowClick(2, "t2", "t2"), { monitor: null, focus: "t2" });
   assert.deepEqual(rowClick(3, null, "t2"), { monitor: null, focus: "t2" });
+});
+
+test("keyLabel: las teclas de keys.json como se leen", () => {
+  assert.equal(keyLabel("ctrl-shift-m"), "Ctrl+Shift+M");
+  assert.equal(keyLabel("alt-shift-left"), "Alt+Shift+←");
+});
+
+test("keyFor: la tecla del layout manda sobre la global; sin tecla, null", () => {
+  const b = [
+    { section: "global", keys: "ctrl-shift-x", action: "termlink.monitor" },
+    { section: "layout:termlink", keys: "ctrl-shift-m", action: "termlink.monitor" },
+  ];
+  assert.equal(keyFor(b, "termlink.monitor"), "Ctrl+Shift+M");
+  assert.equal(keyFor(b, "termlink.ir"), null);
+});
+
+test("deadMonitorStep: pasa a la siguiente, luego cierra y después deja de insistir", () => {
+  assert.equal(deadMonitorStep(0), "next");
+  assert.equal(deadMonitorStep(1), "close");
+  assert.equal(deadMonitorStep(2), null);
+  assert.equal(deadMonitorStep(9), null);
 });

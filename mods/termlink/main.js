@@ -5,9 +5,11 @@
 //   pane    cabecera de cada panel (la del marco de paneles)
 //   cmd     línea de comando inferior (abre la paleta)
 //   monitor cabecera del monitor: otra terminal en vivo, ◄ ► entre las que están en curso
+// Y como `"toast"` del layout (solo lo pone tools/capturas.mjs) recibe los avisos
+// sin role y los cierra al momento, para que no salgan en las capturas.
 
 import { View, div } from "gpui-kit";
-import { props } from "herdr";
+import { props, closeOverlay, checking } from "herdr";
 import Header from "./header.js";
 import Tree from "./tree.js";
 import PaneHead from "./pane.js";
@@ -19,6 +21,11 @@ const ROLES = { header: Header, tree: Tree, pane: PaneHead, cmd: Cmd, monitor: M
 export default class TermLink extends View {
   init(p, cx) {
     const pr = props() ?? p ?? {};
+    if (!pr.role && pr.title !== undefined && pr.overlay) {
+      this.muted = true;
+      if (!checking()) closeOverlay(pr.overlay);
+      return;
+    }
     // La cabecera de panel recibe { pane, terminal } sin role.
     const role = pr.role ?? (pr.pane ? "pane" : null);
     const R = ROLES[role];
@@ -28,6 +35,7 @@ export default class TermLink extends View {
   }
 
   render(cx) {
+    if (this.muted) return div();
     if (!this.role) return div().child(`termlink: rol desconocido "${props()?.role}"`);
     return this.role.render(cx);
   }

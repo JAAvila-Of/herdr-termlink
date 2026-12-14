@@ -3,6 +3,7 @@
 import { div } from "gpui-kit";
 import { theme, settings, playSound, checking, layout, shared, setShared, run, keys, notify, window as appWindow } from "herdr";
 import { agents, focused, toggleDemo, demoOn } from "./world.js";
+import { withMosaic, mosaicAddrs, mosaicAgents } from "./mosaic.js";
 import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor } from "./live.js";
 
 export const UI_FONT = "VT323";
@@ -136,13 +137,57 @@ export function closeMonitorOnBoot(cx) {
   if (booted || checking()) return;
   booted = true;
   if (monitorAddr()) cx.timer.after(50, () => showMonitor(null));
+  // Igual con el mosaico: sus direcciones pueden ser ya otras terminales.
+  if (mosaicOpen()) cx.timer.after(80, () => setMosaic(null));
   // El modo demo es para enseñar el layout un rato, no para quedarse puesto.
   if (demoOn()) cx.timer.after(50, () => toggleDemo());
 }
 
-/** Enseña `address` en el monitor, o lo oculta con null. */
+/** Enseña `address` en el monitor, o lo oculta con null. Abrirlo cierra el mosaico. */
 export function showMonitor(address) {
-  run("layout.set", { layout: withMonitor(layout(), address) });
+  const base = address != null && mosaicOpen() ? withMosaic(layout(), null) : layout();
+  run("layout.set", { layout: withMonitor(base, address) });
+}
+
+// ---- MOSAICO (mosaic.js): FIJADOS y EN CURSO a la vez, en cuadrícula
+
+export const mosaicOpen = () => mosaicAddrs(layout()).length > 0;
+
+function setMosaic(addresses) {
+  run("layout.set", { layout: withMosaic(layout(), addresses) });
+}
+
+/** Abre el mosaico con las fijadas y las que están en curso, o lo cierra. */
+export function toggleMosaic() {
+  if (mosaicOpen()) return setMosaic(null);
+  openMosaic();
+}
+
+/** Vuelve a mirar quién está en curso (las casillas se fijan al abrir, para que
+ *  no salten de sitio cada vez que un agente cambia de estado). */
+export function openMosaic() {
+  if (demoOn()) {
+    notify({ title: "El mosaico enseña terminales reales", body: "Sal del modo demo (herdr-app do termlink.demo) para usarlo.", level: "info", timeout: 3000 });
+    return;
+  }
+  const { list, extra } = mosaicAgents(agents());
+  if (!list.length) {
+    notify({ title: "Nada que enseñar en el mosaico", body: "No hay agentes fijados ni en curso.", level: "info", timeout: 3000 });
+    return;
+  }
+  setMosaic(list.map((a) => a.address));
+  if (extra) notify({ title: `El mosaico enseña ${list.length}`, body: `${extra} más no caben: fija las que quieras ver siempre.`, level: "info", timeout: 3500 });
+}
+
+/** Quita una terminal del mosaico; sin ninguna, lo cierra. */
+export function dropFromMosaic(address) {
+  setMosaic(mosaicAddrs(layout()).filter((a) => a !== address));
+}
+
+/** Cierra el mosaico y va al panel de esa terminal. */
+export function goFromMosaic(address) {
+  setMosaic(null);
+  run("agent.focus", { terminal: address });
 }
 
 /** ◄ (-1) / ► (1): la anterior o siguiente en el monitor; cerrado, lo abre. */
@@ -167,6 +212,7 @@ export function monitorCommand(cmd) {
   else if (cmd === "next") stepMonitor(1);
   else if (cmd === "ir") goToMonitored();
   else if (cmd === "demo") toggleDemo();
+  else if (cmd === "mosaico") toggleMosaic();
   else if (cmd === "fijar") {
     const target = pinTarget(agents(), focused());
     if (target) pin(target);

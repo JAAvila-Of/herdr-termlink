@@ -6,7 +6,7 @@ import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { run, layout, settings, window as appWindow, checking } from "herdr";
 import { agents, spaces, demoOn } from "./world.js";
-import { C, root, own, sound, showMonitor, togglePanel, panelState, tip, paper } from "./kit.js";
+import { C, root, own, sound, showMonitor, togglePanel, panelState, tip, paper, mosaicOpen, toggleMosaic, openMosaic } from "./kit.js";
 import { openTarget } from "./live.js";
 
 const TITLE = "HERDR INDUSTRIES (TM) TERMLINK PROTOCOL";
@@ -57,6 +57,19 @@ export default class Header {
       .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); open(); }));
   }
 
+  /** [ MOSAICO ] invertido mientras está abierto, con [↻] para volver a mirar quién está en curso. */
+  mosaicBtn() {
+    const c = C();
+    const on = mosaicOpen();
+    const b = (id, label, text, act) => own(div().id(id).flex_none().px(2).cursor_pointer()
+      .text_color(on && id === "m-toggle" ? c.inv : c.mid).when(on && id === "m-toggle", (el) => el.bg(c.fg))
+      .hover((s) => s.text_color(on && id === "m-toggle" ? c.inv : c.fg)).tooltip(text)
+      .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); act(); })).child(label);
+    return h_flex().flex_none().gap(4).items_center()
+      .child(b("m-toggle", "[ MOSAICO ]", tip(on ? "Cerrar el mosaico" : "FIJADOS y EN CURSO a la vez", "termlink.mosaico"), toggleMosaic))
+      .when(on, (el) => el.child(b("m-refresh", "[↻]", "Volver a mirar quién está en curso", openMosaic)));
+  }
+
   render() {
     const c = C();
     const list = agents();
@@ -88,6 +101,7 @@ export default class Header {
     return root(paper(h_flex().size_full().pl(lights).pr(16).gap(22).items_center().border_b(1).border_color(c.line)))
       .child(v_flex().flex_1().min_w(0).overflow_hidden().child(div().whitespace_nowrap().child(title)).child(sub))
       .child(h_flex().flex_none().gap(8).items_center()
+        .child(this.mosaicBtn())
         .child(panelBtn("files", "[ ARCHIVOS ]"))
         .child(panelBtn("changes", "[ CAMBIOS ]")))
       .child(this.gauge("BLOQUEADOS", blocked, true, () => { const t = openTarget(list); if (t && !demoOn()) showMonitor(t); }))

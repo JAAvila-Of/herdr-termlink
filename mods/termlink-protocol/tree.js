@@ -47,12 +47,12 @@ export default class Tree {
     this.seq = 0;
     if (!this.revealed) cx.timer.after(1250, (cx) => { this.revealed = true; cx.notify(); });
     closeMonitorOnBoot(cx);
-    // Teclas del monitor (keys.json, layout:termlink). Solo escucha esta copia.
+    // Teclas del monitor (keys.json, layout:termlink-protocol). Solo escucha esta copia.
     // Un error en una orden no puede matar el bucle: dejaría muertas todas las teclas.
     if (!checking()) cx.spawn(async () => {
       for (;;) {
         const cmd = await nextCommand();
-        try { monitorCommand(cmd); } catch (e) { console.log(`termlink: la orden ${cmd} falló: ${e?.message}`); }
+        try { monitorCommand(cmd); } catch (e) { console.log(`termlink-protocol: la orden ${cmd} falló: ${e?.message}`); }
       }
     });
   }

@@ -1,4 +1,4 @@
-// TermLink: piezas comunes a todos los roles (colores, letra, estados, sonidos).
+// Termlink Protocol: piezas comunes a todos los roles (colores, letra, estados, sonidos).
 
 import { div } from "gpui-kit";
 import { theme, settings, playSound, checking, layout, layoutOptions, shared, setShared, run, keys, notify, openOverlay, panes as hPanes, spaces as hSpaces, window as appWindow } from "herdr";
@@ -8,7 +8,7 @@ import { placingStep, fingerprints, matchScene } from "./place.js";
 import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor, atenderTarget, esperando } from "./live.js";
 
 export const UI_FONT = "VT323";
-export const ASSETS = "mods/termlink";
+export const ASSETS = "mods/termlink-protocol";
 
 /** Colores del tema actual con nombres de fósforo. */
 export function C() {
@@ -108,8 +108,8 @@ export const RAIL = 58;
 export const narrow = () => (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
 export function toggleRail() {
   const w = find(layout(), "sidebar")?.size?.px;
-  if (!narrow()) setShared("termlink.sidebar", w);
-  run("layout.resize", { id: "sidebar", px: narrow() ? (shared("termlink.sidebar") ?? 300) : RAIL });
+  if (!narrow()) setShared("termlink-protocol.sidebar", w);
+  run("layout.resize", { id: "sidebar", px: narrow() ? (shared("termlink-protocol.sidebar") ?? 300) : RAIL });
 }
 
 /** Panel lateral de Archivos / Cambios (los mods de Herdr), como en el layout principal. */
@@ -178,7 +178,7 @@ function setMosaic(m) {
   run("layout.set", { layout: withMosaic(layout(), m) });
 }
 
-const demoNotice = () => notify({ title: "El mosaico enseña terminales reales", body: "Sal del modo demo (herdr-app do termlink.demo) para usarlo.", level: "info", timeout: 3000 });
+const demoNotice = () => notify({ title: "El mosaico enseña terminales reales", body: "Sal del modo demo (herdr-app do termlink-protocol.demo) para usarlo.", level: "info", timeout: 3000 });
 
 /** Abre el mosaico con las fijadas y las que están en curso, o lo cierra. */
 export function toggleMosaic() {
@@ -214,7 +214,7 @@ export function assignSlot(i, address) {
 
 // ---- DISTRIBUCIONES y ESCENAS (formas.js): formas fijas, como las de Windows
 
-export const SCENES = "termlink.escenas";
+export const SCENES = "termlink-protocol.escenas";
 export const scenes = () => shared(SCENES) ?? [];
 
 /** Abre la forma `id`, con la terminal que tienes delante en la casilla `zone`
@@ -248,7 +248,7 @@ export function deleteScene(name) {
 /** El menú DISTRIBUCIÓN: junto al puntero desde la cabecera, centrado desde una tecla. */
 export function openShapesMenu(kind = "popup") {
   const n = scenes().length;
-  openOverlay({ mod: "termlink", kind, width: 470, height: Math.min(560, 300 + (n + 1) * 24), props: { role: "formas" } });
+  openOverlay({ mod: "termlink-protocol", kind, width: 470, height: Math.min(560, 300 + (n + 1) * 24), props: { role: "formas" } });
 }
 
 /** Cierra el mosaico y va al panel de esa terminal. */
@@ -289,7 +289,7 @@ export function atender() {
   run("agent.focus", { terminal: target });
 }
 
-/** Teclas del layout (keys.json, sección layout:termlink → "termlink.<orden>"). */
+/** Teclas del layout (keys.json, sección layout:termlink-protocol → "termlink-protocol.<orden>"). */
 export function monitorCommand(cmd) {
   // En la demo las terminales son de ejemplo: el monitor y fijar irían a
   // direcciones que no existen. Solo responden la propia demo y el aviso del mosaico.
@@ -302,7 +302,7 @@ export function monitorCommand(cmd) {
   else if (cmd === "mosaico") toggleMosaic();
   else if (cmd === "atender") atender();
   else if (cmd === "colocar") openPlaceMenu(focused()?.pane, "dialog");
-  else if (cmd === "ayuda") openOverlay({ mod: "termlink", kind: "dialog", width: 640, height: 800, props: { role: "ayuda" } });
+  else if (cmd === "ayuda") openOverlay({ mod: "termlink-protocol", kind: "dialog", width: 640, height: 800, props: { role: "ayuda" } });
   else if (cmd === "distribucion") openShapesMenu("dialog");
   else if (cmd === "fijar") {
     const target = pinTarget(agents(), focused());
@@ -315,14 +315,14 @@ export function monitorCommand(cmd) {
 
 /** Lo que queda por hacer al colocar (place.js:placingStep): lo lleva la
  *  cabecera del panel `from`, que sigue ahí cuando la emergente ya se cerró. */
-export const PLACING = "termlink.colocar";
+export const PLACING = "termlink-protocol.colocar";
 
 /** Abre el menú [+] para el panel `pane`: junto al puntero desde el botón,
  *  centrado desde una tecla (el puntero puede estar en cualquier sitio). */
 export function openPlaceMenu(pane, kind = "popup") {
   if (!pane) return;
-  const n = (shared("termlink.agentes")?.[""] ?? []).filter((a) => a.installed).length || 3;
-  openOverlay({ mod: "termlink", kind, width: 360, height: Math.min(480, 64 + (3 + n) * 24), props: { role: "colocar", pane } });
+  const n = (shared("termlink-protocol.agentes")?.[""] ?? []).filter((a) => a.installed).length || 3;
+  openOverlay({ mod: "termlink-protocol", kind, width: 360, height: Math.min(480, 64 + (3 + n) * 24), props: { role: "colocar", pane } });
 }
 
 const waiting = new Set(); // paneles de origen con un redibujo ya pedido

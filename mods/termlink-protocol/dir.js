@@ -1,5 +1,5 @@
 // Lógica pura del DIRECTORIO (proyecto › terminales), sin imports para poder
-// probarla con node --test (mods/termlink/test/dir.test.mjs).
+// probarla con node --test (mods/termlink-protocol/test/dir.test.mjs).
 //
 // Una pestaña sin nombre no tiene fila: sus terminales cuelgan del proyecto y
 // una línea tenue separa dos pestañas así seguidas. Una con nombre lleva fila

@@ -1,7 +1,7 @@
 // Tráfico de la línea de comando: ráfagas de mensajes como si el sistema
 // buscara canales y recibiera paquetes, mezcladas con datos reales (proyectos,
 // terminales, agentes). Lógica pura, sin imports, para probarla con node --test
-// (mods/termlink/test/chatter.test.mjs). cmd.js la escribe letra a letra.
+// (mods/termlink-protocol/test/chatter.test.mjs). cmd.js la escribe letra a letra.
 //
 // Una línea: { text, tone: "fg" | "mid" | "dim" | "blocked", hold (ms a la
 // vista tras escribirse), trail? (caracteres basura tras el cursor),

@@ -31,7 +31,7 @@ function keep(file) {
 }
 
 async function main() {
-  const layoutFile = path.join(HOME, "layouts", "termlink.json");
+  const layoutFile = path.join(HOME, "layouts", "termlink-protocol.json");
   const settingsFile = path.join(HOME, "settings.json");
   const restoreLayout = keep(layoutFile);
   const restoreSettings = keep(settingsFile);
@@ -39,7 +39,7 @@ async function main() {
   const before = world();
   const back = before.spaces.find((s) => s.active)?.id;
   const known = new Set(before.spaces.map((s) => s.id));
-  const folder = path.join(os.tmpdir(), "herdr-termlink-demo", "tienda-web");
+  const folder = path.join(os.tmpdir(), "herdr-termlink-protocol-demo", "tienda-web");
   fs.mkdirSync(folder, { recursive: true });
   let demoSpace = null, demoOn = false;
 
@@ -47,9 +47,9 @@ async function main() {
     install({ home: HOME, log: () => {} });
     // Los avisos de herdr (un agente tuyo que termina) podrían salir en la foto:
     // durante la captura los recibe el mod, que los cierra al momento.
-    const layout = JSON.parse(fs.readFileSync(path.join(REPO, "layouts", "termlink.json"), "utf8"));
-    fs.writeFileSync(layoutFile, JSON.stringify({ ...layout, toast: "termlink" }, null, 2));
-    run("layout.switch", { name: "termlink" });
+    const layout = JSON.parse(fs.readFileSync(path.join(REPO, "layouts", "termlink-protocol.json"), "utf8"));
+    fs.writeFileSync(layoutFile, JSON.stringify({ ...layout, toast: "termlink-protocol" }, null, 2));
+    run("layout.switch", { name: "termlink-protocol" });
 
     run("space.new", { name: "tienda-web", folder, tab: "api", argv: ["node", path.join(REPO, "tools", "demo", "agente.mjs")] });
     await wait(1500);
@@ -63,7 +63,7 @@ async function main() {
     run("pane.rename", { pane: right, name: "pwsh" });
     run("pane.focus", { pane: left });
 
-    run("termlink.demo");
+    run("termlink-protocol.demo");
     demoOn = true;
     // La primera terminal de un espacio nuevo tarda en enseñar lo que imprime.
     await wait(5000);
@@ -77,11 +77,11 @@ async function main() {
     }
   } finally {
     restoreSettings();
-    if (demoOn) run("termlink.demo");
+    if (demoOn) run("termlink-protocol.demo");
     if (demoSpace) run("space.close", { id: demoSpace.id, confirmed: true });
     if (back) run("space.select", { id: back });
     restoreLayout();
-    if (prevLayout && prevLayout !== "termlink") run("layout.switch", { name: prevLayout });
+    if (prevLayout && prevLayout !== "termlink-protocol") run("layout.switch", { name: prevLayout });
     // Las terminales del espacio cerrado tardan un momento en soltar la carpeta.
     fs.rmSync(path.dirname(folder), { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   }

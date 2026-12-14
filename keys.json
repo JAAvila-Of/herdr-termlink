@@ -1,14 +1,14 @@
 {
-  "layout:termlink": {
-    "ctrl-shift-m": "termlink.monitor",
-    "alt-shift-left": "termlink.prev",
-    "alt-shift-right": "termlink.next",
-    "ctrl-shift-i": "termlink.ir",
-    "ctrl-shift-a": "termlink.fijar",
-    "ctrl-shift-g": "termlink.mosaico",
-    "ctrl-shift-r": "termlink.atender",
-    "ctrl-shift-d": "termlink.distribucion",
-    "ctrl-shift-j": "termlink.colocar",
-    "f1": "termlink.ayuda"
+  "layout:termlink-protocol": {
+    "ctrl-shift-m": "termlink-protocol.monitor",
+    "alt-shift-left": "termlink-protocol.prev",
+    "alt-shift-right": "termlink-protocol.next",
+    "ctrl-shift-i": "termlink-protocol.ir",
+    "ctrl-shift-a": "termlink-protocol.fijar",
+    "ctrl-shift-g": "termlink-protocol.mosaico",
+    "ctrl-shift-r": "termlink-protocol.atender",
+    "ctrl-shift-d": "termlink-protocol.distribucion",
+    "ctrl-shift-j": "termlink-protocol.colocar",
+    "f1": "termlink-protocol.ayuda"
   }
 }

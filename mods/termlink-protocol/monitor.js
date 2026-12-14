@@ -39,14 +39,14 @@ export default class Monitor {
     const pic = who.icon && (who.tint ? svg(who.icon).size(14).flex_none().text_color(c.fg) : image(who.icon).w(14).h(14).flex_none());
 
     return root(h_flex().size_full().px(8).gap(8).items_center().text_color(c.fg).border_b(1).border_color(c.line), 19)
-      .child(btn("mon-prev", "[◄]", tip("Anterior en curso", "termlink.prev"), () => stepMonitor(-1)))
-      .child(btn("mon-next", "[►]", tip("Siguiente en curso", "termlink.next"), () => stepMonitor(1)))
+      .child(btn("mon-prev", "[◄]", tip("Anterior en curso", "termlink-protocol.prev"), () => stepMonitor(-1)))
+      .child(btn("mon-next", "[►]", tip("Siguiente en curso", "termlink-protocol.next"), () => stepMonitor(1)))
       .when(Boolean(pic), (el) => el.child(pic))
       .child(div().flex_1().min_w(0).truncate().child(who.text))
       .when(Boolean(a?.status), (el) => el.child(statusTag(a.status)))
-      .when(Boolean(a), (el) => el.child(btn("mon-pin", "[*]", tip(a.pinned ? "Soltar" : "Fijar: siempre a la vista", "termlink.fijar"),
+      .when(Boolean(a), (el) => el.child(btn("mon-pin", "[*]", tip(a.pinned ? "Soltar" : "Fijar: siempre a la vista", "termlink-protocol.fijar"),
         () => pin({ terminal: a.address, pinned: !a.pinned })).when(a.pinned, (b) => b.text_color(c.fg))))
-      .when(Boolean(addr), (el) => el.child(btn("mon-go", "[IR]", tip("Ir a su panel", "termlink.ir"), goToMonitored)))
-      .child(btn("mon-close", "[X]", tip("Cerrar monitor", "termlink.monitor"), () => showMonitor(null)));
+      .when(Boolean(addr), (el) => el.child(btn("mon-go", "[IR]", tip("Ir a su panel", "termlink-protocol.ir"), goToMonitored)))
+      .child(btn("mon-close", "[X]", tip("Cerrar monitor", "termlink-protocol.monitor"), () => showMonitor(null)));
   }
 }

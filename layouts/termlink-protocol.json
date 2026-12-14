@@ -10,7 +10,7 @@
           "id": "header",
           "type": "block",
           "content": {
-            "mod": "termlink",
+            "mod": "termlink-protocol",
             "props": {
               "role": "header"
             }
@@ -19,7 +19,7 @@
             "px": 58
           },
           "background": {
-            "image": "mods/termlink/img/scanlines.png",
+            "image": "mods/termlink-protocol/img/scanlines.png",
             "fit": "cover"
           },
           "window_drag": true
@@ -36,7 +36,7 @@
                   "id": "tree",
                   "type": "block",
                   "content": {
-                    "mod": "termlink",
+                    "mod": "termlink-protocol",
                     "props": {
                       "role": "tree"
                     }
@@ -49,7 +49,7 @@
               "min": 58,
               "max": 520,
               "background": {
-                "image": "mods/termlink/img/scanlines.png",
+                "image": "mods/termlink-protocol/img/scanlines.png",
                 "fit": "cover"
               }
             },
@@ -65,7 +65,7 @@
                     "pane": {
                       "header": {
                         "content": {
-                          "mod": "termlink",
+                          "mod": "termlink-protocol",
                           "props": {
                             "role": "pane"
                           }
@@ -98,7 +98,7 @@
                       "id": "monitor-head",
                       "type": "block",
                       "content": {
-                        "mod": "termlink",
+                        "mod": "termlink-protocol",
                         "props": {
                           "role": "monitor"
                         }
@@ -175,7 +175,7 @@
           "id": "cmd",
           "type": "block",
           "content": {
-            "mod": "termlink",
+            "mod": "termlink-protocol",
             "props": {
               "role": "cmd"
             }
@@ -204,8 +204,8 @@
     }
   },
   "theme": {
-    "light": "termlink-claro",
-    "dark": "termlink"
+    "light": "termlink-protocol-claro",
+    "dark": "termlink-protocol"
   },
   "font": "IBM Plex Mono",
   "font_size": 14,
@@ -222,5 +222,5 @@
     14,
     18
   ],
-  "preview": "layouts/termlink.svg"
+  "preview": "layouts/termlink-protocol.svg"
 }

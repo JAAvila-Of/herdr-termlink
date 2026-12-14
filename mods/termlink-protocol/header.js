@@ -55,7 +55,7 @@ export default class Header {
       .child(h_flex().gap(2).p(1).border(1).border_color(alert ? c.blocked : c.mid).children(cells))
       .when(n > 4, (el) => el.child(`+${n - 4}`));
     if (!alert || !open) return g;
-    return own(g.cursor_pointer().tooltip(`${tip("Ver la bloqueada en el monitor", "termlink.monitor")} · ${tip("ir a la que espera", "termlink.atender")}`)
+    return own(g.cursor_pointer().tooltip(`${tip("Ver la bloqueada en el monitor", "termlink-protocol.monitor")} · ${tip("ir a la que espera", "termlink-protocol.atender")}`)
       .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); open(); }));
   }
 
@@ -69,8 +69,8 @@ export default class Header {
       .hover((s) => s.text_color(on && id === "m-toggle" ? c.inv : c.fg)).tooltip(text)
       .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); act(); })).child(label);
     return h_flex().flex_none().gap(4).items_center()
-      .child(b("m-toggle", "[ MOSAICO ]", tip(on ? "Cerrar el mosaico" : "FIJADOS y EN CURSO a la vez", "termlink.mosaico"), toggleMosaic))
-      .child(b("m-shapes", "[▦]", tip("Distribuciones y escenas", "termlink.distribucion"), () => openShapesMenu()))
+      .child(b("m-toggle", "[ MOSAICO ]", tip(on ? "Cerrar el mosaico" : "FIJADOS y EN CURSO a la vez", "termlink-protocol.mosaico"), toggleMosaic))
+      .child(b("m-shapes", "[▦]", tip("Distribuciones y escenas", "termlink-protocol.distribucion"), () => openShapesMenu()))
       .when(on && mosaicAuto(), (el) => el.child(b("m-refresh", "[↻]", "Volver a mirar quién está en curso", openMosaic)));
   }
 

@@ -1,10 +1,10 @@
-// Instala termlink en herdr copiando los archivos de este repo a su carpeta
+// Instala termlink-protocol en herdr copiando los archivos de este repo a su carpeta
 // (~/.config/herdr-app, o $HERDR_APP_HOME).
 //
 //   node tools/sync.mjs            copia mod, temas y atajos; el layout solo si falta
 //                                  (si ya está, solo le lleva las opciones de Ajustes > Aspecto)
 //   node tools/sync.mjs --watch    lo mismo, y sigue copiando cada cambio (desarrollo)
-//   node tools/sync.mjs --layout   también sobrescribe layouts/termlink.json
+//   node tools/sync.mjs --layout   también sobrescribe layouts/termlink-protocol.json
 //
 // herdr no sigue enlaces (junction/symlink) al vigilar sus mods, por eso se copia:
 // al llegar el archivo a su carpeta, herdr recarga en vivo.
@@ -15,7 +15,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const NAME = "termlink";
+const NAME = "termlink-protocol";
 // Lo que herdr genera dentro de cada mod: ni se copia ni se borra.
 const GENERATED = new Set(["gpui-kit.d.ts", "herdr.d.ts", "__pycache__"]);
 
@@ -33,7 +33,7 @@ export function mergeKeys(mine, ours) {
     for (const [key, action] of Object.entries(keys)) {
       const have = merged[section][key];
       if (have === undefined) { merged[section][key] = action; added.push(`${section} ${key}`); }
-      else if (have !== action) conflicts.push(`${section} ${key}: tuya "${have}", termlink "${action}"`);
+      else if (have !== action) conflicts.push(`${section} ${key}: tuya "${have}", termlink-protocol "${action}"`);
     }
   }
   return { merged, added, conflicts };
@@ -131,5 +131,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   if (args.has("--watch")) watch(home);
-  else console.log(`termlink instalado en ${home}. Actívalo con Ctrl+Shift+L o: herdr-app do layout.switch --name ${NAME}`);
+  else console.log(`termlink-protocol instalado en ${home}. Actívalo con Ctrl+Shift+L o: herdr-app do layout.switch --name ${NAME}`);
 }

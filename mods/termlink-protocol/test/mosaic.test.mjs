@@ -64,7 +64,7 @@ test("withMosaic con nada: quita la cuadrícula y vuelve el panel principal; el 
 });
 
 test("withMosaic: con el layout real y 6 casillas, layout.set no pasa de 16 niveles (límite de herdr)", () => {
-  const real = JSON.parse(fs.readFileSync(new URL("../../../layouts/termlink.json", import.meta.url), "utf8"));
+  const real = JSON.parse(fs.readFileSync(new URL("../../../layouts/termlink-protocol.json", import.meta.url), "utf8"));
   const out = withMosaic(real, ["t1", "t2", "t3", "t4", "t5", "t6"]);
   assert.ok(depth({ layout: out }) <= 16, `profundidad ${depth({ layout: out })}`);
   assert.deepEqual(mosaicAddrs(out), ["t1", "t2", "t3", "t4", "t5", "t6"]);
@@ -93,7 +93,7 @@ test("withMosaic + mosaicState: una distribución con huecos va y vuelve del lay
   assert.deepEqual(mosaicState(out), m);
   assert.deepEqual(mosaicAddrs(out), ["t1", "t3"]);
   // El hueco lleva debajo el rol slot en vez de una terminal.
-  assert.deepEqual(find(out, "mosaic-b1").content, { mod: "termlink", props: { role: "slot", slot: 1 } });
+  assert.deepEqual(find(out, "mosaic-b1").content, { mod: "termlink-protocol", props: { role: "slot", slot: 1 } });
   assert.equal(find(out, "mosaic-c0").size.weight, 2);
   assert.equal(mosaicState(layout()), null);
 });
@@ -128,7 +128,7 @@ test("saveScene: guarda con nombre, reemplaza el mismo nombre e ignora nombres v
 });
 
 test("withMosaic: cualquier distribución, llena o con huecos, cabe en 16 niveles con el layout real", () => {
-  const real = JSON.parse(fs.readFileSync(new URL("../../../layouts/termlink.json", import.meta.url), "utf8"));
+  const real = JSON.parse(fs.readFileSync(new URL("../../../layouts/termlink-protocol.json", import.meta.url), "utf8"));
   for (const s of SHAPES) {
     for (const m of [withShape(s, 0, "t1"), { cols: s.cols, slots: Array.from({ length: slotCount(s.cols) }, (_, i) => `t${i}`) }]) {
       const d = depth({ layout: withMosaic(real, m) });

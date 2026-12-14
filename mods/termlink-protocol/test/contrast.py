@@ -1,6 +1,6 @@
-"""Comprueba los contrastes mínimos de los temas TermLink contra su fondo.
+"""Comprueba los contrastes mínimos de los temas Termlink Protocol contra su fondo.
 
-Uso: python contrast.py themes/termlink.json [themes/termlink-ambar.json ...]
+Uso: python contrast.py themes/termlink-protocol.json [themes/termlink-protocol-ambar.json ...]
 Sale con 1 e imprime cada fallo si alguno no cumple.
 """
 import json

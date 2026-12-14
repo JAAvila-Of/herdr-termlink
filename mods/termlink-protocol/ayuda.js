@@ -1,4 +1,4 @@
-// Ayuda (rol "ayuda", F1): las teclas de termlink y las de herdr que más se usan,
+// Ayuda (rol "ayuda", F1): las teclas de termlink-protocol y las de herdr que más se usan,
 // leídas de keys.json (live.js:helpRows), y lo que hace cada clic.
 
 import { div } from "gpui-kit";

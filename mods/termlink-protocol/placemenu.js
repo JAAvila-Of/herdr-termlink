@@ -11,7 +11,7 @@ import { panes, spaces, run, props, closeOverlay, knownAgents, shared, setShared
 import { C, root, sound, statusTag, PLACING } from "./kit.js";
 import { SIDES, ARROW, sidePlan, nextSide, bringable, otherProjects } from "./place.js";
 
-const AGENTS = "termlink.agentes"; // los agentes instalados de cada máquina, la última vez
+const AGENTS = "termlink-protocol.agentes"; // los agentes instalados de cada máquina, la última vez
 const RH = 24;
 
 const logo = (icon, tint, color) => !icon ? div().w(14).flex_none()

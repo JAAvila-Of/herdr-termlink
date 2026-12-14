@@ -58,7 +58,7 @@ const arbol = () => ({
     { id: "work-body", type: "row", children: [
       { id: "main", type: "block", content: { tab: "active" } },
       { id: "monitor", type: "column", hidden: true, children: [
-        { id: "monitor-head", type: "block", content: { mod: "termlink", props: { role: "monitor" } } },
+        { id: "monitor-head", type: "block", content: { mod: "termlink-protocol", props: { role: "monitor" } } },
         { id: "monitor-term", type: "block", content: { terminal: "t1" } },
       ] },
     ] },
@@ -156,11 +156,11 @@ test("keyLabel: las teclas de keys.json como se leen", () => {
 
 test("keyFor: la tecla del layout manda sobre la global; sin tecla, null", () => {
   const b = [
-    { section: "global", keys: "ctrl-shift-x", action: "termlink.monitor" },
-    { section: "layout:termlink", keys: "ctrl-shift-m", action: "termlink.monitor" },
+    { section: "global", keys: "ctrl-shift-x", action: "termlink-protocol.monitor" },
+    { section: "layout:termlink-protocol", keys: "ctrl-shift-m", action: "termlink-protocol.monitor" },
   ];
-  assert.equal(keyFor(b, "termlink.monitor"), "Ctrl+Shift+M");
-  assert.equal(keyFor(b, "termlink.ir"), null);
+  assert.equal(keyFor(b, "termlink-protocol.monitor"), "Ctrl+Shift+M");
+  assert.equal(keyFor(b, "termlink-protocol.ir"), null);
 });
 
 test("deadMonitorStep: pasa a la siguiente, luego cierra y después deja de insistir", () => {
@@ -202,18 +202,18 @@ test("atenderTarget: la única que espera es la que tienes delante: null", () =>
 
 test("helpRows: cada acción con la tecla de keys.json; sin tecla, null", () => {
   const b = [
-    { section: "layout:termlink", keys: "ctrl-shift-r", action: "termlink.atender" },
+    { section: "layout:termlink-protocol", keys: "ctrl-shift-r", action: "termlink-protocol.atender" },
     { section: "global", keys: "ctrl-shift-p", action: "app.palette" },
   ];
   const rows = helpRows(b).flatMap((s) => s.rows);
-  assert.equal(rows.find((r) => r.action === "termlink.atender").key, "Ctrl+Shift+R");
+  assert.equal(rows.find((r) => r.action === "termlink-protocol.atender").key, "Ctrl+Shift+R");
   assert.equal(rows.find((r) => r.action === "app.palette").key, "Ctrl+Shift+P");
-  assert.equal(rows.find((r) => r.action === "termlink.monitor").key, null);
+  assert.equal(rows.find((r) => r.action === "termlink-protocol.monitor").key, null);
   assert.deepEqual(helpRows(b).map((s) => s.title), HELP.map(([t]) => t));
 });
 
-test("HELP: todas las órdenes de termlink de keys.json salen en la ayuda", () => {
-  const ours = Object.values(JSON.parse(fs.readFileSync(new URL("../../../keys.json", import.meta.url), "utf8"))["layout:termlink"]);
+test("HELP: todas las órdenes de termlink-protocol de keys.json salen en la ayuda", () => {
+  const ours = Object.values(JSON.parse(fs.readFileSync(new URL("../../../keys.json", import.meta.url), "utf8"))["layout:termlink-protocol"]);
   const listed = new Set(HELP.flatMap(([, rows]) => rows.map(([a]) => a)));
   for (const a of ours) assert.ok(listed.has(a), a);
 });

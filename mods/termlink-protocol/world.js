@@ -5,7 +5,7 @@
 import { spaces as realSpaces, panes as realPanes, agents as realAgents, focused as realFocused, shared, setShared } from "herdr";
 import { demoWorld, demoPane } from "./demo.js";
 
-const KEY = "termlink.demo";
+const KEY = "termlink-protocol.demo";
 
 export const demoOn = () => Boolean(shared(KEY));
 export const toggleDemo = () => setShared(KEY, !demoOn());

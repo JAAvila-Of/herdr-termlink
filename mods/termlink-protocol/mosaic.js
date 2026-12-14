@@ -110,10 +110,10 @@ function parentOf(node, id) {
 function cell(address, i, auto) {
   return [
     { id: `mosaic-h${i}`, type: "block", size: { px: 26 }, border: { width: 1, color: "border" },
-      content: { mod: "termlink", props: { role: "tile", slot: i, ...(address ? { terminal: address } : {}), ...(auto ? { auto: true } : {}) } } },
+      content: { mod: "termlink-protocol", props: { role: "tile", slot: i, ...(address ? { terminal: address } : {}), ...(auto ? { auto: true } : {}) } } },
     { id: `mosaic-b${i}`, type: "block", border: { width: 1, color: "border" },
       focus: { border: { width: 2, color: "accent" } },
-      content: address ? { terminal: address } : { mod: "termlink", props: { role: "slot", slot: i } } },
+      content: address ? { terminal: address } : { mod: "termlink-protocol", props: { role: "slot", slot: i } } },
   ];
 }
 

@@ -1,4 +1,4 @@
-// Datos de ejemplo para el modo demo (`herdr-app do termlink.demo`; se apaga al arrancar):
+// Datos de ejemplo para el modo demo (`herdr-app do termlink-protocol.demo`; se apaga al arrancar):
 // proyectos, terminales y agentes inventados con la misma forma que los de herdr,
 // para enseñar el layout (capturas, la tienda) sin proyectos ni conversaciones
 // reales. Puro: sin imports de herdr.

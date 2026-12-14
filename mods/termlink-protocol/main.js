@@ -1,4 +1,4 @@
-// TermLink: un layout de terminal de fósforo, todo en un mod con roles.
+// Termlink Protocol: un layout de terminal de fósforo, todo en un mod con roles.
 // El layout da a cada copia props { role }:
 //   header  rótulo TERMLINK, contadores de agentes, hora, botones de ventana
 //   tree    directorio espacio › pestaña › terminal, registro, riel al plegar
@@ -28,7 +28,7 @@ import Ayuda from "./ayuda.js";
 
 const ROLES = { header: Header, tree: Tree, pane: PaneHead, cmd: Cmd, monitor: Monitor, tile: Tile, colocar: PlaceMenu, slot: Slot, formas: Formas, ayuda: Ayuda };
 
-export default class TermLink extends View {
+export default class TermlinkProtocol extends View {
   init(p, cx) {
     const pr = props() ?? p ?? {};
     if (!pr.role && pr.title !== undefined && pr.overlay) {
@@ -46,7 +46,7 @@ export default class TermLink extends View {
 
   render(cx) {
     if (this.muted) return div();
-    if (!this.role) return div().child(`termlink: rol desconocido "${props()?.role}"`);
+    if (!this.role) return div().child(`termlink-protocol: rol desconocido "${props()?.role}"`);
     return this.role.render(cx);
   }
 }

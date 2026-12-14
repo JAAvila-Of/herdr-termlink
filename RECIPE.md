@@ -1,4 +1,4 @@
-# TermLink
+# Termlink Protocol
 
 Una terminal de fósforo verde retro. Toda la
 interfaz va en letra pixelada VT323, hay líneas de barrido en la cabecera y en
@@ -16,14 +16,14 @@ verde sobre negro en oscuro, tinta verde sobre papel en claro. Todo está en
 español, hay una variante ámbar del tema y un modo demo con proyectos
 inventados para enseñarlo sin datos reales.
 
-![TermLink](preview.png)
+![Termlink Protocol](preview.png)
 
-![TermLink en modo claro](preview-claro.png)
+![Termlink Protocol en modo claro](preview-claro.png)
 
 ## Qué se ve
 
 **Aspecto general.** El tema sigue la apariencia del sistema (o el
-`appearance` de los ajustes): `termlink-claro` en claro y `termlink` en oscuro.
+`appearance` de los ajustes): `termlink-protocol-claro` en claro y `termlink-protocol` en oscuro.
 Las terminales no tienen fondo propio (`terminal_opacity` 0, fondo del marco
 `#00000000`) y quedan sobre el fondo liso de la ventana (`#020a04` en oscuro,
 `#eef4e8` en claro). Las líneas de barrido solo están en la cabecera y en la
@@ -35,7 +35,7 @@ van en IBM Plex Mono de 14 px, peso 400 y 600 en negrita, con un margen interior
 de 10 px en vertical y 8 px en horizontal. No hay barra de título del sistema
 (`titlebar: "none"`).
 
-Paleta: `termlink` en verde, `termlink-claro` en modo claro y `termlink-ambar`
+Paleta: `termlink-protocol` en verde, `termlink-protocol-claro` en modo claro y `termlink-protocol-ambar`
 en ámbar, que se elige a mano. Los tres temas usan las mismas claves con otros
 valores:
 
@@ -242,7 +242,7 @@ escalonado 70 ms entre una y otra.
   cuando marca algo, abre en el monitor la primera bloqueada que no tienes
   delante (con el aviso «Ver la bloqueada en el monitor (Ctrl+Shift+M)»).
   La tecla que aparece entre paréntesis en este aviso y en los del monitor se
-  lee de `keys()`: primero la de la sección `layout:termlink`, después la
+  lee de `keys()`: primero la de la sección `layout:termlink-protocol`, después la
   `global`, con el formato `Ctrl+Shift+M` o `Alt+Shift+←`. Si la acción no tiene
   tecla, el aviso sale sin paréntesis.
   `TRABAJANDO` no se pulsa. Los botones de ventana minimizan, maximizan y cierran.
@@ -279,7 +279,7 @@ escalonado 70 ms entre una y otra.
   - Filas numeradas: `shell aquí`, `shell en otro proyecto…`, `traer una que
     ya existe…` y, después, `<agente> nuevo` por cada agente instalado
     (`knownAgents()`, con su logo; la última lista se guarda en
-    `shared("termlink.agentes")` para enseñarla al momento la vez siguiente).
+    `shared("termlink-protocol.agentes")` para enseñarla al momento la vez siguiente).
   - «shell en otro proyecto…» lista los otros proyectos de la misma máquina,
     con la última carpeta de su ruta en color apagado; «traer una que ya
     existe…» lista las terminales de otras pestañas de la misma máquina,
@@ -295,13 +295,13 @@ escalonado 70 ms entre una y otra.
     paso espera a verse el anterior en `panes()`: la terminal que se trae ya
     sin panel, luego el panel de origen con el foco, luego el panel nuevo
     (`place.js:placingStep`). Lo lleva la cabecera del panel de origen, según
-    lo pendiente en `shared("termlink.colocar")`, redibujándose cada segundo
+    lo pendiente en `shared("termlink-protocol.colocar")`, redibujándose cada segundo
     mientras espera. herdr solo abre a la derecha o abajo: con `[←]` o `[↑]`
     el panel nuevo se intercambia con el de origen al aparecer
     (`pane.swap {pane, target}`). Si un paso no llega en 6 s, se abandona; y
     si la terminal traída se quedó sin panel, va a una pestaña nueva con el
     aviso «No pude ponerla al lado».
-  - `herdr-app do termlink.colocar` (sin tecla) lo abre para el panel con foco.
+  - `herdr-app do termlink-protocol.colocar` (sin tecla) lo abre para el panel con foco.
 - **Casilla del mosaico.** Un clic en la cabecera da el teclado a esa terminal
   (`pane.focus {terminal}`), y el aviso dice «Clic: escribir aquí · doble clic:
   ir a su panel». Un doble clic o `[IR]` cierra el mosaico y va a su panel.
@@ -313,16 +313,16 @@ escalonado 70 ms entre una y otra.
 
 | tecla | orden | qué hace |
 |---|---|---|
-| Ctrl+Shift+M | `termlink.monitor` | abre el monitor (en la primera bloqueada que no tienes delante, o en la primera de la ronda) o lo cierra |
-| Alt+Shift+← / → | `termlink.prev` / `termlink.next` | anterior o siguiente en el monitor; si está cerrado, lo abre |
-| Ctrl+Shift+I | `termlink.ir` | va al panel de la terminal del monitor y lo cierra |
-| Ctrl+Shift+A | `termlink.fijar` | fija o suelta la terminal en la que estás si es un agente; si no, muestra el aviso «Solo se fijan agentes» («Esta terminal no tiene un agente: herdr no la puede fijar.», 3 s) |
-| Ctrl+Shift+G | `termlink.mosaico` | abre o cierra el mosaico |
-| Ctrl+Shift+J | `termlink.colocar` | abre el menú COLOCAR del panel con foco, centrado (`kind: "dialog"`) |
-| F1 | `termlink.ayuda` | abre la ayuda (ver «Ayuda») |
-| Ctrl+Shift+D | `termlink.distribucion` | abre el menú DISTRIBUCIÓN centrado (ver «Distribuciones y escenas») |
-| Ctrl+Shift+R | `termlink.atender` | va al agente que te espera: los bloqueados primero y luego los terminados sin mirar, cada grupo del que más lleva esperando (`since` de herdr). Desde uno de ellos, pasa al siguiente, con vuelta. Si la terminal está en el mosaico abierto, le da el teclado en su casilla; si no, cierra el mosaico, y el monitor si la enseña, y va a su panel (`agent.focus`). Sin nadie esperando avisa «Nadie te espera»; si solo espera la que tienes delante, «Solo te espera esta» |
-| (sin tecla) | `termlink.demo` | entra o sale del modo demo: `herdr-app do termlink.demo` |
+| Ctrl+Shift+M | `termlink-protocol.monitor` | abre el monitor (en la primera bloqueada que no tienes delante, o en la primera de la ronda) o lo cierra |
+| Alt+Shift+← / → | `termlink-protocol.prev` / `termlink-protocol.next` | anterior o siguiente en el monitor; si está cerrado, lo abre |
+| Ctrl+Shift+I | `termlink-protocol.ir` | va al panel de la terminal del monitor y lo cierra |
+| Ctrl+Shift+A | `termlink-protocol.fijar` | fija o suelta la terminal en la que estás si es un agente; si no, muestra el aviso «Solo se fijan agentes» («Esta terminal no tiene un agente: herdr no la puede fijar.», 3 s) |
+| Ctrl+Shift+G | `termlink-protocol.mosaico` | abre o cierra el mosaico |
+| Ctrl+Shift+J | `termlink-protocol.colocar` | abre el menú COLOCAR del panel con foco, centrado (`kind: "dialog"`) |
+| F1 | `termlink-protocol.ayuda` | abre la ayuda (ver «Ayuda») |
+| Ctrl+Shift+D | `termlink-protocol.distribucion` | abre el menú DISTRIBUCIÓN centrado (ver «Distribuciones y escenas») |
+| Ctrl+Shift+R | `termlink-protocol.atender` | va al agente que te espera: los bloqueados primero y luego los terminados sin mirar, cada grupo del que más lleva esperando (`since` de herdr). Desde uno de ellos, pasa al siguiente, con vuelta. Si la terminal está en el mosaico abierto, le da el teclado en su casilla; si no, cierra el mosaico, y el monitor si la enseña, y va a su panel (`agent.focus`). Sin nadie esperando avisa «Nadie te espera»; si solo espera la que tienes delante, «Solo te espera esta» |
+| (sin tecla) | `termlink-protocol.demo` | entra o sale del modo demo: `herdr-app do termlink-protocol.demo` |
 
 `Ctrl+Shift+B` (ocultar la barra) y `Ctrl+Shift+L` (cambiar de layout) son de
 Herdr.
@@ -342,7 +342,7 @@ sigue cerrado.
   caben: fija las que quieras ver siempre.», 3,5 s).
 - Con la demo activa no se abre, porque enseñaría terminales reales. Avisa «El
   mosaico enseña terminales reales» («Sal del modo demo (herdr-app do
-  termlink.demo) para usarlo.»).
+  termlink-protocol.demo) para usarlo.»).
 - Cuando la terminal de una casilla deja de existir, a los 50 ms sale sola del
   mosaico, y si era la última, el mosaico se cierra.
 - Abrir el monitor (con un clic en EN CURSO, en BLOQUEADOS o con sus teclas)
@@ -357,7 +357,7 @@ a la derecha, y las secciones `> AGENTES`, `> VARIAS TERMINALES` y `> HERDR`
 (`live.js:HELP`), cada fila con la tecla que `keys()` tenga para esa orden
 (columna de 210 px; «sin tecla» en color apagado si no tiene) y qué hace.
 Al final, `> CLICS`: proyecto o pestaña, terminal en DIRECTORIO, FIJADOS / EN
-CURSO, `[+]`, `[▦]` y casilla del mosaico. Toda orden `termlink.*` de
+CURSO, `[+]`, `[▦]` y casilla del mosaico. Toda orden `termlink-protocol.*` de
 `keys.json` tiene que estar en `HELP` (lo comprueba `test/live.test.mjs`).
 
 ### Distribuciones y escenas
@@ -385,7 +385,7 @@ casilla y `auto` en las props de su cabecera) y se lee de vuelta con
 - **`[X]` en una casilla**: en el automático, la quita y lo rehace con las que
   quedan; en una distribución, deja el hueco. Sin ninguna terminal, el mosaico
   se cierra.
-- **Escenas** (`shared("termlink.escenas")`): `{ name, cols, slots, who }`. Con el
+- **Escenas** (`shared("termlink-protocol.escenas")`): `{ name, cols, slots, who }`. Con el
   mosaico abierto, el menú enseña «guardar el actual como» con un campo y
   `[ GUARDAR ]` (o Intro); el mismo nombre reemplaza. Cada escena es una fila
   con su nombre, su forma en color apagado y `[X]` para borrarla; un clic la
@@ -414,8 +414,8 @@ tema claro que se elija a mano también lo lleva.
 
 ### Modo demo
 
-`herdr-app do termlink.demo` lo activa y otra vez lo apaga. El estado se guarda
-en el valor compartido `termlink.demo`, pero la demo se apaga sola al arrancar
+`herdr-app do termlink-protocol.demo` lo activa y otra vez lo apaga. El estado se guarda
+en el valor compartido `termlink-protocol.demo`, pero la demo se apaga sola al arrancar
 Herdr. Con la demo activa, la cabecera, el DIRECTORIO, el riel, FIJADOS, EN
 CURSO, el flujo, el REGISTRO, el monitor y la línea de comando enseñan un mundo
 inventado en lugar del real. Los clics en las filas del DIRECTORIO, del riel, de
@@ -538,16 +538,16 @@ vuelve a dibujar los roles al momento.
 ## De qué está hecho
 
 ```
-layouts/termlink.json      el árbol de nodos, la letra y los temas
-layouts/termlink.svg       vista previa del selector de layouts ("preview"), con la paleta verde
-themes/termlink.json       tema oscuro (verde)
-themes/termlink-claro.json tema claro (tinta sobre papel)
-themes/termlink-ambar.json variante ámbar
-keys.json                  sección layout:termlink
+layouts/termlink-protocol.json      el árbol de nodos, la letra y los temas
+layouts/termlink-protocol.svg       vista previa del selector de layouts ("preview"), con la paleta verde
+themes/termlink-protocol.json       tema oscuro (verde)
+themes/termlink-protocol-claro.json tema claro (tinta sobre papel)
+themes/termlink-protocol-ambar.json variante ámbar
+keys.json                  sección layout:termlink-protocol
 preview.png                captura en oscuro (modo demo)
 preview-claro.png          captura en claro (modo demo)
-mods/termlink/             un solo mod con roles
-  mod.json                 { "place": "none", "title": "TermLink" }
+mods/termlink-protocol/             un solo mod con roles
+  mod.json                 { "place": "none", "title": "Termlink Protocol" }
   main.js  kit.js  world.js  header.js  tree.js  monitor.js  pane.js  tile.js  cmd.js
   dir.js  live.js  chatter.js  demo.js  mosaic.js   (lógica pura, con tests)
   fonts/  img/  sounds/  test/
@@ -557,29 +557,29 @@ tools/demo/agente.mjs, shell.mjs   terminales de ejemplo para las capturas
 ```
 
 **Árbol del layout** (raíz: `background: "background"`,
-`theme: { "light": "termlink-claro", "dark": "termlink" }`,
+`theme: { "light": "termlink-protocol-claro", "dark": "termlink-protocol" }`,
 `font: "IBM Plex Mono"`, `font_size` 14, `font_weight` 400,
 `font_weight_bold` 600, `ui_font: "VT323"`, `terminal_padding` [10, 8],
 `terminal_opacity` 0, `titlebar: "none"`, `traffic_lights` [14, 18],
-`preview: "layouts/termlink.svg"`):
+`preview: "layouts/termlink-protocol.svg"`):
 
 ```
 root (column)
 └─ screen (column, resizable: false)
-   ├─ header   block 58px  mod termlink {role: header}   fondo scanlines (cover), window_drag
+   ├─ header   block 58px  mod termlink-protocol {role: header}   fondo scanlines (cover), window_drag
    ├─ body (row)
    │  ├─ sidebar (column) 300px, min 58, max 520, fondo scanlines (cover)
-   │  │  └─ tree  block  mod termlink {role: tree}
+   │  │  └─ tree  block  mod termlink-protocol {role: tree}
    │  └─ work-body (row) padding [16, 12], gap 12
    │     ├─ main     block {tab: "active", pane: {...}}
    │     ├─ monitor (column) weight 1, min 320, hidden, borde 1 border
-   │     │  ├─ monitor-head  block 26px  mod termlink {role: monitor}
+   │     │  ├─ monitor-head  block 26px  mod termlink-protocol {role: monitor}
    │     │  └─ monitor-term  block {terminal: "<dirección>"}
    │     └─ panel (column) 368px, min 280, max 900, hidden, borde 1 border
    │        └─ panel-body (stack, active: files)
    │           ├─ files    block  mod files    (de Herdr)
    │           └─ changes  block  mod changes  (de Herdr)
-   └─ cmd      block 32px  mod termlink {role: cmd}
+   └─ cmd      block 32px  mod termlink-protocol {role: cmd}
 ```
 
 Con el mosaico abierto, el mod inserta con `layout.set` un nodo más en
@@ -589,7 +589,7 @@ El nodo es plano, sin envoltorio por casilla:
 ```
 mosaic (row) weight 1, gap 12, padding 12
 ├─ mosaic-c0 (column)
-│  ├─ mosaic-h0  block 26px, borde 1 border  mod termlink {role: tile, terminal: "t3"}
+│  ├─ mosaic-h0  block 26px, borde 1 border  mod termlink-protocol {role: tile, terminal: "t3"}
 │  ├─ mosaic-b0  block, borde 1 border, focus {border: 2 accent}  {terminal: "t3"}
 │  ├─ mosaic-s1  row 12px, sin hijos (separador)
 │  ├─ mosaic-h1 …
@@ -603,7 +603,7 @@ mod, el mosaico funciona también con una copia del layout instalada antes de
 que existiera. Las direcciones abiertas se leen del propio layout (los
 bloques `mosaic-bN`, por orden de N).
 
-Marco de los paneles de `main`: `header: { content: { mod: "termlink", props:
+Marco de los paneles de `main`: `header: { content: { mod: "termlink-protocol", props:
 { role: "pane" } }, reveal: "always", height: 26, position: "top" }`,
 `background: "#00000000"`, `border: { width: 1, color: "border" }`,
 `focus: { width: 2, color: "accent" }`, `veil: 0.35`, `radius: 0`, `gap: 12`,
@@ -612,14 +612,14 @@ Marco de los paneles de `main`: `header: { content: { mod: "termlink", props:
 **El mod.** `main.js` elige el rol por `props().role`. La cabecera de panel
 recibe `{ pane, terminal }` sin `role`, así que, si hay `pane`, el rol es
 `pane`. Una copia que llega sin `role` pero con `title` y `overlay` es un aviso
-de Herdr: eso solo pasa cuando el layout lleva `"toast": "termlink"`, que
+de Herdr: eso solo pasa cuando el layout lleva `"toast": "termlink-protocol"`, que
 únicamente pone `tools/capturas.mjs`. En ese caso cierra el aviso al momento
 con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
-`termlink: rol desconocido "…"`.
+`termlink-protocol: rol desconocido "…"`.
 
 - `world.js`: lo que el mod sabe de Herdr. Exporta `spaces`, `panes`, `agents`
   y `focused`, que con la demo activa salen de `demo.js` y si no, de `herdr`.
-  También `demoOn`, `toggleDemo` (valor compartido `termlink.demo`), `demo()`
+  También `demoOn`, `toggleDemo` (valor compartido `termlink-protocol.demo`), `demo()`
   (el mundo de ejemplo, recalculado como mucho una vez por segundo) y
   `paneView(p)`. Los roles importan esas cuatro funciones de aquí, nunca de
   `herdr`. `pane.js` es la excepción: lee los paneles reales y los pasa por
@@ -629,7 +629,7 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
   en VT323 (`root(el, size)`), `statusTag`, sonidos, `narrow()` (barra de menos
   de 160 px), `toggleRail()`, `togglePanel()`, `monitorAddr()`, `showMonitor()`,
   `stepMonitor()`, `goToMonitored()`, `monitorCommand()` (despacho de
-  `termlink.*`, incluidas `demo` y `mosaico`), `tip(texto, acción)`, `pin()` y
+  `termlink-protocol.*`, incluidas `demo` y `mosaico`), `tip(texto, acción)`, `pin()` y
   el mosaico: `mosaicOpen()`, `toggleMosaic()`, `openMosaic()` (también el
   `[↻]`), `dropFromMosaic(dir)` y `goFromMosaic(dir)`. `showMonitor(dir)`
   quita el mosaico en el mismo `layout.set` cuando abre el monitor.
@@ -638,7 +638,7 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
   `layout().traffic_lights` y `settings().zoom`.
 - `tree.js`: rol `tree`, con el DIRECTORIO, FIJADOS, EN CURSO, el flujo, el
   REGISTRO y el riel. Su raíz pasa por `paper()` también en el riel. En `init`
-  escucha `nextCommand()` para las teclas `termlink.*` y cierra el monitor al
+  escucha `nextCommand()` para las teclas `termlink-protocol.*` y cierra el monitor al
   arrancar, y también el mosaico. Cada orden va en `try/catch`. Al cambiar
   `demoOn()`, reinicia el REGISTRO.
 - `monitor.js`: rol `monitor`, la cabecera del monitor.
@@ -655,7 +655,7 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
     `stepAddr`, `ago`, `withMonitor`, `agentName`, `monitorable`, `openTarget`,
     `toggleTarget`, `rowClick`, `keyLabel` (`ctrl-shift-m` → `Ctrl+Shift+M`,
     `left` → `←`), `keyFor` (la tecla de una acción, primero la de
-    `layout:termlink` y después la `global`) y `deadMonitorStep` (`0` →
+    `layout:termlink-protocol` y después la `global`) y `deadMonitorStep` (`0` →
     `"next"`, `1` → `"close"`, después `null`).
   - `chatter.js`: `rng` (mulberry32), `burst`, `eventLine`, `reveal`,
     `typeDelay`, `pauseAfter`, `glitch` y `noiseFrames`.
@@ -669,14 +669,14 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
     (`icons/claude.svg`, `codex.svg`, `pi.svg`, `shell.svg`).
 - `test/`: `dir.test.mjs`, `live.test.mjs`, `chatter.test.mjs`,
   `demo.test.mjs` y `mosaic.test.mjs` (63 pruebas). Uno de ellos carga
-  `layouts/termlink.json`, abre el mosaico con 6 casillas y exige
+  `layouts/termlink-protocol.json`, abre el mosaico con 6 casillas y exige
   `depth({ layout }) <= 16`. `contrast.py <tema.json>…` exige, contra el
   fondo, texto ≥ 10:1, `muted` y `ansi[8]` ≥ 7:1, `dim` ≥ 4.5:1 y
   `border` ≥ 3:1. Los tres temas lo cumplen.
 
 **Funciones de `herdr` que usa:** `theme`, `settings`, `playSound`,
-`checking`, `layout`, `shared`/`setShared` (claves `termlink.sidebar` y
-`termlink.demo`), `run`, `agents`, `panes`, `spaces`, `terminals`, `focused`,
+`checking`, `layout`, `shared`/`setShared` (claves `termlink-protocol.sidebar` y
+`termlink-protocol.demo`), `run`, `agents`, `panes`, `spaces`, `terminals`, `focused`,
 `window`, `home`, `keys`, `props`, `notify`, `openOverlay`, `closeOverlay` y
 `nextCommand`. Del kit gráfico: `div`, `image`, `svg`, `h_flex` y `v_flex`, y
 las animaciones nativas `.frames()`, `.loop()` y `.transition()`.
@@ -694,13 +694,13 @@ sale a la red y no lee archivos fuera de su carpeta. Las herramientas de
 `tools/` sí: `sync.mjs` escribe en la carpeta de Herdr (el mod, los temas,
 `keys.json` y, si falta, el layout). `capturas.mjs` ejecuta `herdr-app`
 (`do`, `ls`, `status` y `shot`), lanza `node tools/demo/*.mjs` en terminales
-nuevas y toca durante unos segundos `layouts/termlink.json` y `settings.json`
+nuevas y toca durante unos segundos `layouts/termlink-protocol.json` y `settings.json`
 de Herdr.
 
 **Capturas (`node tools/capturas.mjs`).** Usa la ventana abierta durante unos
 segundos y hace esto:
 1. Instala el repo con `sync.mjs` y escribe el layout del repo con
-   `"toast": "termlink"`, para que no salga ningún aviso en las fotos.
+   `"toast": "termlink-protocol"`, para que no salga ningún aviso en las fotos.
 2. Hace `layout.switch`.
 3. Crea un espacio temporal `tienda-web`, en una carpeta temporal, con la
    pestaña `api`. Su panel izquierdo ejecuta `tools/demo/agente.mjs` y se
@@ -708,7 +708,7 @@ segundos y hace esto:
    y se renombra `pwsh`. Las dos imprimen una sesión inventada (un arreglo del
    carrito y `npm test` con 128 pruebas en verde) y la vuelven a dibujar cada
    2 s.
-4. Lanza `termlink.demo`.
+4. Lanza `termlink-protocol.demo`.
 5. Escribe `appearance: "dark"` y `"light"` en `settings.json` y hace
    `herdr-app shot` a `preview.png` y `preview-claro.png` (1718×1391 en este
    equipo).
@@ -728,12 +728,12 @@ segundos y hace esto:
   de un mod.
 - `sounds/`: `boot.mp3` (0,25 s), `tick.mp3` (0,03 s) y `key.mp3` (0,015 s),
   pitidos cortos generados con ffmpeg.
-- `layouts/termlink.svg`: esquema de 320×200 con la paleta verde actual
+- `layouts/termlink-protocol.svg`: esquema de 320×200 con la paleta verde actual
   (`#5ff08c`, `#46c873`, `#239a4c`).
 
 ## Cuidado con
 
-- **`layout.set` reescribe la copia instalada de `layouts/termlink.json`.**
+- **`layout.set` reescribe la copia instalada de `layouts/termlink-protocol.json`.**
   Abrir, cambiar o cerrar el monitor o el mosaico hace un `layout.set` con todo
   el árbol (`withMonitor` cambia `monitor.hidden` y
   `monitor-term.content.terminal`; `withMosaic` pone o quita el nodo `mosaic` y
@@ -746,7 +746,7 @@ segundos y hace esto:
   existe; por eso el monitor empieza oculto y se cierra al arrancar.
   `tools/sync.mjs` solo copia el layout si falta, salvo con `--layout`.
 - **Se instala copiando, no enlazando.** Herdr no sigue enlaces (junction o
-  symlink) al vigilar sus mods: si `mods/termlink` es un enlace, guardar no
+  symlink) al vigilar sus mods: si `mods/termlink-protocol` es un enlace, guardar no
   recarga el mod. `node tools/sync.mjs` copia el mod, los temas y los atajos
   (añade las teclas que falten y avisa de las ocupadas sin tocarlas), y
   `--watch` sigue copiando cada cambio.
@@ -765,8 +765,8 @@ segundos y hace esto:
 - **La demo es para mirar, no para usarla.** Sus ids (`demo-s2`, `d3`…) no existen
   en Herdr, así que con la demo activa los clics de la barra, del riel, de
   FIJADOS/EN CURSO y del contador BLOQUEADOS no hacen nada (`go()` en `tree.js`,
-  `demoOn()` en `header.js`), y las teclas `termlink.*` tampoco, salvo `demo` y
-  `mosaico` (que avisa) (`monitorCommand` en `kit.js`). `termlink.demo` se guarda en un valor compartido,
+  `demoOn()` en `header.js`), y las teclas `termlink-protocol.*` tampoco, salvo `demo` y
+  `mosaico` (que avisa) (`monitorCommand` en `kit.js`). `termlink-protocol.demo` se guarda en un valor compartido,
   pero `closeMonitorOnBoot` apaga la demo al arrancar: no sobrevive a un
   reinicio. No tiene tecla.
 - **Medidores con `▰▱`.** En VT323, `▁▂▃` salen con huecos.
@@ -792,10 +792,10 @@ segundos y hace esto:
   comandos puede funcionar y fallar después desde el mod, así que hay que
   probar desde el mod o con el test.
 - **Las teclas las escucha la copia `tree`.** `nextCommand()` está en `tree.js`.
-  Un layout derivado sin el rol `tree` se queda sin `termlink.*`, y también
-  sin `termlink.demo`. El bucle envuelve cada orden en `try/catch` y anota el
+  Un layout derivado sin el rol `tree` se queda sin `termlink-protocol.*`, y también
+  sin `termlink-protocol.demo`. El bucle envuelve cada orden en `try/catch` y anota el
   fallo con `console.log`: antes, una excepción (como la de una orden
-  rechazada) mataba el bucle y todas las teclas `termlink.*` dejaban de
+  rechazada) mataba el bucle y todas las teclas `termlink-protocol.*` dejaban de
   responder hasta recargar el mod.
 - **El mosaico enseña las mismas terminales que sus paneles.** Como en el
   monitor, cada una se redimensiona a su casilla mientras está ahí.
@@ -820,13 +820,13 @@ segundos y hace esto:
 
 - `herdr-app check` pasa con cada rol (`header`, `tree`, `pane`, `cmd`,
   `monitor` y `tile`) y `herdr-app status` no da errores tras `layout.switch
-  {"name":"termlink"}`.
-- `cd mods/termlink && node --test test/dir.test.mjs test/live.test.mjs
+  {"name":"termlink-protocol"}`.
+- `cd mods/termlink-protocol && node --test test/dir.test.mjs test/live.test.mjs
   test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs` pasa las 63
   pruebas (de uno en uno,
   porque `node --test test/` cuenta mal). Desde la raíz, `node --test
-  tools/sync.test.mjs` pasa las 3. `python mods/termlink/test/contrast.py
-  themes/termlink.json themes/termlink-ambar.json themes/termlink-claro.json`
+  tools/sync.test.mjs` pasa las 3. `python mods/termlink-protocol/test/contrast.py
+  themes/termlink-protocol.json themes/termlink-protocol-ambar.json themes/termlink-protocol-claro.json`
   dice OK.
 - Al cambiar al layout, el rótulo se teclea, suena `boot`, el subtítulo dice
   `ACCESO CONCEDIDO` y luego `ENTER COMMAND`, y las filas del árbol aparecen
@@ -911,7 +911,7 @@ segundos y hace esto:
   pasa a tinta `#0b3d1c` sobre papel `#eef4e8`; la cabecera y la barra lateral,
   también en riel, quedan pálidas, sin rayas negras marcadas. Con `"dark"`
   vuelve al fósforo sobre `#020a04`.
-- `herdr-app do termlink.demo` llena la barra, los contadores, el monitor y la
+- `herdr-app do termlink-protocol.demo` llena la barra, los contadores, el monitor y la
   línea de comando con `tienda-web`, `docs`, `infra`, `app-movil` y `notas`:
   `tienda-web` desplegado con `api` (`claude`, `pwsh`), los otros plegados con
   `[TRAB...]`, `[BLOQ]` o `[HECHO]`, `Guía de instalación` en FIJADOS, y en el
@@ -921,5 +921,5 @@ segundos y hace esto:
 - `node tools/capturas.mjs` deja `preview.png` en oscuro y `preview-claro.png`
   en claro, los dos con la demo y sin avisos, y la ventana vuelve a quedar como
   estaba.
-- Al cambiar el layout a `theme: "termlink-ambar"`, todo pasa a ámbar sin
+- Al cambiar el layout a `theme: "termlink-protocol-ambar"`, todo pasa a ámbar sin
   más cambios.

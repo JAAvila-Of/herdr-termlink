@@ -1,4 +1,4 @@
-# herdr-termlink: notas de desarrollo
+# herdr-termlink-protocol: notas de desarrollo
 
 Layout propio para [herdr](https://herdr.dev): una terminal de fósforo verde retro.
 Este repo es la fuente de verdad; la carpeta de herdr (`~/.config/herdr-app`)
@@ -8,15 +8,15 @@ solo recibe copias.
 
 Igual que la carpeta de herdr, que es lo que pide la tienda herdr.dev/layouts:
 
-- `layouts/termlink.json` (+ `termlink.svg`, vista previa que enseña herdr)
-- `themes/termlink.json` (verde, modo oscuro), `themes/termlink-claro.json`
-  (tinta verde sobre papel, modo claro) y `themes/termlink-ambar.json` (ámbar)
-- `mods/termlink/`: un mod con roles (`header`, `tree`, `monitor`, `pane`, `cmd`, `tile`,
+- `layouts/termlink-protocol.json` (+ `termlink-protocol.svg`, vista previa que enseña herdr)
+- `themes/termlink-protocol.json` (verde, modo oscuro), `themes/termlink-protocol-claro.json`
+  (tinta verde sobre papel, modo claro) y `themes/termlink-protocol-ambar.json` (ámbar)
+- `mods/termlink-protocol/`: un mod con roles (`header`, `tree`, `monitor`, `pane`, `cmd`, `tile`,
   `colocar`, `slot`, `formas`, `ayuda`)
   - `fonts/`: VT323 (interfaz) e IBM Plex Mono (terminales), ambas OFL.
   - `sounds/`: pitidos propios generados con ffmpeg (boot, tick, key).
   - `img/scanlines.png`: líneas de barrido + viñeteado, fondo de `header` y `sidebar`.
-- `keys.json`: los atajos de la sección `layout:termlink`.
+- `keys.json`: los atajos de la sección `layout:termlink-protocol`.
 - `RECIPE.md`, `preview.png` (oscuro) y `preview-claro.png` (claro): lo que pide
   la tienda para publicar.
 - `tools/sync.mjs`: instala y sincroniza con herdr.
@@ -30,9 +30,9 @@ node tools/sync.mjs --watch
 
 Copia el mod, los temas y los atajos a herdr y sigue copiando cada archivo que
 guardes; herdr recarga al momento. **No uses un enlace (junction/symlink)** en
-`mods/termlink`: está probado que herdr no recarga a través de él.
+`mods/termlink-protocol`: está probado que herdr no recarga a través de él.
 
-`layouts/termlink.json` solo se copia si falta (`--layout` para forzarlo): herdr
+`layouts/termlink-protocol.json` solo se copia si falta (`--layout` para forzarlo): herdr
 reescribe su copia mientras se usa (ancho de la barra, terminal del monitor,
 tema elegido con el selector). Un cambio al layout del repo hay que llevarlo a
 mano o con `--layout`, que pisa esas preferencias.
@@ -40,10 +40,10 @@ mano o con `--layout`, que pisa esas preferencias.
 Comprobaciones:
 
 ```sh
-cd mods/termlink && node --test test/dir.test.mjs test/live.test.mjs test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs test/place.test.mjs
+cd mods/termlink-protocol && node --test test/dir.test.mjs test/live.test.mjs test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs test/place.test.mjs
 node --test tools/sync.test.mjs
-python mods/termlink/test/contrast.py themes/termlink.json themes/termlink-ambar.json themes/termlink-claro.json
-herdr-app check ~/.config/herdr-app/mods/termlink
+python mods/termlink-protocol/test/contrast.py themes/termlink-protocol.json themes/termlink-protocol-ambar.json themes/termlink-protocol-claro.json
+herdr-app check ~/.config/herdr-app/mods/termlink-protocol
 herdr-app status        # "errors": [] tras guardar
 herdr-app shot x.png    # captura de la ventana
 ```
@@ -66,7 +66,7 @@ Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 100.
   pasos que esperan a verse en `panes()` (`placingStep`), con salida de
   emergencia: nunca dejar una terminal apartada.
 - `herdr-app` no lee `shared.json` en vivo: para probar lo pendiente de
-  `termlink.colocar` hace falta lanzarlo desde el mod (una orden temporal en
+  `termlink-protocol.colocar` hace falta lanzarlo desde el mod (una orden temporal en
   la copia instalada, que `sync` quita después).
 - MOSAICO: lógica pura en `mosaic.js` (qué terminales, formas, huecos,
   escenas, edición del layout), cabecera de casilla en `tile.js` (rol `tile`),
@@ -85,14 +85,14 @@ Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 100.
 
 ## Modo demo y capturas
 
-`herdr-app do termlink.demo` alterna el modo demo: `world.js` da a los roles los
+`herdr-app do termlink-protocol.demo` alterna el modo demo: `world.js` da a los roles los
 datos inventados de `demo.js` en vez de los de herdr (los roles importan
 `spaces`, `panes`, `agents` y `focused` de `world.js`, **nunca de "herdr"**; si
 no, la demo enseñaría proyectos reales). Las terminales del centro siguen siendo
 reales: `pane.js` las pasa por `paneView()`.
 
 `node tools/capturas.mjs` usa la ventana unos 20 s: pone el layout del repo con
-`"toast": "termlink"` (el mod cierra los avisos de herdr para que no salgan en la
+`"toast": "termlink-protocol"` (el mod cierra los avisos de herdr para que no salgan en la
 foto), crea un espacio temporal con `tools/demo/agente.mjs` y `shell.mjs`,
 activa la demo, captura en `appearance` oscura y clara, y lo restaura todo.
 Rehazlas cuando cambie el aspecto.
@@ -115,7 +115,7 @@ Rehazlas cuando cambie el aspecto.
 - Monitor: nodo `monitor` (oculto, weight 1) con el rol `monitor` y el bloque
   `monitor-term` `{terminal}`. `showMonitor()` en `kit.js` usa `layout.set`, que
   reescribe el layout instalado. Al arrancar empieza cerrado (`closeMonitorOnBoot`).
-- Teclas (`keys.json`, sección `layout:termlink` → `termlink.<orden>`, despacho en
+- Teclas (`keys.json`, sección `layout:termlink-protocol` → `termlink-protocol.<orden>`, despacho en
   `kit.js:monitorCommand`): Ctrl+Shift+M monitor, Alt+Shift+←/→ anterior/siguiente,
   Ctrl+Shift+I ir al panel, Ctrl+Shift+A fijar o soltar (`terminal.pin`),
   Ctrl+Shift+G mosaico, Ctrl+Shift+D distribuciones, Ctrl+Shift+J menú
@@ -141,8 +141,11 @@ Público desde 2026-12-14, con el topic `herdr-layout`: la tienda
 `preview.png`. Todo lo que se sube se ve: nada de nombres de proyectos reales,
 rutas de usuario ni conversaciones, tampoco en tests ni mensajes de commit.
 
-El nombre "termlink", el rótulo de la cabecera, "VAULT" y "ACCESO DENEGADO."
-se quedan: son términos de uso común en la estética de terminal retro. Lo que
+Se llama Termlink Protocol (id `termlink-protocol`) porque la galería ya tiene
+un layout "Termlink" de otro autor con `layouts/termlink.json` y `mods/termlink`:
+nada de este repo puede volver a usar `termlink` a secas, o chocan al instalar
+los dos. El rótulo de la cabecera, "VAULT" y "ACCESO DENEGADO." se quedan:
+son términos de uso común en la estética de terminal retro. Lo que
 no va en ningún sitio (código, documentos, commits) es el nombre de un juego u
 otra obra concreta.
 

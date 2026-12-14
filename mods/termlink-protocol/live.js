@@ -1,5 +1,5 @@
 // Lógica pura de EN CURSO y del monitor, sin imports de herdr para poder
-// probarla con node --test (mods/termlink/test/live.test.mjs).
+// probarla con node --test (mods/termlink-protocol/test/live.test.mjs).
 
 import { agentEntry } from "./dir.js";
 
@@ -111,7 +111,7 @@ export function keyLabel(keys) {
 /** La tecla de `action` según keys.json (las de este layout primero), o null. */
 export function keyFor(bindings, action) {
   const all = bindings.filter((b) => b.action === action);
-  const b = all.find((x) => x.section === "layout:termlink") ?? all.find((x) => x.section === "global") ?? all[0];
+  const b = all.find((x) => x.section === "layout:termlink-protocol") ?? all.find((x) => x.section === "global") ?? all[0];
   return b ? keyLabel(b.keys) : null;
 }
 
@@ -125,17 +125,17 @@ export function deadMonitorStep(tries) {
 /** La ayuda (F1): secciones con [orden, qué hace]. La tecla se lee de keys.json. */
 export const HELP = [
   ["AGENTES", [
-    ["termlink.atender", "ir al agente que te espera"],
-    ["termlink.monitor", "abrir o cerrar el monitor"],
-    ["termlink.prev", "anterior en el monitor"],
-    ["termlink.next", "siguiente en el monitor"],
-    ["termlink.ir", "ir al panel de la terminal del monitor"],
-    ["termlink.fijar", "fijar o soltar la terminal en la que estás"],
+    ["termlink-protocol.atender", "ir al agente que te espera"],
+    ["termlink-protocol.monitor", "abrir o cerrar el monitor"],
+    ["termlink-protocol.prev", "anterior en el monitor"],
+    ["termlink-protocol.next", "siguiente en el monitor"],
+    ["termlink-protocol.ir", "ir al panel de la terminal del monitor"],
+    ["termlink-protocol.fijar", "fijar o soltar la terminal en la que estás"],
   ]],
   ["VARIAS TERMINALES", [
-    ["termlink.colocar", "poner otra terminal a un lado (menú [+])"],
-    ["termlink.mosaico", "MOSAICO: fijadas y en curso a la vez"],
-    ["termlink.distribucion", "DISTRIBUCIÓN: formas fijas y escenas"],
+    ["termlink-protocol.colocar", "poner otra terminal a un lado (menú [+])"],
+    ["termlink-protocol.mosaico", "MOSAICO: fijadas y en curso a la vez"],
+    ["termlink-protocol.distribucion", "DISTRIBUCIÓN: formas fijas y escenas"],
     ["pane.split:right", "dividir a la derecha con una shell"],
     ["pane.split:down", "dividir abajo con una shell"],
     ["pane.zoom", "ampliar el panel o volver"],
@@ -147,7 +147,7 @@ export const HELP = [
     ["space.new", "proyecto nuevo"],
     ["layout.toggle:sidebar", "ocultar o enseñar la barra lateral"],
     ["layout.switch", "cambiar de layout"],
-    ["termlink.ayuda", "esta ayuda"],
+    ["termlink-protocol.ayuda", "esta ayuda"],
   ]],
 ];
 

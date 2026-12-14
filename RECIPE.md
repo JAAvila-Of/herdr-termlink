@@ -9,41 +9,53 @@ y EN CURSO, un flujo de datos animado y un REGISTRO de eventos. En el centro,
 las terminales en marcos rectos con una cabecera de texto. A la derecha, un
 monitor que se abre a voluntad y enseña en vivo la terminal de otro agente. Abajo,
 una línea de comando que no para de recibir transmisiones inventadas y, de vez
-en cuando, alguna misteriosa. Todo está en español y hay una variante ámbar
-del tema.
+en cuando, alguna misteriosa. Sigue el modo claro u oscuro del sistema: fósforo
+verde sobre negro en oscuro, tinta verde sobre papel en claro. Todo está en
+español, hay una variante ámbar del tema y un modo demo con proyectos
+inventados para enseñarlo sin datos reales.
 
 ![TermLink](preview.png)
 
+![TermLink en modo claro](preview-claro.png)
+
 ## Qué se ve
 
-**Aspecto general.** Tema `termlink`. Las terminales no tienen fondo propio
-(`terminal_opacity` 0, fondo del marco `#00000000`) y quedan sobre el liso
-`#020a04` de la ventana. Las líneas de barrido solo están en la cabecera y en la
-barra lateral, nunca detrás del texto de las terminales. La letra de la interfaz
+**Aspecto general.** El tema sigue la apariencia del sistema (o el
+`appearance` de los ajustes): `termlink-claro` en claro y `termlink` en oscuro.
+Las terminales no tienen fondo propio (`terminal_opacity` 0, fondo del marco
+`#00000000`) y quedan sobre el fondo liso de la ventana (`#020a04` en oscuro,
+`#eef4e8` en claro). Las líneas de barrido solo están en la cabecera y en la
+barra lateral, nunca detrás del texto de las terminales. Con un tema claro, esas
+dos zonas llevan encima un velo del color del papel con alfa `d9` (`#eef4e8d9`,
+un 85 %), que deja las rayas apenas insinuadas. La letra de la interfaz
 es VT323 a 20 px (con interlineado de 21 px), salvo donde se indica. Las terminales
 van en IBM Plex Mono de 14 px, peso 400 y 600 en negrita, con un margen interior
 de 10 px en vertical y 8 px en horizontal. No hay barra de título del sistema
 (`titlebar: "none"`).
 
-Paleta (tema `termlink` en verde y `termlink-ambar` en ámbar; los mismos nombres
-y otros valores):
+Paleta: `termlink` en verde, `termlink-claro` en modo claro y `termlink-ambar`
+en ámbar, que se elige a mano. Los tres temas usan las mismas claves con otros
+valores:
 
-| papel | clave del tema | verde | ámbar |
-|---|---|---|---|
-| fondo | `background`, `canvas`, `chrome` | `#020a04` | `#0a0602` |
-| texto encendido, acento, trabajando, hecho | `foreground`, `accent`, `working`, `done` | `#5ff08c` | `#ffb641` |
-| texto secundario | `muted`, `input` | `#46c873` | `#d08c30` |
-| texto apagado, inactivo | `dim`, `idle`, `unknown` | `#239a4c` | `#a8742e` |
-| líneas y marcos | `border` | `#1f8a45` | `#9a6a28` |
-| bloqueado | `blocked` | `#ff6b4a` | `#ff5a3c` |
-| fondo suave (línea de comando, paso del ratón) | `raised` | `#062e14` | `#2e1d08` |
-| selección | `selected`, `selection` | `#0b6b2c` | `#7a4f15` |
-| superficies | `surface` / `popover` | `#031008` / `#041409` | `#100a03` / `#140d04` |
+| papel | clave del tema | verde | claro | ámbar |
+|---|---|---|---|---|
+| fondo | `background`, `canvas`, `chrome` | `#020a04` | `#eef4e8` | `#0a0602` |
+| texto encendido, trabajando, hecho | `foreground`, `working`, `done` | `#5ff08c` | `#0b3d1c` | `#ffb641` |
+| acento (borde del panel con foco) | `accent` | `#5ff08c` | `#0b6b2c` | `#ffb641` |
+| texto secundario | `muted`, `input` | `#46c873` | `#1f5c33` | `#d08c30` |
+| texto apagado, inactivo | `dim`, `idle`, `unknown` | `#239a4c` | `#3e7550` | `#a8742e` |
+| líneas y marcos | `border` | `#1f8a45` | `#5c8c6a` | `#9a6a28` |
+| bloqueado | `blocked` | `#ff6b4a` | `#b3261e` | `#ff5a3c` |
+| fondo suave (línea de comando, paso del ratón) | `raised` | `#062e14` | `#dbe8d2` | `#2e1d08` |
+| selección | `selected`, `selection` | `#0b6b2c` | `#b9d8c0` | `#7a4f15` |
+| superficies | `surface` / `popover` | `#031008` / `#041409` | `#e6efdf` / `#f5f9f1` | `#100a03` / `#140d04` |
 
 ANSI verde: `#0a1f10 #ff6b4a #4cf582 #ffd24a #3fd8b0 #c8ff5a #7dffd8 #8fe8a8`
 y en brillante `#2fbf62 #ff8a6a #6bff9a #ffe38a #6fe8c8 #dcff8a #a8ffe6 #c8ffd8`.
 ANSI ámbar: `#1f1408 #ff5a3c #c8e05a #ffd24a #e0a050 #ff9a5a #ffe2b0 #e0b070`
-y `#d8963c #ff7a5c #dcf07a #ffe38a #f0b870 #ffb87a #fff0d0 #ffe8c0`. Todo es
+y `#d8963c #ff7a5c #dcf07a #ffe38a #f0b870 #ffb87a #fff0d0 #ffe8c0`.
+ANSI claro: `#0b2414 #b3261e #11692f #7d5200 #0d6363 #556400 #0a6655 #4d6b57`
+y `#34553f #c43a2c #167d3e #8f6200 #127272 #647500 #0e7564 #d9e6d6`. Todo es
 casi monocromo; solo el rojo y el amarillo conservan su tono, para errores,
 avisos y diffs. El texto «invertido» que aparece más abajo es el color de fondo
 sobre una barra del color de texto encendido.
@@ -55,7 +67,9 @@ No se pueden arrastrar para cambiarles el tamaño.
 
 Lleva el fondo de barrido y arrastra la ventana. Tiene un borde inferior de 1 px
 en `border` y un margen lateral de 16 px, y sus grupos van separados por 22 px.
-De izquierda a derecha:
+En macOS sin barra de título y fuera de pantalla completa, el margen izquierdo
+deja sitio a los botones de la ventana: `(traffic_lights[0] + 64) / zoom` px
+(78 px a zoom 1). De izquierda a derecha:
 
 - **Rótulo** en dos líneas. Arriba, `HERDR INDUSTRIES (TM) TERMLINK PROTOCOL`
   en color encendido, con un cursor `█` mientras se escribe. Debajo, a 17 px
@@ -138,7 +152,8 @@ agente con foco va invertida). Abajo del todo, `[>]`.
 12 px entre sus columnas. De izquierda a derecha:
 
 - **Terminales de la pestaña activa.** Marco recto (radio 0) con borde de 1 px
-  en `border`, que pasa a 2 px en `#5ff08c` (`accent`) en el panel con foco.
+  en `border`, que pasa a 2 px en `accent` (`#5ff08c`; `#0b6b2c` en claro) en
+  el panel con foco.
   Hay 12 px entre paneles y los que no tienen foco llevan un velo del 35 %. Hay
   marco aunque la pestaña tenga un solo panel. Cada panel lleva arriba una
   cabecera de 26 px, siempre a la vista, en VT323 de 19 px:
@@ -169,9 +184,9 @@ Tiene fondo `raised` (`#062e14`), borde superior de 1 px en color encendido y
 - Un cursor de bloque de 10×18 px en color encendido.
 - A la derecha, los recuentos que no son cero: `1 BLOQ` en rojo,
   `· 2 TRAB` y `· 1 HECHO` en color encendido.
-- En color apagado, `DD.MM.AAAA · CTRL-SHIFT-P paleta · ctrl-shift-l layout`. La
-  tecla de la paleta se lee de `keys.json` (sección `global`, `app.palette`), y
-  sin ella ese trozo no sale.
+- En color apagado, `DD.MM.AAAA · Ctrl+Shift+P paleta · Ctrl+Shift+L layout`.
+  Las dos teclas se leen de `keys()`, las que tengan `app.palette` y
+  `layout.switch`. Si una acción no tiene tecla, su trozo no sale.
 
 ## Cómo se comporta
 
@@ -202,6 +217,10 @@ escalonado 70 ms entre una y otra.
   pulsar otra vez el que está abierto lo cierra. El contador `BLOQUEADOS`, solo
   cuando marca algo, abre en el monitor la primera bloqueada que no tienes
   delante (con el aviso «Ver la bloqueada en el monitor (Ctrl+Shift+M)»).
+  La tecla que aparece entre paréntesis en este aviso y en los del monitor se
+  lee de `keys()`: primero la de la sección `layout:termlink`, después la
+  `global`, con el formato `Ctrl+Shift+M` o `Alt+Shift+←`. Si la acción no tiene
+  tecla, el aviso sale sin paréntesis.
   `TRABAJANDO` no se pulsa. Los botones de ventana minimizan, maximizan y cierran.
 - **DIRECTORIO.** Un proyecto se selecciona; una pestaña con nombre se
   selecciona; una terminal selecciona su pestaña y enfoca su panel.
@@ -220,8 +239,9 @@ escalonado 70 ms entre una y otra.
   vuelta. Se salta la terminal que ya tienes delante, salvo que sea la única.
   `[*]` fija o suelta la terminal. `[IR]` cierra el monitor y va a su panel.
   `[X]` cierra el monitor. Si la terminal del monitor desaparece, a los 50 ms
-  se pasa a la siguiente de la ronda o, si no queda ninguna, se cierra. Si el
-  agente solo termina, el monitor se queda en él.
+  pasa a la siguiente de la ronda (o se cierra si no queda ninguna). Si eso no
+  la cambia, a los 50 ms siguientes lo cierra, y si tampoco se puede, deja de
+  intentarlo. Si el agente solo termina, el monitor se queda en él.
 - **Cabecera de panel.** Un clic enfoca el panel. Al pasar el ratón aparecen
   `[Z]` (ampliar; `[z]` si ya está ampliado) y `[X]` (cerrar el panel).
 - **Línea de comando.** Un clic en cualquier punto abre la paleta de Herdr. No
@@ -234,10 +254,46 @@ escalonado 70 ms entre una y otra.
 | Ctrl+Shift+M | `termlink.monitor` | abre el monitor (en la primera bloqueada que no tienes delante, o en la primera de la ronda) o lo cierra |
 | Alt+Shift+← / → | `termlink.prev` / `termlink.next` | anterior o siguiente en el monitor; si está cerrado, lo abre |
 | Ctrl+Shift+I | `termlink.ir` | va al panel de la terminal del monitor y lo cierra |
-| Ctrl+Shift+A | `termlink.fijar` | fija o suelta la terminal en la que estás si es un agente; si no, nada |
+| Ctrl+Shift+A | `termlink.fijar` | fija o suelta la terminal en la que estás si es un agente; si no, muestra el aviso «Solo se fijan agentes» («Esta terminal no tiene un agente: herdr no la puede fijar.», 3 s) |
+| (sin tecla) | `termlink.demo` | entra o sale del modo demo: `herdr-app do termlink.demo` |
 
 `Ctrl+Shift+B` (ocultar la barra) y `Ctrl+Shift+L` (cambiar de layout) son de
 Herdr.
+
+### Modo claro y oscuro
+
+El layout sigue la apariencia del sistema, o el `appearance` (`"light"` o
+`"dark"`) de `settings.json`. El cambio se hace en vivo: todo el mod lee los
+colores del tema en cada dibujo. El velo de papel sobre las líneas de barrido
+se pone o se quita según la luminancia del fondo del tema
+(`0,2126·R + 0,7152·G + 0,0722·B > 0,5`), no según su nombre. Así, cualquier
+tema claro que se elija a mano también lo lleva.
+
+### Modo demo
+
+`herdr-app do termlink.demo` lo activa y otra vez lo apaga. El estado se guarda
+en el valor compartido `termlink.demo`, que dura entre arranques. Con la demo
+activa, la cabecera, el DIRECTORIO, el riel, FIJADOS, EN CURSO, el flujo, el
+REGISTRO, el monitor y la línea de comando enseñan un mundo inventado en lugar
+del real:
+
+- `tienda-web` (rama `main`), desplegado. Tiene la pestaña `api` con `claude`
+  (Claude Code, «Refactor del carrito», trabajando, 4 min) y `pwsh` (shell,
+  `npm test`), y dos pestañas sin nombre: Codex «Migrar tests a vitest»
+  (bloqueado, 2 min) y Pi «Revisar PR #42» (hecho, 1 min). Su primera
+  terminal tiene el foco.
+- `docs` (`guia`): Claude Code «Guía de instalación», trabajando, fijado, 12 min.
+- `infra` (`staging`): Codex «Desplegar staging», bloqueado, 6 min.
+- `app-movil` (`login`): Pi «Corregir el login», hecho, 9 min.
+- `notas`: una shell sola.
+
+Los tiempos cuentan desde el momento en que se mira, y el mundo se recalcula
+como mucho una vez por segundo. El REGISTRO se vacía al entrar y al salir de la
+demo. Dentro, empieza con su propio registro de ejemplo: `conectado`, `HECHO.`,
+dos `ACCESO DENEGADO.` y `trabajando`. Las terminales del centro siguen siendo
+las reales. La cabecera de un panel real que se llame como un panel de ejemplo
+de la pestaña con foco (`claude`, `pwsh`) toma de este la carpeta
+(`~/tienda-web`), la rama y el estado, para que case con la barra lateral.
 
 ### Sonidos
 
@@ -307,18 +363,26 @@ bloqueado no se tocan.
 ## De qué está hecho
 
 ```
-layouts/termlink.json   el árbol de nodos, la letra y el tema
-layouts/termlink.svg    vista previa del selector de layouts ("preview")
-themes/termlink.json    tema verde
-themes/termlink-ambar.json
-keys.json               sección layout:termlink
-mods/termlink/          un solo mod con roles
-  mod.json              { "place": "none", "title": "TermLink" }
-  main.js  kit.js  header.js  tree.js  dir.js  live.js  monitor.js  pane.js  cmd.js  chatter.js
+layouts/termlink.json      el árbol de nodos, la letra y los temas
+layouts/termlink.svg       vista previa del selector de layouts ("preview"), con la paleta verde
+themes/termlink.json       tema oscuro (verde)
+themes/termlink-claro.json tema claro (tinta sobre papel)
+themes/termlink-ambar.json variante ámbar
+keys.json                  sección layout:termlink
+preview.png                captura en oscuro (modo demo)
+preview-claro.png          captura en claro (modo demo)
+mods/termlink/             un solo mod con roles
+  mod.json                 { "place": "none", "title": "TermLink" }
+  main.js  kit.js  world.js  header.js  tree.js  monitor.js  pane.js  cmd.js
+  dir.js  live.js  chatter.js  demo.js       (lógica pura, con tests)
   fonts/  img/  sounds/  test/
+tools/sync.mjs             instala en herdr copiando
+tools/capturas.mjs         rehace preview.png y preview-claro.png
+tools/demo/agente.mjs, shell.mjs   terminales de ejemplo para las capturas
 ```
 
-**Árbol del layout** (raíz: `background: "background"`, `theme: "termlink"`,
+**Árbol del layout** (raíz: `background: "background"`,
+`theme: { "light": "termlink-claro", "dark": "termlink" }`,
 `font: "IBM Plex Mono"`, `font_size` 14, `font_weight` 400,
 `font_weight_bold` 600, `ui_font: "VT323"`, `terminal_padding` [10, 8],
 `terminal_opacity` 0, `titlebar: "none"`, `traffic_lights` [14, 18],
@@ -351,17 +415,32 @@ Marco de los paneles de `main`: `header: { content: { mod: "termlink", props:
 
 **El mod.** `main.js` elige el rol por `props().role`. La cabecera de panel
 recibe `{ pane, terminal }` sin `role`, así que, si hay `pane`, el rol es
-`pane`. Con un rol desconocido dibuja `termlink: rol desconocido "…"`.
+`pane`. Una copia que llega sin `role` pero con `title` y `overlay` es un aviso
+de Herdr: eso solo pasa cuando el layout lleva `"toast": "termlink"`, que
+únicamente pone `tools/capturas.mjs`. En ese caso cierra el aviso al momento
+con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
+`termlink: rol desconocido "…"`.
 
-- `kit.js`: colores con nombres de fósforo (`C()`), raíz común en VT323
-  (`root(el, size)`), `statusTag`, sonidos, `narrow()` (barra de menos de
-  160 px), `toggleRail()`, `togglePanel()`, `monitorAddr()`, `showMonitor()`,
-  `stepMonitor()`, `goToMonitored()`, `monitorCommand()` (despacho de las teclas)
-  y `pin()`.
-- `header.js`: rol `header`.
+- `world.js`: lo que el mod sabe de Herdr. Exporta `spaces`, `panes`, `agents`
+  y `focused`, que con la demo activa salen de `demo.js` y si no, de `herdr`.
+  También `demoOn`, `toggleDemo` (valor compartido `termlink.demo`), `demo()`
+  (el mundo de ejemplo, recalculado como mucho una vez por segundo) y
+  `paneView(p)`. Los roles importan esas cuatro funciones de aquí, nunca de
+  `herdr`. `pane.js` es la excepción: lee los paneles reales y los pasa por
+  `paneView`.
+- `kit.js`: colores con nombres de fósforo (`C()`), `light()` (tema claro por
+  luminancia), `paper(el)` (velo `background` + `d9` con tema claro), raíz común
+  en VT323 (`root(el, size)`), `statusTag`, sonidos, `narrow()` (barra de menos
+  de 160 px), `toggleRail()`, `togglePanel()`, `monitorAddr()`, `showMonitor()`,
+  `stepMonitor()`, `goToMonitored()`, `monitorCommand()` (despacho de
+  `termlink.*`, incluida `demo`), `tip(texto, acción)` y `pin()`.
+- `header.js`: rol `header`. Su raíz pasa por `paper()` y calcula el margen
+  izquierdo de macOS con `window()` (`platform`, `titlebar`, `fullscreen`),
+  `layout().traffic_lights` y `settings().zoom`.
 - `tree.js`: rol `tree`, con el DIRECTORIO, FIJADOS, EN CURSO, el flujo, el
-  REGISTRO y el riel. En `init` escucha `nextCommand()` para las teclas
-  `termlink.*` y cierra el monitor al arrancar.
+  REGISTRO y el riel. Su raíz pasa por `paper()` también en el riel. En `init`
+  escucha `nextCommand()` para las teclas `termlink.*` y cierra el monitor al
+  arrancar. Al cambiar `demoOn()`, reinicia el REGISTRO.
 - `monitor.js`: rol `monitor`, la cabecera del monitor.
 - `pane.js`: rol `pane`, la cabecera de cada panel.
 - `cmd.js`: rol `cmd`, la línea de comando y su máquina de estados (teclear,
@@ -371,19 +450,27 @@ recibe `{ pane, terminal }` sin `role`, así que, si hay `pane`, el rol es
     `spaceStatus` y `streamPace`.
   - `live.js`: `enCurso`, `fijados`, `ronda`, `pinTarget`, `nextSince`,
     `stepAddr`, `ago`, `withMonitor`, `agentName`, `monitorable`, `openTarget`,
-    `toggleTarget` y `rowClick`.
+    `toggleTarget`, `rowClick`, `keyLabel` (`ctrl-shift-m` → `Ctrl+Shift+M`,
+    `left` → `←`), `keyFor` (la tecla de una acción, primero la de
+    `layout:termlink` y después la `global`) y `deadMonitorStep` (`0` →
+    `"next"`, `1` → `"close"`, después `null`).
   - `chatter.js`: `rng` (mulberry32), `burst`, `eventLine`, `reveal`,
     `typeDelay`, `pauseAfter`, `glitch` y `noiseFrames`.
-- `test/`: `dir.test.mjs`, `live.test.mjs` y `chatter.test.mjs` (50 pruebas).
-  `contrast.py <tema.json>…` exige, contra el fondo, texto ≥ 10:1, `muted` y
-  `ansi[8]` ≥ 7:1, `dim` ≥ 4.5:1 y `border` ≥ 3:1.
+  - `demo.js`: `demoWorld(now)` (`{ spaces, panes, agents, focused, log }`, con
+    la misma forma que los datos de Herdr; direcciones `d1`…`d9`, ids
+    `demo-s1`…) y `demoPane(world, nombre)`. Los logos son los de Herdr
+    (`icons/claude.svg`, `codex.svg`, `pi.svg`, `shell.svg`).
+- `test/`: `dir.test.mjs`, `live.test.mjs`, `chatter.test.mjs` y
+  `demo.test.mjs` (57 pruebas). `contrast.py <tema.json>…` exige, contra el
+  fondo, texto ≥ 10:1, `muted` y `ansi[8]` ≥ 7:1, `dim` ≥ 4.5:1 y
+  `border` ≥ 3:1. Los tres temas lo cumplen.
 
 **Funciones de `herdr` que usa:** `theme`, `settings`, `playSound`,
-`checking`, `layout`, `shared`/`setShared` (clave `termlink.sidebar`), `run`,
-`agents`, `panes`, `spaces`, `terminals`, `focused`, `window`, `home`, `keys`,
-`props`, `openOverlay` y `nextCommand`. Del kit gráfico: `div`, `image`, `svg`,
-`h_flex` y `v_flex`, y las animaciones nativas `.frames()`, `.loop()` y
-`.transition()`.
+`checking`, `layout`, `shared`/`setShared` (claves `termlink.sidebar` y
+`termlink.demo`), `run`, `agents`, `panes`, `spaces`, `terminals`, `focused`,
+`window`, `home`, `keys`, `props`, `notify`, `openOverlay`, `closeOverlay` y
+`nextCommand`. Del kit gráfico: `div`, `image`, `svg`, `h_flex` y `v_flex`, y
+las animaciones nativas `.frames()`, `.loop()` y `.transition()`.
 
 **Órdenes que lanza:** `space.select`, `tab.select`, `pane.focus`, `pane.zoom`,
 `pane.close`, `agent.focus`, `terminal.pin`, `layout.set`, `layout.resize`,
@@ -391,32 +478,60 @@ recibe `{ pane, terminal }` sin `role`, así que, si hay `pane`, el rol es
 `window.minimize`, `window.maximize` y `window.close`. Abre como emergente el mod
 `new-menu` de Herdr (`kind: "popup"`, 250×512).
 
-**Programas, red y archivos:** ninguno. No usa `exec` ni `hc`, no sale a la red
-y no lee archivos fuera de su carpeta.
+**Programas, red y archivos:** el mod no usa ninguno. No usa `exec` ni `hc`, no
+sale a la red y no lee archivos fuera de su carpeta. Las herramientas de
+`tools/` sí: `sync.mjs` escribe en la carpeta de Herdr (el mod, los temas,
+`keys.json` y, si falta, el layout). `capturas.mjs` ejecuta `herdr-app`
+(`do`, `ls`, `status` y `shot`), lanza `node tools/demo/*.mjs` en terminales
+nuevas y toca durante unos segundos `layouts/termlink.json` y `settings.json`
+de Herdr.
+
+**Capturas (`node tools/capturas.mjs`).** Usa la ventana abierta durante unos
+segundos y hace esto:
+1. Instala el repo con `sync.mjs` y escribe el layout del repo con
+   `"toast": "termlink"`, para que no salga ningún aviso en las fotos.
+2. Hace `layout.switch`.
+3. Crea un espacio temporal `tienda-web`, en una carpeta temporal, con la
+   pestaña `api`. Su panel izquierdo ejecuta `tools/demo/agente.mjs` y se
+   renombra `claude`; el panel derecho, dividido, ejecuta `tools/demo/shell.mjs`
+   y se renombra `pwsh`. Las dos imprimen una sesión inventada (un arreglo del
+   carrito y `npm test` con 128 pruebas en verde) y la vuelven a dibujar cada
+   2 s.
+4. Lanza `termlink.demo`.
+5. Escribe `appearance: "dark"` y `"light"` en `settings.json` y hace
+   `herdr-app shot` a `preview.png` y `preview-claro.png` (1718×1391 en este
+   equipo).
+6. Pase lo que pase, al final devuelve `settings.json`, apaga la demo, cierra
+   el espacio, vuelve al proyecto que estaba activo, restaura el layout
+   instalado y el layout anterior, y borra la carpeta temporal.
 
 **Arte:**
 - `img/scanlines.png`: 1920×1200 RGBA. Alterna 2 px transparentes y 2 px de
   negro al 10 % de opacidad (alfa 26), con un viñeteado negro que llega a
   alfa 176 en las esquinas. Se pone con `fit: "cover"` en `header` y `sidebar`.
+  Es la misma imagen en los dos modos: el layout no puede cambiarla según la
+  apariencia, y por eso el modo claro la tapa con `paper()`.
 - `fonts/`: `VT323-Regular.ttf` y IBM Plex Mono (`Regular`, `Medium`,
   `SemiBold` y `Bold`), las dos con licencia OFL (`OFL-VT323.txt`,
   `OFL-IBMPlexMono.txt`). Herdr carga solo los `.ttf` de la carpeta `fonts/`
   de un mod.
 - `sounds/`: `boot.mp3` (0,25 s), `tick.mp3` (0,03 s) y `key.mp3` (0,015 s),
   pitidos cortos generados con ffmpeg.
+- `layouts/termlink.svg`: esquema de 320×200 con la paleta verde actual
+  (`#5ff08c`, `#46c873`, `#239a4c`).
 
 ## Cuidado con
 
-- **`layout.set` reescribe `layouts/termlink.json`.** Abrir, cambiar o cerrar
-  el monitor hace un `layout.set` con todo el árbol (`withMonitor` cambia
-  `monitor.hidden` y `monitor-term.content.terminal`). Herdr vuelve a escribir
-  el archivo con su orden de claves, guarda también lo que la persona ha
-  arrastrado (por ejemplo, el ancho de la barra) y deja los números en coma
-  flotante de 32 bits: `veil: 0.35` acaba como `0.3499999940395355`. El archivo
-  del repo es una de esas escrituras. `monitor-term` conserva la última
-  dirección enseñada (`"t5"`), que en otra máquina no existe, y por eso el
-  monitor empieza oculto y se cierra al arrancar. `tools/sync.mjs` solo copia
-  el layout si falta, salvo con `--layout`.
+- **`layout.set` reescribe la copia instalada de `layouts/termlink.json`.**
+  Abrir, cambiar o cerrar el monitor hace un `layout.set` con todo el árbol
+  (`withMonitor` cambia `monitor.hidden` y `monitor-term.content.terminal`).
+  Herdr vuelve a escribir el archivo con su orden de claves, guarda también lo
+  que la persona ha arrastrado (por ejemplo, el ancho de la barra) y deja los
+  números en coma flotante de 32 bits (`veil: 0.35` se vuelve
+  `0.3499999940395355`). El archivo del repo está limpio, pero `monitor-term`
+  aún guarda la última dirección enseñada (`"t5"`), que en otra máquina no
+  existe; por eso el monitor empieza oculto y se cierra al arrancar.
+  `tools/sync.mjs` solo copia el layout si falta, salvo con `--layout`.
 - **Se instala copiando, no enlazando.** Herdr no sigue enlaces (junction o
   symlink) al vigilar sus mods: si `mods/termlink` es un enlace, guardar no
   recarga el mod. `node tools/sync.mjs` copia el mod, los temas y los atajos
@@ -426,6 +541,20 @@ y no lee archivos fuera de su carpeta.
   Plex Mono sustituyó a PxPlus IBM VGA, que no tiene negrita real (Herdr la
   sintetizaba y se emborronaba) y solo es nítida a 16 o 32 px. Los 17 px
   resultaron grandes, y por eso quedó en 14.
+- **El modo claro no cambia la imagen de barrido**, que es negra y estropearía
+  el papel. La cubre el velo de `paper()`, y hay que aplicarlo en todas las
+  raíces que tienen esa imagen debajo: la cabecera, el árbol y también el riel.
+  `light()` decide por la luminancia del fondo, no por el nombre del tema.
+- **Los roles leen el mundo de `world.js`, nunca de `herdr`.** Un `spaces`,
+  `panes`, `agents` o `focused` importado de `herdr` enseñaría proyectos reales
+  con la demo activa. `pane.js` es la excepción a propósito: las terminales del
+  centro son reales.
+- **La demo es para mirar, no para usarla.** Sus ids (`demo-s2`, `d3`…) no existen
+  en Herdr, así que con la demo activa los clics de la barra, del riel, de
+  FIJADOS/EN CURSO y del contador BLOQUEADOS no hacen nada (`go()` en `tree.js`,
+  `demoOn()` en `header.js`). `termlink.demo` se guarda en un valor compartido,
+  pero `closeMonitorOnBoot` apaga la demo al arrancar: no sobrevive a un
+  reinicio. No tiene tecla.
 - **Medidores con `▰▱`.** En VT323, `▁▂▃` salen con huecos.
 - **Animaciones nativas, no temporizadores.** Las etiquetas, los parpadeos, el
   flujo y los glifos del riel usan `.frames()`, `.loop()` y `.transition()`.
@@ -435,24 +564,20 @@ y no lee archivos fuera de su carpeta.
   ritmo cambia. Solo el tecleo del rótulo y la línea de comando usan
   temporizadores, y la línea de comando se para con la ventana oculta.
 - **`checking()`**: durante `herdr-app check` no se teclea nada, no suena nada,
-  no se escuchan teclas y el rótulo sale entero.
+  no se escuchan teclas, no se leen las teclas para los avisos y el rótulo
+  sale entero.
 - **Las teclas las escucha la copia `tree`.** `nextCommand()` está en `tree.js`.
-  Un layout derivado sin el rol `tree` se queda sin `termlink.*`.
+  Un layout derivado sin el rol `tree` se queda sin `termlink.*`, y también
+  sin `termlink.demo`.
 - **Una terminal en el monitor comparte tamaño con su panel.** Mientras se ve en
   el monitor, se redimensiona al ancho del monitor, y al volver a su panel
   recupera el suyo.
 - **EN CURSO cuenta desde que el mod vio el cambio**, no desde `since`.
-  Recargar pone todos los tiempos a `ahora`.
-- **Ctrl+Shift+A solo fija agentes**, porque Herdr no fija otras terminales. En
-  una que no es agente no hace nada y no avisa.
-- **Textos fijos:** `ctrl-shift-l layout` de la línea de comando está escrito a
-  mano y no sigue a `keys.json`. Los avisos del monitor y del contador también
-  nombran las teclas a mano.
-- **macOS:** el rótulo empieza a 16 px del borde y no deja hueco a los
-  semáforos de la ventana (`traffic_lights` [14, 18]). Está hecho y probado en
-  Windows.
-- **Pendiente:** si `layout.set` fallase con el monitor en una terminal ya
-  cerrada, el monitor reintentaría cada 50 ms.
+  Recargar pone todos los tiempos a `ahora`. En la demo, en cambio, cuentan
+  desde el `since` de ejemplo.
+- **`capturas.mjs` usa tu ventana de verdad.** Durante unos segundos cambia de
+  layout, crea y cierra un espacio, y escribe `settings.json`. Lo restaura todo
+  aunque algo falle, pero no conviene tocar la ventana mientras corre.
 - **Límites:** REGISTRO, 5 líneas; EN CURSO, 6 filas a la vista; FIJADOS, 4;
   cada contador de la cabecera, 4 celdas más `+N`; riel, 58 px (el `min` de la
   barra); una ráfaga, 6 líneas como mucho.
@@ -460,8 +585,6 @@ y no lee archivos fuera de su carpeta.
   fósforo, hay que elegir en Claude Code su tema oscuro de solo colores ANSI
   (`/theme`). En este equipo, además, `settings.json` lleva
   `minimum_contrast: 4.5`. Ninguna de las dos cosas la pone el layout.
-- La vista previa `layouts/termlink.svg` es anterior a la paleta actual (usa
-  `#1aff66`).
 
 ## Listo cuando
 
@@ -469,8 +592,10 @@ y no lee archivos fuera de su carpeta.
   `monitor`) y `herdr-app status` no da errores tras `layout.switch
   {"name":"termlink"}`.
 - `cd mods/termlink && node --test test/dir.test.mjs test/live.test.mjs
-  test/chatter.test.mjs` pasa las 50 pruebas, y `python
-  mods/termlink/test/contrast.py themes/termlink.json themes/termlink-ambar.json`
+  test/chatter.test.mjs test/demo.test.mjs` pasa las 57 pruebas (de uno en uno,
+  porque `node --test test/` cuenta mal). Desde la raíz, `node --test
+  tools/sync.test.mjs` pasa las 3. `python mods/termlink/test/contrast.py
+  themes/termlink.json themes/termlink-ambar.json themes/termlink-claro.json`
   dice OK.
 - Al cambiar al layout, el rótulo se teclea, suena `boot`, el subtítulo dice
   `ACCESO CONCEDIDO` y luego `ENTER COMMAND`, y las filas del árbol aparecen
@@ -487,14 +612,31 @@ y no lee archivos fuera de su carpeta.
 - Un clic en una fila de EN CURSO abre el monitor con esa terminal en vivo y
   la fila se invierte; otro clic lo cierra; un doble clic va a su panel.
   `[◄]`, `[►]`, `[IR]`, `[X]`, Ctrl+Shift+M, Alt+Shift+←/→ y Ctrl+Shift+I hacen
-  lo descrito.
+  lo descrito, y sus avisos nombran la tecla de `keys.json` (`Ctrl+Shift+M`).
+- Al cerrar la terminal que enseña el monitor, este pasa a la siguiente en
+  curso o se cierra, y `herdr-app status` no acumula errores.
 - Ctrl+Shift+A (o `[*]`) sobre un agente lo pone en FIJADOS aunque esté
-  parado, y `[◄]` y `[►]` lo recorren primero.
+  parado, y `[◄]` y `[►]` lo recorren primero. Sobre una shell sale el aviso
+  «Solo se fijan agentes».
 - `[ ARCHIVOS ]` y `[ CAMBIOS ]` abren y cierran el panel derecho, y el botón
   del panel abierto se ve invertido.
 - `[<]` pliega la barra a un riel de 58 px con iniciales e indicadores, y `[>]`
   la devuelve a su ancho.
-- La línea de comando teclea, anima y borra transmisiones sin parar, y un clic
-  en ella abre la paleta.
+- La línea de comando teclea, anima y borra transmisiones sin parar; muestra a
+  la derecha la tecla de la paleta y la de cambiar de layout, y un clic en ella
+  abre la paleta.
+- Con `appearance: "light"` en `settings.json` (o el sistema en claro), todo
+  pasa a tinta `#0b3d1c` sobre papel `#eef4e8`; la cabecera y la barra lateral,
+  también en riel, quedan pálidas, sin rayas negras marcadas. Con `"dark"`
+  vuelve al fósforo sobre `#020a04`.
+- `herdr-app do termlink.demo` llena la barra, los contadores, el monitor y la
+  línea de comando con `tienda-web`, `docs`, `infra`, `app-movil` y `notas`:
+  `tienda-web` desplegado con `api` (`claude`, `pwsh`), los otros plegados con
+  `[TRAB...]`, `[BLOQ]` o `[HECHO]`, `Guía de instalación` en FIJADOS, y en el
+  REGISTRO el de ejemplo. Otra vez la misma orden devuelve los datos reales con
+  el REGISTRO vacío desde `sesión iniciada`.
+- `node tools/capturas.mjs` deja `preview.png` en oscuro y `preview-claro.png`
+  en claro, los dos con la demo y sin avisos, y la ventana vuelve a quedar como
+  estaba.
 - Al cambiar el layout a `theme: "termlink-ambar"`, todo pasa a ámbar sin
   más cambios.

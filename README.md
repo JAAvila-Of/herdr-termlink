@@ -4,9 +4,12 @@ Layout para [herdr](https://herdr.dev) con aspecto de terminal de fósforo verde
 árbol de proyectos y terminales con el estado de cada agente, monitor dividido
 para vigilar una terminal sin dejar la tuya, contadores de bloqueados y
 trabajando en la cabecera, y una línea de comandos que capta transmisiones
-mientras espera.
+mientras espera. Sigue la apariencia del sistema: fósforo verde en modo oscuro
+y tinta verde sobre papel en modo claro.
 
-![TermLink](preview.png)
+![TermLink en modo oscuro](preview.png)
+
+![TermLink en modo claro](preview-claro.png)
 
 ## Instalar
 
@@ -50,6 +53,10 @@ node tools/sync.mjs --watch
 
 Cada archivo que guardes en el repo llega a herdr y se recarga al momento. Más
 detalles en [AGENTS.md](AGENTS.md).
+
+`herdr-app do termlink.demo` activa o quita el **modo demo**: proyectos y agentes
+inventados en lugar de los tuyos, para enseñar el layout sin enseñar tu trabajo.
+`node tools/capturas.mjs` lo usa para rehacer `preview.png` y `preview-claro.png`.
 
 ## Licencias
 

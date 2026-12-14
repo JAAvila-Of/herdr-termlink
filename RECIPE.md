@@ -318,6 +318,8 @@ escalonado 70 ms entre una y otra.
 | Ctrl+Shift+I | `termlink.ir` | va al panel de la terminal del monitor y lo cierra |
 | Ctrl+Shift+A | `termlink.fijar` | fija o suelta la terminal en la que estás si es un agente; si no, muestra el aviso «Solo se fijan agentes» («Esta terminal no tiene un agente: herdr no la puede fijar.», 3 s) |
 | Ctrl+Shift+G | `termlink.mosaico` | abre o cierra el mosaico |
+| Ctrl+Shift+J | `termlink.colocar` | abre el menú COLOCAR del panel con foco, centrado (`kind: "dialog"`) |
+| F1 | `termlink.ayuda` | abre la ayuda (ver «Ayuda») |
 | Ctrl+Shift+D | `termlink.distribucion` | abre el menú DISTRIBUCIÓN centrado (ver «Distribuciones y escenas») |
 | Ctrl+Shift+R | `termlink.atender` | va al agente que te espera: los bloqueados primero y luego los terminados sin mirar, cada grupo del que más lleva esperando (`since` de herdr). Desde uno de ellos, pasa al siguiente, con vuelta. Si la terminal está en el mosaico abierto, le da el teclado en su casilla; si no, cierra el mosaico, y el monitor si la enseña, y va a su panel (`agent.focus`). Sin nadie esperando avisa «Nadie te espera»; si solo espera la que tienes delante, «Solo te espera esta» |
 | (sin tecla) | `termlink.demo` | entra o sale del modo demo: `herdr-app do termlink.demo` |
@@ -347,6 +349,16 @@ sigue cerrado.
   cierra el mosaico.
 - Al arrancar Herdr, el mosaico se cierra igual que el monitor, porque sus
   direcciones pueden ser ya otras terminales.
+
+### Ayuda
+
+F1 abre un diálogo de 640×800 (rol `ayuda`): `TERMLINK · AYUDA` con «Esc cierra»
+a la derecha, y las secciones `> AGENTES`, `> VARIAS TERMINALES` y `> HERDR`
+(`live.js:HELP`), cada fila con la tecla que `keys()` tenga para esa orden
+(columna de 210 px; «sin tecla» en color apagado si no tiene) y qué hace.
+Al final, `> CLICS`: proyecto o pestaña, terminal en DIRECTORIO, FIJADOS / EN
+CURSO, `[+]`, `[▦]` y casilla del mosaico. Toda orden `termlink.*` de
+`keys.json` tiene que estar en `HELP` (lo comprueba `test/live.test.mjs`).
 
 ### Distribuciones y escenas
 
@@ -515,6 +527,13 @@ vuelve a dibujar los roles al momento.
     RESPUESTA` en rojo, parpadeando mientras está a la vista, se queda 5 s.
     Empezar a trabajar no se anuncia.
   - Con la ventana oculta no corre nada: se comprueba de nuevo cada 3 s.
+  - **Mientras no estabas**: cuando la ventana pierde el foco
+    (`window().active`), se apunta la hora y el estado de cada agente. Al
+    recuperarlo, si pasaron 2 min o más y algo terminó o alguien espera, sale
+    al momento `MIENTRAS NO ESTABAS (12 MIN) · proyecto · título TERMINÓ ·
+    2 TE ESPERAN` (con uno, su nombre; con varios, cuántos) durante 9 s, en
+    rojo si alguien espera (parpadeando, salvo en modo calma) o encendido si
+    no. Sin nada que contar, no sale.
 
 ## De qué está hecho
 
@@ -876,6 +895,10 @@ segundos y hace esto:
   la línea de comando se queda en reposo salvo los avisos de agentes, y la
   cabecera y la barra lateral son de un color liso. Al apagarlo vuelve todo,
   también el barrido.
+- F1 abre la ayuda con las teclas de tu `keys.json`; Ctrl+Shift+J abre el menú
+  COLOCAR centrado para el panel con foco.
+- Con la ventana sin foco unos minutos mientras un agente termina, al volver
+  la línea de comando dice `MIENTRAS NO ESTABAS (N MIN) · … TERMINÓ`.
 - Con tres agentes bloqueados, Ctrl+Shift+R va al que lleva más rato
   bloqueado, luego al siguiente y después vuelve al primero. Con el mosaico
   abierto se mueve entre sus casillas sin cerrarlo; si el monitor enseña el

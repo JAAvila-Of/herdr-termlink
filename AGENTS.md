@@ -12,7 +12,7 @@ Igual que la carpeta de herdr, que es lo que pide la tienda herdr.dev/layouts:
 - `themes/termlink.json` (verde, modo oscuro), `themes/termlink-claro.json`
   (tinta verde sobre papel, modo claro) y `themes/termlink-ambar.json` (ámbar)
 - `mods/termlink/`: un mod con roles (`header`, `tree`, `monitor`, `pane`, `cmd`, `tile`,
-  `colocar`, `slot`, `formas`)
+  `colocar`, `slot`, `formas`, `ayuda`)
   - `fonts/`: VT323 (interfaz) e IBM Plex Mono (terminales), ambas OFL.
   - `sounds/`: pitidos propios generados con ffmpeg (boot, tick, key).
   - `img/scanlines.png`: líneas de barrido + viñeteado, fondo de `header` y `sidebar`.
@@ -48,7 +48,7 @@ herdr-app status        # "errors": [] tras guardar
 herdr-app shot x.png    # captura de la ventana
 ```
 
-Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 96.
+Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 100.
 
 ## MOSAICO y menú COLOCAR
 
@@ -118,7 +118,9 @@ Rehazlas cuando cambie el aspecto.
 - Teclas (`keys.json`, sección `layout:termlink` → `termlink.<orden>`, despacho en
   `kit.js:monitorCommand`): Ctrl+Shift+M monitor, Alt+Shift+←/→ anterior/siguiente,
   Ctrl+Shift+I ir al panel, Ctrl+Shift+A fijar o soltar (`terminal.pin`),
-  Ctrl+Shift+G mosaico, Ctrl+Shift+R al agente que espera (`esperando` y
+  Ctrl+Shift+G mosaico, Ctrl+Shift+D distribuciones, Ctrl+Shift+J menú
+  COLOCAR, F1 ayuda (toda orden nueva va también en `live.js:HELP`; un test lo
+  exige), Ctrl+Shift+R al agente que espera (`esperando` y
   `atenderTarget` en `live.js`). herdr ya suena y avisa cuando un agente se
   bloquea o termina (`settings.json` → `sounds`): el layout no lo duplica.
 - Animaciones con las nativas de herdr (`.frames`, `.loop`): no redibujan la

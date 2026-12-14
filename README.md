@@ -47,6 +47,8 @@ de la carpeta de herdr.
 | Ctrl+Shift+I | ir al panel de la terminal del monitor |
 | Ctrl+Shift+A | fijar o soltar la terminal en la que estás |
 | Ctrl+Shift+G | abrir o cerrar el MOSAICO: FIJADOS y EN CURSO a la vez |
+| Ctrl+Shift+J | menú para poner otra terminal a un lado (el `[+]` de los paneles) |
+| F1 | ayuda: todas las teclas y qué hace cada clic |
 | Ctrl+Shift+D | DISTRIBUCIÓN: formas fijas del mosaico y escenas guardadas |
 | Ctrl+Shift+R | ir al agente que te espera: el bloqueado que más lleva esperando, luego los terminados sin mirar; pulsa otra vez para el siguiente |
 

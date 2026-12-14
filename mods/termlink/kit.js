@@ -207,6 +207,9 @@ export function goToMonitored() {
 
 /** Teclas del layout (keys.json, sección layout:termlink → "termlink.<orden>"). */
 export function monitorCommand(cmd) {
+  // En la demo las terminales son de ejemplo: el monitor y fijar irían a
+  // direcciones que no existen. Solo responden la propia demo y el aviso del mosaico.
+  if (demoOn() && cmd !== "demo" && cmd !== "mosaico") return;
   if (cmd === "monitor") showMonitor(toggleTarget(agents(), monitorAddr()));
   else if (cmd === "prev") stepMonitor(-1);
   else if (cmd === "next") stepMonitor(1);

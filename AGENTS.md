@@ -48,7 +48,7 @@ herdr-app status        # "errors": [] tras guardar
 herdr-app shot x.png    # captura de la ventana
 ```
 
-Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 106.
+Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 119.
 
 ## MOSAICO y menú COLOCAR
 
@@ -131,9 +131,10 @@ Rehazlas cuando cambie el aspecto.
 - `tools/sync.mjs` no pisa el layout instalado, pero sí le lleva `options` del
   repo (`withOptions`): son declaraciones; lo elegido vive en `settings.json`.
 - La línea de comandos escribe lo que reporta cada agente (`report.msg` de
-  `terminals()`, vía `world.js:reports`), no texto inventado; en la demo, los
-  mensajes de `demo.js:SAYS`. Sus textos propios (avisos) son originales:
-  nada de nombres ni frases de juegos u otras obras.
+  `terminals()`, vía `world.js:reports`; en la demo, `demo.js:SAYS`) por
+  delante de las transmisiones inventadas de `chatter.js:burst`, que siguen
+  entre medias. Esos textos son originales: nada de nombres ni frases de
+  juegos u otras obras.
 - Archivos con CRLF en su mayoría y `core.autocrlf=false` en este repo: no
   normalizar finales de línea (`sed -i` en Git Bash quita el CRLF).
 

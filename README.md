@@ -5,7 +5,7 @@ Layout para [herdr](https://herdr.dev) con aspecto de terminal de fósforo verde
 para vigilar una terminal sin dejar la tuya, un mosaico para ver varias a la
 vez, contadores de bloqueados y
 trabajando en la cabecera, y una línea de comandos que va escribiendo lo que
-hace cada agente. Sigue la apariencia del sistema: fósforo verde en modo oscuro
+hace cada agente y, entre medias, capta transmisiones. Sigue la apariencia del sistema: fósforo verde en modo oscuro
 y tinta verde sobre papel en modo claro.
 
 ![Termlink Protocol en modo oscuro](preview.png)
@@ -59,8 +59,9 @@ de la carpeta de herdr.
 ## Modo calma
 
 En Ajustes > Aspecto, **Modo calma** quita el movimiento: nada parpadea, los
-estados no se animan, la línea de comando enseña enteros y quietos lo que dicen
-los agentes y los avisos de los que terminan o se bloquean, y la cabecera y la barra
+estados no se animan, la línea de comando deja el tráfico y solo enseña,
+enteros y quietos, lo que dicen los agentes y los avisos de los que terminan o
+se bloquean, y la cabecera y la barra
 lateral pierden las líneas de barrido. Los colores siguen diciendo lo mismo.
 
 ## Varias terminales

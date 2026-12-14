@@ -11,7 +11,8 @@ monitor que se abre a voluntad y enseña en vivo la terminal de otro agente; y
 un MOSAICO que cambia el centro por una cuadrícula con hasta seis agentes a la
 vez. Abajo,
 una línea de comando que va escribiendo, como un teletipo, lo que está haciendo
-cada agente. Sigue el modo claro u oscuro del sistema: fósforo
+cada agente y, entre medias, transmisiones inventadas y, de vez en cuando,
+alguna misteriosa. Sigue el modo claro u oscuro del sistema: fósforo
 verde sobre negro en oscuro, tinta verde sobre papel en claro. Todo está en
 español, hay una variante ámbar del tema y un modo demo con proyectos
 inventados para enseñarlo sin datos reales.
@@ -208,8 +209,8 @@ Tiene fondo `raised` (`#062e14`), borde superior de 1 px en color encendido y
 
 - `>`.
 - El texto: lo que dice un agente (`docs · Guía de instalación › Leyendo
-  docs/instalar.md`) o un aviso; sin nada que contar, `escribe una orden o a
-  dónde ir` en color secundario.
+  docs/instalar.md`), un aviso o la transmisión en curso; en reposo,
+  `escribe una orden o a dónde ir` en color secundario.
 - Un cursor de bloque de 10×18 px en color encendido.
 - A la derecha, los recuentos que no son cero: `1 BLOQ` en rojo,
   `· 2 TRAB` y `· 1 HECHO` en color encendido.
@@ -492,9 +493,11 @@ Aspecto, apagado de serie). Encendido:
   y el flujo de datos quietos.
 - El rótulo sale entero, sin teclearse ni pitar, y las filas del árbol no
   aparecen escalonadas.
-- La línea de comando no teclea ni borra, y en reposo no tiene fallos de
-  señal: lo que dicen los agentes y los avisos salen enteros y quietos, y el
-  de bloqueo no parpadea.
+- La línea de comando no tiene ráfagas, fallos de señal ni mensajes
+  misteriosos. Lo último que dijo un agente sale entero y se queda a la vista
+  hasta que alguno diga otra cosa; los avisos de terminar o bloquearse salen
+  enteros y quietos el tiempo de siempre (4 s o 5 s) y luego vuelve lo último
+  de los agentes.
 - La cabecera y la barra lateral pierden la imagen de barrido: el `set` de la
   opción les pone `"background": "background"`.
 
@@ -526,30 +529,51 @@ vuelve a dibujar los roles al momento.
   sí. Tras recargar, todos dicen `ahora`.
 - **Hora.** La de la cabecera cambia con el minuto. La fecha de la línea de
   comando se revisa cada 15 minutos.
-- **Línea de comando.** Escribe lo que dice cada agente: el mensaje que reporta
-  a herdr (`report.msg` de `terminals()`, el mismo que enseña `hc get`), que
-  mientras trabaja suele ser lo que está haciendo (`Leyendo src/app.ts`) y al
-  terminar, su última pregunta. Sale como `proyecto · tarea › mensaje` (la
-  etiqueta de `agentEntry`), en color encendido si trabaja, rojo si está
-  bloqueado y secundario si ya no trabaja; en una sola línea y 160 caracteres
-  como mucho. Cada mensaje nuevo entra en una cola (uno por agente, 4 como
-  mucho: con muchos hablando, solo lo último). Se teclea como un teletipo (de 6
-  a 40 ms por letra, y de 60 a 150 ms tras `. , : · … »`) con un rastro de
-  basura (`#$%&*+=?/\<>@!░▒▓`) delante del cursor, se lee al menos 2,5 s y se
-  queda a la vista mientras no llegue otro y su agente siga ahí; entonces se
-  borra hacia atrás a tirones (de 3 a 7 letras cada 8 a 18 ms) y sale el
-  siguiente. Al arrancar, o al entrar y salir de la demo, empieza por lo último
-  del agente más reciente que trabaja o espera (si no hay ninguno, el más
-  reciente de todos), sin escribir de golpe lo de todos. Sin agentes que digan
-  nada, la línea reposa con el texto de reposo, que sufre fallos de señal: de 1
-  a 3 letras cambiadas por basura durante 50 a 140 ms. El cursor se queda fijo
-  mientras algo se escribe o se borra, y parpadea (1060 ms) en reposo o
-  mientras se lee.
-  - Eventos: cuando un agente termina o se bloquea, se corta lo que hubiera y
-    se anuncia al momento, y lo que esperaba va detrás. `ENTRANTE ▸ proyecto ·
-    título · HECHO.` en color encendido se queda 4 s; `ALERTA ▸ proyecto ·
-    título · ESPERA RESPUESTA` en rojo, parpadeando mientras está a la vista,
-    se queda 5 s. Empezar a trabajar no se anuncia.
+- **Línea de comando.** Lo que dicen los agentes va primero (ver abajo); entre
+  medias, transmisiones inventadas. La primera ráfaga llega entre 2,5 y 5,5 s después de
+  arrancar. Cada línea se teclea como un teletipo (de 6 a 40 ms por letra, y de
+  60 a 150 ms tras `. , : · … »`) con un rastro de basura (`#$%&*+=?/\<>@!░▒▓`)
+  delante del cursor. Después se queda a la vista y se borra hacia atrás a
+  tirones (de 2 a 5 letras cada 8 a 18 ms). Una ráfaga tiene de 1 a 6 líneas.
+  Entre ráfagas hay un silencio de 1,5 a 6 s (uno de cada cuatro sin silencio),
+  en el que el texto de reposo sufre fallos de señal: de 1 a 3 letras cambiadas
+  por basura durante 50 a 140 ms. El cursor se queda fijo mientras algo se
+  escribe, se anima o se borra, y parpadea (1060 ms) en reposo o mientras se lee.
+  - Transmisiones normales: búsqueda de canales (`BUSCANDO CANALES…`,
+    `CH 07 · SIN PORTADORA`, `CANAL 07 ABIERTO · 2400 BAUDIOS`), paquetes
+    (`RX PAQUETE #0412 · 256 B · CRC 0x3F2A OK`, con número siempre creciente),
+    sondeos a terminales reales (`SONDEO t3 · proyecto · título…`,
+    `ACK t3 · 42 ms · TRABAJANDO 5 MIN`), inventario (`INVENTARIO · 3 PROYECTOS ·
+    4 AGENTES · 2 TRABAJANDO`), señal débil, mensajes cifrados que a veces
+    nombran a un agente real, barras de progreso `▰▱` que avanzan a trompicones
+    (el 12 % falla y acaba en rojo), barridos de frecuencia, volcados
+    hexadecimales, autodiagnóstico y retransmisiones a un proyecto real.
+  - Mensajes misteriosos: van siempre solos en su ráfaga. Pesan 2 de 37 de día y
+    8 de 43 entre las 00:00 y las 06:00. Empiezan con un origen dudoso
+    (`TRANSMISIÓN ENTRANTE · ORIGEN DESCONOCIDO`), traen un cuerpo como
+    `«NO ESTÁS SOLO EN ESTE CANAL»`, `«SON LAS 03:12. ¿POR QUÉ SIGUES
+    DESPIERTO?»`, `«HAY ALGO MÁS EN PROYECTO»` o `«CUENTO 5 AGENTES. DEBERÍAN SER
+    4.»` (o una estación de números que dicta cifras una a una y acaba en
+    `… REPITO`) y se cierran con `…SILENCIO EN TODOS LOS CANALES` o algo
+    parecido. Mientras se leen, el texto tiembla: cada 0,25 a 0,9 s cambian
+    letras durante 60 a 170 ms. Nunca se repite dos veces seguidas el mismo.
+  - Eventos reales: cuando un agente termina o se bloquea, se corta lo que
+    hubiera y se anuncia al momento. `ENTRANTE ▸ proyecto · título · HECHO.` en
+    color encendido se queda 4 s; `ALERTA ▸ proyecto · título · ESPERA
+    RESPUESTA` en rojo, parpadeando mientras está a la vista, se queda 5 s.
+    Empezar a trabajar no se anuncia.
+  - Lo que dicen los agentes: el mensaje que cada uno reporta a herdr
+    (`report.msg` de `terminals()`, el mismo que enseña `hc get`), que
+    mientras trabaja suele ser lo que está haciendo (`Leyendo src/app.ts`) y
+    al terminar, su última pregunta. Sale como `proyecto · tarea › mensaje`
+    (la etiqueta de `agentEntry`), en color encendido si trabaja, rojo (sin
+    parpadeo) si está bloqueado y secundario si ya no trabaja; en una línea y
+    160 caracteres como mucho. Cuando un agente dice algo nuevo, corta la
+    transmisión inventada que hubiera (lo que quedaba de su ráfaga se pierde)
+    y sale enseguida; si se está escribiendo otro mensaje real, va detrás. En
+    cola, uno por agente y 4 como mucho. Se lee 5 s y vuelve el tráfico. Al
+    arrancar, o al entrar y salir de la demo, sale solo lo último del agente
+    más reciente que trabaja o espera, no todo de golpe.
   - Con la ventana oculta no corre nada: se comprueba de nuevo cada 3 s.
   - **Mientras no estabas**: cuando la ventana pierde el foco
     (`window().active`), se apunta la hora y el estado de cada agente. Al
@@ -684,9 +708,9 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
     `left` → `←`), `keyFor` (la tecla de una acción, primero la de
     `layout:termlink-protocol` y después la `global`) y `deadMonitorStep` (`0` →
     `"next"`, `1` → `"close"`, después `null`).
-  - `chatter.js`: `rng` (mulberry32), `latestActivity`, `newActivity`,
-    `activityLine`, `eventLine`, `awayLine`, `reveal`, `typeDelay`, `glitch` y
-    `noiseFrames`.
+  - `chatter.js`: `rng` (mulberry32), `burst`, `latestActivity`,
+    `newActivity`, `activityLine`, `eventLine`, `awayLine`, `reveal`,
+    `typeDelay`, `pauseAfter`, `glitch` y `noiseFrames`.
   - `mosaic.js`: `MOSAIC_MAX` (6), `mosaicAgents` (`{ list, extra }`),
     `gridCols` (1→[1], 2→[1,1], 3→[1,1,1], 4→[2,2], 5→[2,2,1], 6→[2,2,2]),
     `withMosaic(layout, dirs)`, `mosaicAddrs(layout)` y `depth(valor)` (los
@@ -700,7 +724,7 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
     (`icons/claude.svg`, `codex.svg`, `pi.svg`, `shell.svg`).
 - `test/`: `dir.test.mjs`, `live.test.mjs`, `chatter.test.mjs`,
   `demo.test.mjs`, `mosaic.test.mjs`, `place.test.mjs` y `prompt.test.mjs`
-  (106 pruebas). Uno de ellos carga
+  (119 pruebas). Uno de ellos carga
   `layouts/termlink-protocol.json`, abre el mosaico con 6 casillas y exige
   `depth({ layout }) <= 16`. `contrast.py <tema.json>…` exige, contra el
   fondo, texto ≥ 10:1, `muted` y `ansi[8]` ≥ 7:1, `dim` ≥ 4.5:1 y
@@ -842,7 +866,7 @@ segundos y hace esto:
   aunque algo falle, pero no conviene tocar la ventana mientras corre.
 - **Límites:** REGISTRO, 5 líneas; EN CURSO, 6 filas a la vista; FIJADOS, 4;
   cada contador de la cabecera, 4 celdas más `+N`; riel, 58 px (el `min` de la
-  barra); cola de la línea de comando, 4 mensajes.
+  barra); una ráfaga, 6 líneas como mucho; lo que dicen los agentes, 4 en cola.
 - **Fuera del layout:** para que el texto de Claude Code se lea sobre el
   fósforo, hay que elegir en Claude Code su tema oscuro de solo colores ANSI
   (`/theme`). En este equipo, además, `settings.json` lleva
@@ -855,7 +879,7 @@ segundos y hace esto:
   {"name":"termlink-protocol"}`.
 - `cd mods/termlink-protocol && node --test test/dir.test.mjs test/live.test.mjs
   test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs
-  test/place.test.mjs test/prompt.test.mjs` pasa las 106 pruebas (de uno en
+  test/place.test.mjs test/prompt.test.mjs` pasa las 119 pruebas (de uno en
   uno, porque `node --test test/` cuenta mal). Desde la raíz, `node --test
   tools/sync.test.mjs` pasa las 5. `python mods/termlink-protocol/test/contrast.py
   themes/termlink-protocol.json themes/termlink-protocol-ambar.json themes/termlink-protocol-claro.json`
@@ -938,9 +962,9 @@ segundos y hace esto:
   abierto se mueve entre sus casillas sin cerrarlo; si el monitor enseña el
   agente al que va, se cierra. Sin nadie esperando sale «Nadie te espera». El
   aviso del indicador BLOQUEADOS nombra la tecla.
-- La línea de comando escribe lo que dicen los agentes: al cambiar el mensaje
-  de uno, el anterior se borra y sale el nuevo (en la demo, cada 15 s); a la
-  derecha solo la fecha y `F1 ayuda`.
+- La línea de comando teclea, anima y borra transmisiones sin parar, y cuando
+  un agente dice algo nuevo (en la demo, cada 15 s) lo corta y sale
+  `proyecto · tarea › mensaje`; a la derecha solo la fecha y `F1 ayuda`.
   Un clic o Ctrl+Shift+Espacio la abren: `clau` ofrece el proyecto Claude
   con `(1/2)`, Intro va a él, `mosaico` + Intro lo abre y Esc devuelve el
   teclado a la terminal de antes.

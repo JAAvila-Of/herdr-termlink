@@ -6,16 +6,17 @@
 // y silencios cortos en los que la línea en reposo sufre fallos de señal. De
 // vez en cuando (más de madrugada), un mensaje misterioso que tiembla al leerlo. Que un agente termine o se bloquee corta el ruido y
 // se anuncia al momento. Con la ventana oculta, nada corre. En modo calma no
-// hay tráfico: solo esos avisos, enteros y quietos. Ver chatter.js.
+// hay tráfico: solo esos avisos, enteros y quietos. Al volver a la ventana tras
+// un rato, MIENTRAS NO ESTABAS resume qué terminó y quién espera. Ver chatter.js.
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { keys, run, checking } from "herdr";
+import { keys, run, checking, window as appWindow } from "herdr";
 import { agents, spaces } from "./world.js";
 import { C, root, sound, visible, calm, blink } from "./kit.js";
 import { keyFor } from "./live.js";
 import { agentEntry } from "./dir.js";
-import { burst, eventLine, reveal, typeDelay, pauseAfter, glitch } from "./chatter.js";
+import { burst, eventLine, awayLine, reveal, typeDelay, pauseAfter, glitch } from "./chatter.js";
 
 const R = Math.random;
 const PLACEHOLDER = "escribe un comando (ir a, nueva terminal, dividir…)";
@@ -159,6 +160,34 @@ export default class Cmd {
     });
   }
 
+  /** Corta lo que hubiera y pone `lines` en la línea ya. */
+  announce(cx, lines) {
+    this.gen++;
+    this.queue = lines;
+    this.cur = null;
+    this.glitched = null;
+    this.wait(cx, 60, (cx) => this.next(cx));
+  }
+
+  /** La ventana pierde el foco: se apunta cuándo y cómo estaba cada agente. Lo
+   *  recupera: si pasó un rato, MIENTRAS NO ESTABAS (chatter.js:awayLine). */
+  away(cx) {
+    const active = appWindow()?.active;
+    if (active === undefined || active === this.active || checking()) return;
+    const was = this.active;
+    this.active = active;
+    if (was === undefined) return;
+    if (!active) {
+      this.awayAt = Date.now();
+      this.awayBefore = new Map(agents().map((a) => [a.address, a.status]));
+      return;
+    }
+    if (!this.awayAt) return;
+    const l = awayLine(this.awayBefore, agents().map((a) => ({ address: a.address, status: a.status, label: agentEntry(a).text })), Date.now() - this.awayAt);
+    this.awayAt = null;
+    if (l) this.announce(cx, [l]);
+  }
+
   /** Un agente terminó o se bloqueó: corta lo que hubiera y lo anuncia ya. */
   track(cx) {
     const list = agents();
@@ -170,15 +199,12 @@ export default class Cmd {
       .map((a) => eventLine(agentEntry(a).text, a.status))
       .filter(Boolean);
     if (!news.length) return;
-    this.gen++;
-    this.queue = news;
-    this.cur = null;
-    this.glitched = null;
-    this.wait(cx, 60, (cx) => this.next(cx));
+    this.announce(cx, news);
   }
 
   render(cx) {
     this.track(cx);
+    this.away(cx);
     const c = C();
     const list = agents();
     const count = (s) => list.filter((a) => a.status === s).length;

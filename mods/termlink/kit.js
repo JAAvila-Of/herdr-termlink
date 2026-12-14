@@ -293,7 +293,7 @@ export function atender() {
 export function monitorCommand(cmd) {
   // En la demo las terminales son de ejemplo: el monitor y fijar irían a
   // direcciones que no existen. Solo responden la propia demo y el aviso del mosaico.
-  if (demoOn() && cmd !== "demo" && cmd !== "mosaico" && cmd !== "distribucion") return;
+  if (demoOn() && !["demo", "mosaico", "distribucion", "ayuda"].includes(cmd)) return;
   if (cmd === "monitor") showMonitor(toggleTarget(agents(), monitorAddr()));
   else if (cmd === "prev") stepMonitor(-1);
   else if (cmd === "next") stepMonitor(1);
@@ -301,7 +301,8 @@ export function monitorCommand(cmd) {
   else if (cmd === "demo") toggleDemo();
   else if (cmd === "mosaico") toggleMosaic();
   else if (cmd === "atender") atender();
-  else if (cmd === "colocar") openPlaceMenu(focused()?.pane);
+  else if (cmd === "colocar") openPlaceMenu(focused()?.pane, "dialog");
+  else if (cmd === "ayuda") openOverlay({ mod: "termlink", kind: "dialog", width: 640, height: 800, props: { role: "ayuda" } });
   else if (cmd === "distribucion") openShapesMenu("dialog");
   else if (cmd === "fijar") {
     const target = pinTarget(agents(), focused());
@@ -316,11 +317,12 @@ export function monitorCommand(cmd) {
  *  cabecera del panel `from`, que sigue ahí cuando la emergente ya se cerró. */
 export const PLACING = "termlink.colocar";
 
-/** Abre el menú [+] junto al puntero, para el panel `pane`. */
-export function openPlaceMenu(pane) {
+/** Abre el menú [+] para el panel `pane`: junto al puntero desde el botón,
+ *  centrado desde una tecla (el puntero puede estar en cualquier sitio). */
+export function openPlaceMenu(pane, kind = "popup") {
   if (!pane) return;
   const n = (shared("termlink.agentes")?.[""] ?? []).filter((a) => a.installed).length || 3;
-  openOverlay({ mod: "termlink", kind: "popup", width: 360, height: Math.min(480, 64 + (3 + n) * 24), props: { role: "colocar", pane } });
+  openOverlay({ mod: "termlink", kind, width: 360, height: Math.min(480, 64 + (3 + n) * 24), props: { role: "colocar", pane } });
 }
 
 const waiting = new Set(); // paneles de origen con un redibujo ya pedido

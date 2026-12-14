@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enCurso, fijados, pinTarget, ronda, nextSince, openTarget, toggleTarget, stepAddr, ago, withMonitor, agentName, monitorable, rowClick, keyLabel, keyFor, deadMonitorStep, esperando, atenderTarget } from "../live.js";
+import fs from "node:fs";
+import { enCurso, fijados, pinTarget, ronda, nextSince, openTarget, toggleTarget, stepAddr, ago, withMonitor, agentName, monitorable, rowClick, keyLabel, keyFor, deadMonitorStep, esperando, atenderTarget, HELP, helpRows } from "../live.js";
 
 const ag = (address, status, seq = 0) => ({ address, status, seq });
 const lista = [ag("t1", "idle"), ag("t2", "working", 5), ag("t3", "blocked", 1), ag("t4", "working", 9), ag("t5", "done")];
@@ -197,4 +198,22 @@ test("atenderTarget: desde una que espera, la siguiente, con vuelta", () => {
 test("atenderTarget: la única que espera es la que tienes delante: null", () => {
   assert.equal(atenderTarget([sp("t4", "blocked", 200)], "t4"), null);
   assert.equal(atenderTarget([sp("t1", "working", 1)], null), null);
+});
+
+test("helpRows: cada acción con la tecla de keys.json; sin tecla, null", () => {
+  const b = [
+    { section: "layout:termlink", keys: "ctrl-shift-r", action: "termlink.atender" },
+    { section: "global", keys: "ctrl-shift-p", action: "app.palette" },
+  ];
+  const rows = helpRows(b).flatMap((s) => s.rows);
+  assert.equal(rows.find((r) => r.action === "termlink.atender").key, "Ctrl+Shift+R");
+  assert.equal(rows.find((r) => r.action === "app.palette").key, "Ctrl+Shift+P");
+  assert.equal(rows.find((r) => r.action === "termlink.monitor").key, null);
+  assert.deepEqual(helpRows(b).map((s) => s.title), HELP.map(([t]) => t));
+});
+
+test("HELP: todas las órdenes de termlink de keys.json salen en la ayuda", () => {
+  const ours = Object.values(JSON.parse(fs.readFileSync(new URL("../../../keys.json", import.meta.url), "utf8"))["layout:termlink"]);
+  const listed = new Set(HELP.flatMap(([, rows]) => rows.map(([a]) => a)));
+  for (const a of ours) assert.ok(listed.has(a), a);
 });

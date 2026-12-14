@@ -122,6 +122,40 @@ export function deadMonitorStep(tries) {
   return tries === 0 ? "next" : tries === 1 ? "close" : null;
 }
 
+/** La ayuda (F1): secciones con [orden, qué hace]. La tecla se lee de keys.json. */
+export const HELP = [
+  ["AGENTES", [
+    ["termlink.atender", "ir al agente que te espera"],
+    ["termlink.monitor", "abrir o cerrar el monitor"],
+    ["termlink.prev", "anterior en el monitor"],
+    ["termlink.next", "siguiente en el monitor"],
+    ["termlink.ir", "ir al panel de la terminal del monitor"],
+    ["termlink.fijar", "fijar o soltar la terminal en la que estás"],
+  ]],
+  ["VARIAS TERMINALES", [
+    ["termlink.colocar", "poner otra terminal a un lado (menú [+])"],
+    ["termlink.mosaico", "MOSAICO: fijadas y en curso a la vez"],
+    ["termlink.distribucion", "DISTRIBUCIÓN: formas fijas y escenas"],
+    ["pane.split:right", "dividir a la derecha con una shell"],
+    ["pane.split:down", "dividir abajo con una shell"],
+    ["pane.zoom", "ampliar el panel o volver"],
+    ["pane.close", "cerrar el panel (termina su terminal)"],
+  ]],
+  ["HERDR", [
+    ["app.palette", "paleta de órdenes"],
+    ["tab.new", "pestaña nueva"],
+    ["space.new", "proyecto nuevo"],
+    ["layout.toggle:sidebar", "ocultar o enseñar la barra lateral"],
+    ["layout.switch", "cambiar de layout"],
+    ["termlink.ayuda", "esta ayuda"],
+  ]],
+];
+
+/** HELP con la tecla de cada orden según keys.json (null si no tiene). */
+export function helpRows(bindings) {
+  return HELP.map(([title, rows]) => ({ title, rows: rows.map(([action, text]) => ({ action, text, key: keyFor(bindings, action) })) }));
+}
+
 /** Los que te esperan: bloqueados y luego terminados sin mirar, cada grupo del
  *  que más lleva esperando (`since` de herdr; sin hora, al final). */
 export function esperando(agents) {

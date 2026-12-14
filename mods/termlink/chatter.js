@@ -275,6 +275,20 @@ export function burst(snap, r, st) {
 
 /** Lo que pasa de verdad interrumpe el ruido: terminar y bloquearse. Empezar a
  *  trabajar no, que pasa a cada rato. null si no merece aviso. */
+/** Al volver a la ventana tras `awayMs` (2 min o más): lo que terminó desde
+ *  que te fuiste (`before`: dirección → estado) y quién te espera ahora.
+ *  `agents`: [{ address, status, label }]. Nada que contar, null. */
+export function awayLine(before, agents, awayMs) {
+  if (awayMs < 2 * 60e3) return null;
+  const done = agents.filter((a) => a.status === "done" && before.get(a.address) !== "done");
+  const waiting = agents.filter((a) => a.status === "blocked");
+  if (!done.length && !waiting.length) return null;
+  const parts = [`MIENTRAS NO ESTABAS (${Math.round(awayMs / 60e3)} MIN)`];
+  if (done.length) parts.push(done.length === 1 ? `${done[0].label} TERMINÓ` : `${done.length} TERMINARON`);
+  if (waiting.length) parts.push(waiting.length === 1 ? `${waiting[0].label} TE ESPERA` : `${waiting.length} TE ESPERAN`);
+  return line(parts.join(" · "), waiting.length ? "blocked" : "fg", 9000);
+}
+
 export function eventLine(label, status) {
   if (status === "done") return line(`ENTRANTE ▸ ${label} · HECHO.`, "fg", 4000);
   if (status === "blocked") return line(`ALERTA ▸ ${label} · ESPERA RESPUESTA`, "blocked", 5000);

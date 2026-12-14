@@ -7,6 +7,8 @@
     "ctrl-shift-a": "termlink.fijar",
     "ctrl-shift-g": "termlink.mosaico",
     "ctrl-shift-r": "termlink.atender",
-    "ctrl-shift-d": "termlink.distribucion"
+    "ctrl-shift-d": "termlink.distribucion",
+    "ctrl-shift-j": "termlink.colocar",
+    "f1": "termlink.ayuda"
   }
 }

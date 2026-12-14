@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rng, burst, eventLine, reveal, typeDelay, pauseAfter, glitch, noiseFrames } from "../chatter.js";
+import { rng, burst, eventLine, awayLine, reveal, typeDelay, pauseAfter, glitch, noiseFrames } from "../chatter.js";
 
 const snap = {
   spaces: ["Tienda", "Docs", "Claude"],
@@ -224,4 +224,23 @@ test("noiseFrames: el flujo corre un paso a la izquierda por fotograma y muta po
   }
   // Mismo largo y semilla, mismos fotogramas: no reinicia la animación al redibujar.
   assert.deepEqual(noiseFrames(48, rng(5)), fr);
+});
+
+const who = (address, status, label = address) => ({ address, status, label });
+
+test("awayLine: al volver, lo que terminó y quién te espera, con lo que tardaste", () => {
+  const before = new Map([["t1", "working"], ["t2", "working"], ["t3", "blocked"]]);
+  const l = awayLine(before, [who("t1", "done", "Docs · Guía"), who("t2", "blocked", "Web · API"), who("t3", "blocked")], 12 * 60e3);
+  assert.equal(l.text, "MIENTRAS NO ESTABAS (12 MIN) · Docs · Guía TERMINÓ · 2 TE ESPERAN");
+  assert.equal(l.tone, "blocked");
+  const l2 = awayLine(before, [who("t1", "done"), who("t2", "done"), who("t3", "idle")], 3 * 60e3);
+  assert.equal(l2.text, "MIENTRAS NO ESTABAS (3 MIN) · 2 TERMINARON");
+  assert.equal(l2.tone, "fg");
+});
+
+test("awayLine: nada si fue un momento o si nada cambió que te importe", () => {
+  const before = new Map([["t1", "working"]]);
+  assert.equal(awayLine(before, [who("t1", "done")], 60e3), null);
+  assert.equal(awayLine(before, [who("t1", "working")], 30 * 60e3), null);
+  assert.equal(awayLine(new Map([["t1", "done"]]), [who("t1", "done")], 30 * 60e3), null);
 });

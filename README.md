@@ -59,6 +59,12 @@ de la carpeta de herdr.
 | Ctrl+Shift+D | DISTRIBUCIÓN: formas fijas del mosaico y escenas guardadas |
 | Ctrl+Shift+R | ir al agente que te espera: el bloqueado que más lleva esperando, luego los terminados sin mirar; pulsa otra vez para el siguiente |
 
+## Avisos
+
+Los avisos de herdr (un agente que termina o te espera) salen con el aspecto
+del layout: marco y etiqueta del color del nivel, en rojo y parpadeando si es
+una alerta. Un clic te lleva a lo que avisa; `[X]` lo cierra.
+
 ## Modo calma
 
 En Ajustes > Aspecto, **Modo calma** quita el movimiento: nada parpadea, los
@@ -69,7 +75,9 @@ lateral pierden las líneas de barrido. Los colores siguen diciendo lo mismo.
 
 ## Varias terminales
 
-- Cada panel lleva en su cabecera `[+]`, `[Z]` (ampliar) y `[X]` (cerrar):
+- Cada panel lleva en su cabecera lo mismo que su casilla del mosaico (logo,
+  `proyecto · título` y estado; la carpeta y la rama, al pasar el ratón) y
+  `[+]`, `[Z]` (ampliar) y `[X]` (cerrar):
   siempre a la vista en el panel con foco y al pasar el ratón en los demás.
   `[+]` abre un menú para poner otra terminal a cualquier lado (`[←] [→] [↑]
   [↓]`): una shell aquí, un agente nuevo (Claude, Codex…), una shell en otro
@@ -82,6 +90,14 @@ lateral pierden las líneas de barrido. Los colores siguen diciendo lo mismo.
   y aunque sean de proyectos distintos. Un clic en una casilla y escribes en ella;
   doble clic (o `[IR]`) va a su panel; `[X]` la quita; `[↻]` vuelve a mirar quién
   está en curso.
+- **Ir a otra terminal no pierde el mosaico.** Un clic en una terminal de la
+  barra lateral que no está en él la abre a pantalla completa y guarda el
+  mosaico; `[ MOSAICO ◂ ]` lo devuelve tal cual. Si ya está en el mosaico,
+  solo le da el teclado en su casilla. Lo mismo con `[IR]`, el monitor,
+  ATENDER o la línea de comando.
+- **`[▦]` en cada fila de la barra lateral** (al pasar el ratón, con un
+  mosaico abierto o guardado): el mosaico en miniatura con quién ocupa cada
+  casilla; un clic pone ahí esa terminal.
 - **Distribuciones**, como las de Windows: `[▦]` en la cabecera (o
   Ctrl+Shift+D) enseña formas fijas (2 columnas, 66/33, 3 columnas, 2×2, grande
   + 2, grande + 3, 3×2). Un clic en una zona pone ahí la terminal que tienes

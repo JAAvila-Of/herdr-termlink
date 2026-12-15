@@ -12,7 +12,7 @@ Igual que la carpeta de herdr, que es lo que pide la tienda herdr.dev/layouts:
 - `themes/termlink-protocol.json` (verde, modo oscuro), `themes/termlink-protocol-claro.json`
   (tinta verde sobre papel, modo claro) y `themes/termlink-protocol-ambar.json` (ámbar)
 - `mods/termlink-protocol/`: un mod con roles (`header`, `tree`, `monitor`, `pane`, `cmd`, `tile`,
-  `colocar`, `slot`, `formas`, `ayuda`)
+  `colocar`, `slot`, `formas`, `ayuda`, `casilla`, `aviso`)
   - `fonts/`: VT323 (interfaz) e IBM Plex Mono (terminales), ambas OFL.
   - `sounds/`: pitidos propios generados con ffmpeg (boot, tick, key).
   - `img/scanlines.png`: líneas de barrido + viñeteado, fondo de `header` y `sidebar`.
@@ -48,7 +48,7 @@ herdr-app status        # "errors": [] tras guardar
 herdr-app shot x.png    # captura de la ventana
 ```
 
-Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 127.
+Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 132.
 
 ## MOSAICO y menú COLOCAR
 
@@ -74,6 +74,11 @@ Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 127.
   El estado del mosaico vive en el propio layout y se lee con `mosaicState`:
   no hay otra copia que pueda desincronizarse.
   El nodo `mosaic` lo pone y lo quita el mod con `layout.set` junto a `main`.
+- Ir a una terminal que el mosaico no enseña (barra lateral, monitor, IR,
+  ATENDER, línea de comando) lo guarda en `termlink-protocol.mosaico-guardado`
+  antes de quitarlo (`kit.js:parkMosaic`), y MOSAICO lo devuelve. Todo lo que
+  lleve a una terminal pasa por `goToAgent` o `goToTarget`, nunca por
+  `agent.focus` suelto: con el mosaico abierto, el panel quedaría tapado.
 - **Límite de herdr: los argumentos de una orden lanzada desde un mod no pueden
   anidar más de 16 niveles**, y `layout.set` lleva el layout entero. El del repo
   tiene 15 sin mosaico y 16 con 6 casillas: por eso las casillas no llevan
@@ -91,9 +96,9 @@ datos inventados de `demo.js` en vez de los de herdr (los roles importan
 no, la demo enseñaría proyectos reales). Las terminales del centro siguen siendo
 reales: `pane.js` las pasa por `paneView()`.
 
-`node tools/capturas.mjs` usa la ventana unos 20 s: pone el layout del repo con
-`"toast": "termlink-protocol"` (el mod cierra los avisos de herdr para que no salgan en la
-foto), crea un espacio temporal con `tools/demo/agente.mjs` y `shell.mjs`,
+`node tools/capturas.mjs` usa la ventana unos 20 s: pone el layout del repo, cuyo
+`"toast": "termlink-protocol"` manda los avisos a `aviso.js` (en modo demo cierra los
+de herdr para que no salgan en la foto), crea un espacio temporal con `tools/demo/agente.mjs` y `shell.mjs`,
 activa la demo, captura en `appearance` oscura y clara, y lo restaura todo.
 Rehazlas cuando cambie el aspecto.
 

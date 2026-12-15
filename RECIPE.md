@@ -172,11 +172,14 @@ agente con foco va invertida). Abajo del todo, `[>]`.
   el panel con foco.
   Hay 12 px entre paneles y los que no tienen foco llevan un velo del 35 %. Hay
   marco aunque la pestaña tenga un solo panel. Cada panel lleva arriba una
-  cabecera de 26 px, siempre a la vista, en VT323 de 19 px:
-  `[ programa :: ~/carpeta :: rama ]`, de 560 px como máximo y recortada, con
-  `:: ZOOM` al final si el panel está ampliado. Después, una raya de 1 px que
-  ocupa el resto del ancho y, al final, el estado en largo (`[TRABAJANDO...]`,
-  `[BLOQUEADO]`, `[HECHO]`, `[INACTIVO]`). Detrás van los botones `[+]`
+  cabecera de 26 px, siempre a la vista, en VT323 de 19 px, que dice lo mismo
+  que la casilla del mosaico de esa terminal: el logo de 14 px y
+  `proyecto · título` (`dir.js:paneHead`; una shell, `proyecto · powershell`),
+  de 560 px como máximo y recortado, con `[ZOOM]` detrás si el panel está
+  ampliado. La carpeta y la rama salen al pasar el ratón por el título
+  (`~/carpeta :: rama`). Después, una raya de 1 px que ocupa el resto del ancho
+  y, al final, la etiqueta de estado corta (`[TRAB...]`, `[BLOQ]`, `[HECHO]`,
+  `[--]`). Detrás van los botones `[+]`
   (poner otra terminal a un lado, ver «Cabecera de panel» en «Clics»), `[Z]`
   (ampliar; `[z]` si ya lo está) y `[X]` (cerrar), en color apagado. En el panel con foco se ven
   siempre; en los demás, solo al pasar el ratón. En el panel con foco, la
@@ -245,7 +248,9 @@ escalonado 70 ms entre una y otra.
 
 - **Cabecera.** `[ MOSAICO ]` abre o cierra el mosaico (ver «Mosaico» más
   abajo), `[▦]` abre junto al puntero el menú DISTRIBUCIÓN, y `[↻]` vuelve a
-  montar el automático con quien esté en curso en ese momento.
+  montar el automático con quien esté en curso en ese momento. Con un mosaico
+  guardado (ver «Mosaico»), el botón dice `[ MOSAICO ◂ ]` y su aviso «Volver
+  al mosaico que dejaste».
   `[ ARCHIVOS ]` y `[ CAMBIOS ]` abren ese panel a la derecha, y
   pulsar otra vez el que está abierto lo cierra. El contador `BLOQUEADOS`, solo
   cuando marca algo, abre en el monitor la primera bloqueada que no tienes
@@ -258,17 +263,34 @@ escalonado 70 ms entre una y otra.
 - **DIRECTORIO.** Los padres solo se pliegan y despliegan: un proyecto o una
   pestaña con nombre no cambian lo que tienes delante (así un clic no deshace
   una pestaña dividida). Solo una terminal abre algo: selecciona su pestaña,
-  también de otro proyecto, y enfoca su panel. `[ + pestaña ]`, solo bajo el
+  también de otro proyecto, y enfoca su panel. Con el mosaico abierto, si la
+  terminal está en él, solo le da el teclado en su casilla; si no, guarda el
+  mosaico, lo quita y va a su panel (`kit.js:goToTarget`). `[ + pestaña ]`, solo bajo el
   proyecto activo porque el menú crea allí, abre el menú de nuevo de Herdr como ventana emergente de
   250×512 px. `[<]` pliega la barra a riel de 58 px y `[>]` la devuelve al ancho
   que tenía (300 px la primera vez).
+- **`[▦]` en una fila.** Con un mosaico abierto o guardado, al pasar el
+  ratón por una terminal del DIRECTORIO, de FIJADOS o de EN CURSO aparece
+  `[▦]` («Elegir en qué casilla del mosaico va»). Abre junto al puntero una
+  emergente de 420×250 (rol `casilla`, `casilla.js`): `> ¿EN QUÉ CASILLA?`
+  con el nombre de la terminal y el mosaico en miniatura, con sus columnas a
+  escala y en cada casilla `[ n ]` y quién la ocupa (`hueco` si nadie, y
+  `ya está aquí` invertida si es ella). Un clic la pone en esa casilla
+  (`mosaic.js:placeInSlot`): si ya estaba en otra, se cambian; si no, la de
+  antes sale del mosaico. Un mosaico automático elegido así pasa a ser a mano
+  (si no, al reiniciar se reharía sin ella), y mientras tenga menos de 6
+  casillas ofrece `[ + CASILLA ]` para añadirla en una nueva. Si el mosaico
+  estaba guardado, vuelve con ella dentro. Abajo, en color apagado, qué pasará:
+  «en una ocupada, la de antes sale del mosaico», «se cambia de sitio con la
+  que haya» o «el mosaico guardado vuelve con ella». En la demo no aparece.
 - **Riel.** Una celda de proyecto lo selecciona y una de agente va a su
-  terminal. Cada una tiene un aviso al pasar el ratón con el nombre (y el
+  terminal (`goToAgent`, como ATENDER). Cada una tiene un aviso al pasar el ratón con el nombre (y el
   estado del proyecto, p. ej. `web · bloqueado`).
 - **FIJADOS y EN CURSO.** Un clic enseña ese agente en el monitor y otro clic
   en la misma fila cierra el monitor. Un doble clic cierra el monitor y va a su
   panel. Al pasar el ratón, la fila se pinta con fondo `raised` y aparece el
-  aviso «Ver en el monitor · doble clic: abrir su panel».
+  aviso «Ver en el monitor · doble clic: abrir su panel». El doble clic,
+  con el mosaico abierto, va como ATENDER: a su casilla o guardando el mosaico.
 - **Monitor.** `[◄]` y `[►]` pasan al anterior o al siguiente de la ronda: primero
   los fijados y luego los que están en curso, en el orden de Herdr y dando la
   vuelta. Se salta la terminal que ya tienes delante, salvo que sea la única.
@@ -313,7 +335,8 @@ escalonado 70 ms entre una y otra.
   - `herdr-app do termlink-protocol.colocar` (sin tecla) lo abre para el panel con foco.
 - **Casilla del mosaico.** Un clic en la cabecera da el teclado a esa terminal
   (`pane.focus {terminal}`), y el aviso dice «Clic: escribir aquí · doble clic:
-  ir a su panel». Un doble clic o `[IR]` cierra el mosaico y va a su panel.
+  ir a su panel». Un doble clic o `[IR]` guarda el mosaico, lo quita y va a
+  su panel.
   `[X]` la quita del mosaico, y si no queda ninguna, el mosaico se cierra.
 - **Línea de comando.** Un clic en cualquier punto, o Ctrl+Shift+Espacio, le
   da el teclado: lo que hubiera se aparta y queda `>` con lo que escribes y, a la
@@ -329,8 +352,8 @@ escalonado 70 ms entre una y otra.
   9 opciones como mucho. Tab completa la elegida; Intro la ejecuta, o la
   completa si espera algo detrás (`escena `); Esc cierra y devuelve el teclado
   al panel de antes, igual que tras una orden. Ir a una terminal la busca en su
-  casilla si el mosaico la tiene; si no, cierra el mosaico, y el monitor si la
-  enseña, y va a su panel (`tab.select` + `pane.focus`). Ir a un proyecto es
+  casilla si el mosaico la tiene; si no, guarda el mosaico y lo quita, cierra
+  el monitor si la enseña, y va a su panel (`tab.select` + `pane.focus`). Ir a un proyecto es
   `space.select`. La paleta de Herdr sigue en su tecla.
 
 ### Teclas (solo con este layout a la vista)
@@ -366,12 +389,20 @@ sigue cerrado.
 - Si hay más de 6, se abre con 6 y avisa «El mosaico enseña 6» («N más no
   caben: fija las que quieras ver siempre.», 3,5 s).
 - Con la demo activa no se abre, porque enseñaría terminales reales. Avisa «El
-  mosaico enseña terminales reales» («Sal del modo demo (herdr-app do
-  termlink-protocol.demo) para usarlo.»).
+  mosaico enseña terminales reales» («Clic aquí para salir del modo demo y
+  usarlo.», 4 s); el clic en el aviso lanza `termlink-protocol.demo`.
 - Cuando la terminal de una casilla deja de existir, a los 50 ms sale sola del
   mosaico, y si era la última, el mosaico se cierra.
-- Abrir el monitor (con un clic en EN CURSO, en BLOQUEADOS o con sus teclas)
-  cierra el mosaico.
+- **Ir a otra terminal no lo pierde.** Abrir el monitor (con un clic en EN
+  CURSO, en BLOQUEADOS o con sus teclas), `[IR]` en una casilla, ATENDER, una
+  terminal del DIRECTORIO o de la línea de comando que el mosaico no enseña:
+  todo eso quita el mosaico, pero antes lo guarda con la huella de cada casilla
+  (`termlink-protocol.mosaico-guardado`). `[ MOSAICO ◂ ]` (o Ctrl+Shift+G) lo
+  devuelve igual: cada casilla con su terminal, o con la que más se le parezca
+  si cambió la dirección (`place.js:unparkMosaic`, como una escena); el
+  automático se queda con las que encuentre. Si no encuentra ninguna, abre el
+  automático de siempre. Cerrar el mosaico con `[ MOSAICO ]`, o abrir otro
+  (forma, escena, automático), olvida el guardado.
 - Al arrancar Herdr con el mosaico abierto, el mosaico se queda, pero sus
   direcciones pueden ser ya otras terminales. Cada vez que el mosaico cambia
   se apunta la huella de cada casilla (proyecto, carpeta, programa y nombre,
@@ -435,6 +466,31 @@ casilla y `auto` en las props de su cabecera) y se lee de vuelta con
 - Con la demo activa, abrir una forma o una escena solo avisa, como el mosaico.
 - Profundidad: cualquier forma, llena o con huecos, cabe en los 16 niveles de
   `layout.set` (`test/mosaic.test.mjs` lo mide con el layout real).
+
+### Avisos
+
+El layout lleva en la raíz `"toast": "termlink-protocol"`: los avisos de Herdr
+(un agente que termina o te espera mientras no miras) y los de `notify()` los
+dibuja el rol `aviso` (`aviso.js`) en vez del de serie, que sobre el fósforo
+no se distinguía del resto. La caja la pone Herdr (unos 370×70 px, apilados
+abajo a la derecha; `mod.json` no la cambia).
+
+- Fondo `background`, borde de 1 px y una franja de 4 px a la izquierda del
+  color del nivel: `blocked` (rojo) para `error` y `warning`, fósforo para
+  `info` y `success`. Al pasar el ratón, fondo `raised`.
+- Arriba, una etiqueta corta invertida del mismo color (`ERR`, `!!`, `OK`,
+  `>>`; la de `error` y `warning` parpadea, salvo en modo calma), el logo
+  si el aviso lo trae, el título en VT323 de 20 px y `[X]`. Debajo, el cuerpo
+  a todo lo ancho en 18 px y color secundario. Los dos, en una línea y
+  recortados; con `fitHeight`, enteros. El aviso al pasar el ratón dice el
+  nivel, el título y el cuerpo completos.
+- Un clic ejecuta su acción y lo cierra; si la acción lleva a una terminal
+  (`agent.focus` o `pane.focus` con `terminal`), va como ATENDER, sin que el
+  mosaico la tape. `[X]` solo lo cierra.
+- En la demo, los de Herdr se cierran al momento (dirían nombres de proyectos
+  reales), también los que ya estaban a la vista al activarla; los del layout
+  (acción `termlink-protocol.*`) sí salen.
+- `tools/sync.mjs` lleva `toast` al layout ya instalado, como `options`.
 
 ### Modo claro y oscuro
 
@@ -633,6 +689,7 @@ preview-claro.png          captura en claro (modo demo)
 mods/termlink-protocol/             un solo mod con roles
   mod.json                 { "place": "none", "title": "Termlink Protocol" }
   main.js  kit.js  world.js  header.js  tree.js  monitor.js  pane.js  tile.js  cmd.js
+  casilla.js  aviso.js  slot.js  formas.js  placemenu.js  ayuda.js
   dir.js  live.js  chatter.js  demo.js  mosaic.js   (lógica pura, con tests)
   fonts/  img/  sounds/  test/
 tools/sync.mjs             instala en herdr copiando
@@ -696,9 +753,8 @@ Marco de los paneles de `main`: `header: { content: { mod: "termlink-protocol", 
 **El mod.** `main.js` elige el rol por `props().role`. La cabecera de panel
 recibe `{ pane, terminal }` sin `role`, así que, si hay `pane`, el rol es
 `pane`. Una copia que llega sin `role` pero con `title` y `overlay` es un aviso
-de Herdr: eso solo pasa cuando el layout lleva `"toast": "termlink-protocol"`, que
-únicamente pone `tools/capturas.mjs`. En ese caso cierra el aviso al momento
-con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
+(el layout lleva `"toast": "termlink-protocol"`): rol `aviso`, ver «Avisos».
+Con un rol desconocido dibuja
 `termlink-protocol: rol desconocido "…"`.
 
 - `world.js`: lo que el mod sabe de Herdr. Exporta `spaces`, `panes`, `agents`
@@ -727,6 +783,8 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
   `demoOn()`, reinicia el REGISTRO.
 - `monitor.js`: rol `monitor`, la cabecera del monitor.
 - `pane.js`: rol `pane`, la cabecera de cada panel con sus cuatro botones.
+- `casilla.js`: rol `casilla`, en qué casilla del mosaico va una terminal.
+- `aviso.js`: rol `aviso`, los avisos de Herdr y de `notify()`.
 - `tile.js`: rol `tile`, la cabecera de una casilla del mosaico. Recibe
   `props().terminal`, y si esa terminal ya no está en `agents()` ni en
   `terminals()`, la quita una sola vez.
@@ -736,7 +794,7 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
   recibir el foco; `kit.js:openPrompt` lo enfoca desde la tecla y su evento
   `focus` abre la línea.
 - Lógica pura sin imports de Herdr, probada con `node --test`:
-  - `dir.js`: `paneEntry`, `agentEntry`, `spaceRows`, `foldedStatus`,
+  - `dir.js`: `paneEntry`, `agentEntry`, `paneHead`, `spaceRows`, `foldedStatus`,
     `spaceStatus` y `streamPace`.
   - `live.js`: `enCurso`, `fijados`, `ronda`, `pinTarget`, `nextSince`,
     `stepAddr`, `ago`, `withMonitor`, `agentName`, `monitorable`, `openTarget`,
@@ -750,8 +808,11 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
     y `noiseFrames`.
   - `mosaic.js`: `MOSAIC_MAX` (6), `mosaicAgents` (`{ list, extra }`),
     `gridCols` (1→[1], 2→[1,1], 3→[1,1,1], 4→[2,2], 5→[2,2,1], 6→[2,2,2]),
-    `withMosaic(layout, dirs)`, `mosaicAddrs(layout)` y `depth(valor)` (los
-    niveles de anidación, contados como los cuenta Herdr).
+    `withMosaic(layout, dirs)`, `mosaicAddrs(layout)`, `placeInSlot(m, i, dir)`
+    (poner una terminal en una casilla desde la barra lateral) y `depth(valor)`
+    (los niveles de anidación, contados como los cuenta Herdr).
+  - `place.js`: lo de COLOCAR y además `fingerprints`, `matchScene`,
+    `restoreMosaic` y `unparkMosaic` (el mosaico guardado, de vuelta).
   - `prompt.js`: `VERBS`, `norm`, `targets` (un objetivo por proyecto y por
     terminal), `findTargets` y `choices(texto, { targets, scenes })`
     (`{ text, hint, complete, run? }`).
@@ -761,7 +822,7 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
     (`icons/claude.svg`, `codex.svg`, `pi.svg`, `shell.svg`).
 - `test/`: `dir.test.mjs`, `live.test.mjs`, `chatter.test.mjs`,
   `demo.test.mjs`, `mosaic.test.mjs`, `place.test.mjs` y `prompt.test.mjs`
-  (127 pruebas). Uno de ellos carga
+  (132 pruebas). Uno de ellos carga
   `layouts/termlink-protocol.json`, abre el mosaico con 6 casillas y exige
   `depth({ layout }) <= 16`. `contrast.py <tema.json>…` exige, contra el
   fondo, texto ≥ 10:1, `muted` y `ansi[8]` ≥ 7:1, `dim` ≥ 4.5:1 y
@@ -785,15 +846,17 @@ agente), `pane.swap`, `terminal.open`, `terminal.park`, `terminal.keep`, `pane.z
 **Programas, red y archivos:** el mod no usa ninguno. No usa `exec` ni `hc`, no
 sale a la red y no lee archivos fuera de su carpeta. Las herramientas de
 `tools/` sí: `sync.mjs` escribe en la carpeta de Herdr (el mod, los temas,
-`keys.json` y, si falta, el layout). `capturas.mjs` ejecuta `herdr-app`
+`keys.json` y, si falta, el layout; si ya está, solo le lleva `options` y
+`toast` del repo). `capturas.mjs` ejecuta `herdr-app`
 (`do`, `ls`, `status` y `shot`), lanza `node tools/demo/*.mjs` en terminales
 nuevas y toca durante unos segundos `layouts/termlink-protocol.json` y `settings.json`
 de Herdr.
 
 **Capturas (`node tools/capturas.mjs`).** Usa la ventana abierta durante unos
 segundos y hace esto:
-1. Instala el repo con `sync.mjs` y escribe el layout del repo con
-   `"toast": "termlink-protocol"`, para que no salga ningún aviso en las fotos.
+1. Instala el repo con `sync.mjs` y escribe el layout del repo. Su
+   `"toast": "termlink-protocol"` manda los avisos a `aviso.js`, que con la demo
+   activa cierra los de Herdr: no sale ningún aviso tuyo en las fotos.
 2. Hace `layout.switch`.
 3. Crea un espacio temporal `tienda-web`, en una carpeta temporal, con la
    pestaña `api`. Su panel izquierdo ejecuta `tools/demo/agente.mjs` y se
@@ -916,7 +979,7 @@ segundos y hace esto:
   {"name":"termlink-protocol"}`.
 - `cd mods/termlink-protocol && node --test test/dir.test.mjs test/live.test.mjs
   test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs
-  test/place.test.mjs test/prompt.test.mjs` pasa las 127 pruebas (de uno en
+  test/place.test.mjs test/prompt.test.mjs` pasa las 132 pruebas (de uno en
   uno, porque `node --test test/` cuenta mal). Desde la raíz, `node --test
   tools/sync.test.mjs` pasa las 5. `python mods/termlink-protocol/test/contrast.py
   themes/termlink-protocol.json themes/termlink-protocol-ambar.json themes/termlink-protocol-claro.json`
@@ -976,7 +1039,18 @@ segundos y hace esto:
   tras reiniciar herdr (cada casilla encuentra su terminal por proyecto,
   carpeta y programa). `[X]` en una escena la borra.
 - `[↻]`, solo con el mosaico automático, lo vuelve a montar con quien esté en curso. Abrir el monitor
-  con el mosaico abierto lo cierra. Sin nada fijado ni en curso, Ctrl+Shift+G
+  con el mosaico abierto lo quita y el botón pasa a `[ MOSAICO ◂ ]`; pulsarlo
+  devuelve el mismo mosaico. Igual con un clic en una terminal del DIRECTORIO
+  que no está en el mosaico: se abre a pantalla completa, y `[ MOSAICO ◂ ]` lo
+  devuelve. Si está en el mosaico, solo se enfoca su casilla.
+- Con el mosaico abierto, `[▦]` en una fila de la barra lateral enseña el
+  mosaico en miniatura; un clic en una casilla pone ahí esa terminal.
+- Los avisos (un agente que termina, «Nadie te espera») salen con marco y
+  etiqueta del color de su nivel (`!!` en rojo y parpadeando para una
+  alerta); un clic va a lo que avisa y `[X]` lo cierra. En la demo no sale
+  ninguno de Herdr.
+- La cabecera de un panel dice lo mismo que su casilla del mosaico: logo,
+  `proyecto · título` y estado corto. Sin nada fijado ni en curso, Ctrl+Shift+G
   avisa «Nada que enseñar en el mosaico»; con la demo activa, avisa de que
   enseña terminales reales.
 - Al recargar el mod o reiniciar Herdr con una distribución abierta, sigue

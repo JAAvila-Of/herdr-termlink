@@ -162,6 +162,13 @@ son términos de uso común en la estética de terminal retro. Lo que
 no va en ningún sitio (código, documentos, commits) es el nombre de un juego u
 otra obra concreta.
 
+**`RECIPE.md` no puede pasar de 64 KB:** el índice de la galería
+(`assets.herdr.dev/layouts/index.json`, se rehace cada hora) lo salta con el
+aviso «RECIPE.md exceeds 64 KB» y el layout deja de salir. Pasó el
+2026-12-15 con 73 KB. Lo largo (tiempos, archivos, trampas) va en
+`docs/receta-detalle.md`; `tools/sync.test.mjs` falla por encima de 60 KB.
+Para ver si salimos y por qué no: `source.warnings` de ese índice.
+
 Hecho: vistas previas reales con el modo demo, en oscuro y claro, y nombres de
 proyectos reales y rutas de usuario quitados de los tests, los documentos y todo
 el historial (2026-12-13).

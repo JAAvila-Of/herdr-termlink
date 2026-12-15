@@ -833,7 +833,7 @@ Con un rol desconocido dibuja
     (`icons/claude.svg`, `codex.svg`, `pi.svg`, `shell.svg`).
 - `test/`: `dir.test.mjs`, `live.test.mjs`, `chatter.test.mjs`,
   `demo.test.mjs`, `mosaic.test.mjs`, `place.test.mjs` y `prompt.test.mjs`
-  (132 pruebas). Uno de ellos carga
+  (134 pruebas). Uno de ellos carga
   `layouts/termlink-protocol.json`, abre el mosaico con 6 casillas y exige
   `depth({ layout }) <= 16`. `contrast.py <tema.json>…` exige, contra el
   fondo, texto ≥ 10:1, `muted` y `ansi[8]` ≥ 7:1, `dim` ≥ 4.5:1 y
@@ -899,6 +899,16 @@ segundos y hace esto:
   (`#5ff08c`, `#46c873`, `#239a4c`).
 
 ## Cuidado con
+
+- **Herdr borra del layout el bloque de una terminal que se cierra.** Un bloque
+  `{ "terminal": "t5" }` desaparece del layout en cuanto esa terminal termina
+  (probado con `hc run --bg` y `hc kill`); `layout.set` con una dirección que
+  no existe, en cambio, lo deja. Le pasaba a `monitor-term`: cerrada la
+  terminal que vigilaba, el monitor se abría para siempre como una columna
+  vacía. `live.js:withMonitor` vuelve a poner el bloque tras `monitor-head` si
+  falta, y `mosaic.js:mosaicState` cuenta las casillas por su cabecera
+  (`mosaic-h`, un bloque de mod que no se borra): la que perdió su bloque de
+  terminal queda como hueco en vez de deshacer la forma.
 
 - **`layout.set` reescribe la copia instalada de `layouts/termlink-protocol.json`.**
   Abrir, cambiar o cerrar el monitor o el mosaico hace un `layout.set` con todo
@@ -990,7 +1000,7 @@ segundos y hace esto:
   {"name":"termlink-protocol"}`.
 - `cd mods/termlink-protocol && node --test test/dir.test.mjs test/live.test.mjs
   test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs
-  test/place.test.mjs test/prompt.test.mjs` pasa las 132 pruebas (de uno en
+  test/place.test.mjs test/prompt.test.mjs` pasa las 134 pruebas (de uno en
   uno, porque `node --test test/` cuenta mal). Desde la raíz, `node --test
   tools/sync.test.mjs` pasa las 5. `python mods/termlink-protocol/test/contrast.py
   themes/termlink-protocol.json themes/termlink-protocol-ambar.json themes/termlink-protocol-claro.json`

@@ -48,7 +48,7 @@ herdr-app status        # "errors": [] tras guardar
 herdr-app shot x.png    # captura de la ventana
 ```
 
-Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 132.
+Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 134.
 
 ## MOSAICO y menú COLOCAR
 
@@ -85,6 +85,10 @@ Pasa los archivos de test uno a uno: `node --test test/` cuenta mal. Son 132.
   envoltorio, y `test/mosaic.test.mjs` mide la profundidad con el layout real. Si
   añades anidación al layout, ese test avisa. `herdr-app do` no tiene el límite:
   probar por la línea de comandos no lo demuestra.
+- **herdr borra del layout un bloque `{ terminal }` cuando su terminal se
+  cierra.** Nada del mod puede contar con que `monitor-term` o un `mosaic-b`
+  sigan ahí: `withMonitor` lo vuelve a poner y `mosaicState` cuenta las
+  casillas por su cabecera. Sin eso, el monitor se abría vacío.
 - El bucle de `nextCommand` (`tree.js`) captura los errores de cada orden: una
   excepción sin capturar lo mataba y dejaba sin respuesta todas las teclas.
 

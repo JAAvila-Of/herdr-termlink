@@ -19,11 +19,11 @@
 import { div } from "gpui-kit";
 import { h_flex, InputState, Input } from "gpui-base";
 import { keys, run, checking, window as appWindow } from "herdr";
-import { agents, spaces, focused, reports, demoOn } from "./world.js";
-import { C, root, sound, visible, calm, blink, setPromptInput, promptChoices, runPromptChoice } from "./kit.js";
+import { agents, spaces, panes, focused, reports, terminalsInfo, demoOn } from "./world.js";
+import { C, root, sound, visible, calm, blink, setPromptInput, promptChoices, runPromptChoice, goToAgent } from "./kit.js";
 import { keyFor } from "./live.js";
 import { agentEntry } from "./dir.js";
-import { burst, eventLine, awayLine, reveal, typeDelay, pauseAfter, glitch, latestActivity, newActivity, activityLine } from "./chatter.js";
+import { burst, eventLine, awayLine, reveal, typeDelay, pauseAfter, glitch, latestActivity, dueActivity, activityLine, nodeLines, historyText } from "./chatter.js";
 
 const R = Math.random;
 const PLACEHOLDER = "escribe una orden o a dónde ir";
@@ -45,8 +45,12 @@ export default class Cmd {
     this.st = { seq: Math.floor(R() * 4000) }; // número de paquete, solo sube
     this.prev = null;    // address -> status, para los avisos
     this.gen = 0;        // cada interrupción invalida las esperas anteriores
-    this.seen = null;    // address -> mensaje, para saber qué dice de nuevo cada agente
+    this.said = null;    // address -> { msg, at }: lo último que se enseñó de cada agente
+    this.lastAt = 0;     // cuándo salió el último mensaje de un agente
     this.latest = [];    // lo último de cada agente, primero quien trabaja o espera
+    this.nodes = null;   // terminal -> proyecto, para NUEVO NODO / DESCONECTADO
+    this.history = [];   // lo real que pasó por la línea, lo último primero (hover)
+    this.hovered = false; // con el ratón encima, la línea no pasa a la siguiente
     // Lo que se escribe: siempre dibujado (sin foco, sin ancho) para poder
     // recibir el teclado cuando una tecla o un clic lo piden.
     this.prompting = false;
@@ -76,14 +80,22 @@ export default class Cmd {
   snapshot() {
     const now = Date.now();
     const d = new Date(now);
+    const info = new Map(terminalsInfo().map((t) => [t.address, t]));
+    const list = agents().map((a) => {
+      const t = info.get(a.address);
+      return {
+        address: a.address, label: agentEntry(a).text, status: a.status,
+        mins: a.since ? Math.max(0, Math.round((now - a.since) / 60000)) : null,
+        up: t?.created ? Math.max(0, Math.round((now - t.created) / 60000)) : null,
+        subtasks: t?.subtasks ?? [],
+      };
+    });
     return {
       hour: d.getHours(),
       minute: d.getMinutes(),
       spaces: spaces().map((s) => s.name),
-      agents: agents().map((a) => ({
-        address: a.address, label: agentEntry(a).text, status: a.status,
-        mins: a.since ? Math.max(0, Math.round((now - a.since) / 60000)) : null,
-      })),
+      agents: list,
+      subtasks: list.flatMap((a) => a.subtasks.map((s) => ({ ...s, address: a.address, label: a.label }))),
     };
   }
 
@@ -114,7 +126,7 @@ export default class Cmd {
       this.cur = null;
       this.phase = null;
       cx.notify();
-      const pause = pauseAfter(R);
+      const pause = pauseAfter(R, agents().filter((a) => a.status === "working").length);
       if (pause) this.glitches(cx, ++this.idle);
       this.wait(cx, pause, (cx) => this.next(cx));
       return;
@@ -174,7 +186,14 @@ export default class Cmd {
   hold(cx) {
     this.phase = "hold";
     cx.notify();
-    this.wait(cx, this.cur.hold, (cx) => this.erase(cx));
+    this.wait(cx, this.cur.hold, (cx) => this.release(cx));
+  }
+
+  /** Leída: se borra para dar paso a la siguiente, salvo con el ratón encima, que
+   *  la deja a la vista (lo que llegue espera; la animación ya terminó). */
+  release(cx) {
+    if (this.hovered) return this.wait(cx, 250, (cx) => this.release(cx));
+    this.erase(cx);
   }
 
   /** Borrado hacia atrás, a tirones, antes de la siguiente. */
@@ -199,33 +218,73 @@ export default class Cmd {
   /** Corta lo que hubiera y pone `lines` en la línea ya; lo real que
    *  esperaba va detrás, y lo que quedaba de la ráfaga se pierde. */
   announce(cx, lines) {
-    this.gen++;
+    this.remember(lines);
     this.queue = [...lines.map((l) => ({ ...l, real: true })), ...this.queue.filter((l) => l.real)];
+    this.cut(cx);
+  }
+
+  /** Lo real entra en la cola, uno por agente; lo que quedaba de la ráfaga se pierde. */
+  push(cx, lines) {
+    this.remember(lines);
+    const real = this.queue.filter((l) => l.real && !lines.some((n) => n.address && n.address === l.address));
+    this.queue = [...real, ...lines].slice(-MAX_REAL);
+    if (!this.cur?.real) this.cut(cx); // lo real que se está escribiendo acaba antes
+  }
+
+  /** Corta lo que se ve para que salga ya la cola; con el ratón encima, no: lo
+   *  que se está leyendo se queda, y la cola sale al apartarlo. */
+  cut(cx) {
+    if (this.hovered && this.cur) return;
+    this.gen++;
     this.cur = null;
     this.glitched = null;
     this.wait(cx, 60, (cx) => this.next(cx));
   }
 
-  /** Lo que dicen los agentes: lo nuevo, uno por agente, entra en la cola de lo
-   *  real; si en la línea hay ruido, se corta para que salga ya. */
+  /** Para el historial del hover: lo real, lo último primero, 6 como mucho. */
+  remember(lines) {
+    const at = Date.now();
+    for (const l of lines) if (this.history[0]?.text !== l.text) this.history = [{ at, text: l.text }, ...this.history].slice(0, 6);
+  }
+
+  /** Terminales que se abren o se cierran: NUEVO NODO / NODO DESCONECTADO. */
+  watchNodes(cx) {
+    const names = new Map();
+    for (const s of spaces()) for (const t of s.tabs) names.set(t.id, s.name);
+    const now = new Map(panes().filter((p) => p.terminal && names.has(p.tab)).map((p) => [p.terminal, names.get(p.tab)]));
+    const prev = this.nodes;
+    this.nodes = now;
+    if (!prev || checking()) return;
+    const lines = nodeLines(prev, now);
+    if (lines.length) this.push(cx, lines);
+  }
+
+  /** Lo que dicen los agentes, con medida (chatter.js:dueActivity): cuando toca,
+   *  lo último del más relevante entra en la cola de lo real y corta el ruido. */
   listen(cx) {
     // Al entrar o salir de la demo cambia todo el mundo: se empieza de cero.
-    if (this.demo !== demoOn()) { this.demo = demoOn(); this.seen = null; }
+    // Lo del otro mundo (agentes, historial, avisos) no puede quedarse: en la demo
+    // saldría lo de verdad, y la demo es para enseñar sin datos reales.
+    if (this.demo !== demoOn()) {
+      const first = this.demo === undefined;
+      this.demo = demoOn();
+      this.said = null;
+      this.nodes = null;
+      this.history = [];
+      this.queue = this.queue.filter((l) => !l.real);
+      if (!first && this.cur?.real) { this.gen++; this.cur = null; this.wait(cx, 60, (cx) => this.next(cx)); }
+    }
     const labels = new Map(agents().map((a) => [a.address, agentEntry(a).text]));
     const list = latestActivity(reports(), (addr) => labels.get(addr) ?? null);
-    // La primera vez, solo lo último del más reciente: no todo de golpe.
-    const fresh = this.seen ? newActivity(this.seen, list) : list.slice(0, 1);
-    this.seen = new Map(list.map((a) => [a.address, a.msg]));
     this.latest = list;
-    if (!fresh.length || checking()) return;
-    const lines = fresh.map(activityLine);
-    const real = this.queue.filter((l) => l.real && !lines.some((n) => n.address === l.address));
-    this.queue = [...real, ...lines].slice(-MAX_REAL);
-    if (this.cur?.real) return; // lo real que se está escribiendo acaba antes
-    this.gen++;
-    this.cur = null;
-    this.glitched = null;
-    this.wait(cx, 60, (cx) => this.next(cx));
+    const now = Date.now();
+    // La primera vez, solo lo último del más relevante: lo de los demás ya estaba.
+    if (!this.said) { this.said = new Map(list.slice(1).map((a) => [a.address, { msg: a.msg, at: now }])); this.lastAt = 0; }
+    const a = dueActivity(list, this.said, now, this.lastAt);
+    if (!a || checking()) return;
+    this.said.set(a.address, { msg: a.msg, at: now });
+    this.lastAt = now;
+    this.push(cx, [activityLine(a)]);
   }
 
   /** La ventana pierde el foco: se apunta cuándo y cómo estaba cada agente. Lo
@@ -255,7 +314,7 @@ export default class Cmd {
     if (!prev || checking()) return;
     const news = list
       .filter((a) => prev.has(a.address) && prev.get(a.address) !== a.status)
-      .map((a) => eventLine(agentEntry(a).text, a.status))
+      .map((a) => { const l = eventLine(agentEntry(a).text, a.status); return l && { ...l, address: a.address }; })
       .filter(Boolean);
     if (!news.length) return;
     this.announce(cx, news);
@@ -324,6 +383,7 @@ export default class Cmd {
     if (this.prompting) return this.renderPrompt(C());
     this.track(cx);
     this.listen(cx);
+    this.watchNodes(cx);
     this.away(cx);
     const c = C();
     const list = agents();
@@ -336,6 +396,7 @@ export default class Cmd {
     const d = this.today;
     const date = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
     const helpKey = checking() ? null : keyFor(keys(), "termlink-protocol.ayuda");
+    const hist = historyText(this.history);
 
     const l = this.cur;
     const busy = l && this.phase !== "hold"; // escribiendo, animando o borrando
@@ -348,13 +409,21 @@ export default class Cmd {
       : this.txt.slice(0, this.shown);
     let text = div().flex_shrink(1).min_w(0).truncate().text_color(tone).child(shown);
     // Los avisos de bloqueo parpadean; lo que dice un agente bloqueado, no.
-    if (toneName === "blocked" && this.phase === "hold" && !l.address) text = blink(text, 0.35);
+    if (toneName === "blocked" && this.phase === "hold" && !l.steady) text = blink(text, 0.35);
     // Con algo en marcha, el cursor va fijo; leyendo o en reposo, parpadea.
     let cursor = div().flex_none().w(10).h(18).bg(c.fg);
     if (!busy) cursor = blink(cursor, 0, 1060);
 
     return root(h_flex().id("cmd").size_full().px(14).gap(10).items_center().bg(c.faint).border_t(1).border_color(c.fg).cursor_pointer())
-      .on_click(() => { sound("key"); this.input.focus(); })
+      .on_hover((h, cx) => { this.hovered = h; cx.notify(); })
+      // Un clic en lo que dice o le pasa a un agente lleva a su panel; en lo demás, a escribir.
+      .on_click(() => {
+        sound("key");
+        const a = this.cur?.address;
+        if (a && this.phase !== "erase") return goToAgent(a);
+        this.input.focus();
+      })
+      .when(Boolean(hist), (el) => el.tooltip(hist))
       .child(div().flex_none().child(">"))
       .child(div().w(0).h(0).overflow_hidden().child(Input.new(this.input)))
       .child(text)

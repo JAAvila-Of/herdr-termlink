@@ -28,10 +28,9 @@ const worst = (list) => URGENCY.find((s) => list.includes(s)) ?? null;
 
 // Lo que va diciendo cada agente de ejemplo (por su título): los que trabajan
 // cambian de mensaje cada SAY_EVERY ms, cada uno desfasado SAY_SHIFT ms del
-// anterior; los demás dicen siempre lo mismo. tools/capturas.mjs cuenta con
-// estos tiempos para hacer la foto con la línea quieta.
-export const SAY_EVERY = 15000;
-export const SAY_SHIFT = 7000;
+// anterior; los demás dicen siempre lo mismo.
+const SAY_EVERY = 15000;
+const SAY_SHIFT = 7000;
 const SAYS = {
   "Refactor del carrito": ["Leyendo src/carrito.ts", "Editando el cálculo del cupón", "Ejecutando npm test", "120 pruebas en verde; reviso el total"],
   "Migrar tests a vitest": ["¿Permito ejecutar npx vitest --run?"],
@@ -41,7 +40,7 @@ const SAYS = {
   "Corregir el login": ["Login corregido; las pruebas pasan"],
 };
 
-/** El mundo de ejemplo en el instante `now` (ms): { spaces, panes, agents, focused, log, reports }.
+/** El mundo de ejemplo en el instante `now` (ms): { spaces, panes, agents, focused, log, reports, terminals }.
  *  El primer proyecto está desplegado y su primera terminal tiene el foco. */
 export function demoWorld(now = Date.now()) {
   const spaces = [], panes = [], agents = [];
@@ -88,7 +87,14 @@ export function demoWorld(now = Date.now()) {
     const msg = a.status === "working" ? says[(slot + i) % says.length] : says[0];
     return [{ address: a.address, msg, state: a.status, at: a.status === "working" ? slot * SAY_EVERY - i * SAY_SHIFT : a.since }];
   });
-  return { spaces, panes, agents, focused, log, reports };
+  // Cuánto llevan abiertas y sus subagentes, para las transmisiones.
+  const SUB = { "Refactor del carrito": [["a7f3c2e1", "Revisar los tipos del carrito"]], "Guía de instalación": [["b19e04aa", "Buscar enlaces rotos"]] };
+  const terminals = agents.map((a, i) => ({
+    address: a.address,
+    created: now - (60 + i * 45) * 60_000,
+    subtasks: (SUB[a.title] ?? []).map(([id, title]) => ({ id, title, state: "working" })),
+  }));
+  return { spaces, panes, agents, focused, log, reports, terminals };
 }
 
 /** Lo que la cabecera de un panel real del espacio demo debe enseñar: el panel de

@@ -314,6 +314,13 @@ export function atender() {
     notify({ title: n ? "Solo te espera esta" : "Nadie te espera", body: n ? "No hay otro agente bloqueado ni terminado sin mirar." : "Ningún agente está bloqueado ni ha terminado sin que lo mires.", level: "info", timeout: 2500 });
     return;
   }
+  goToAgent(target);
+}
+
+/** Al panel del agente `target`: en su casilla si el mosaico lo tiene; si no,
+ *  quitando el mosaico o el monitor que lo taparían. */
+export function goToAgent(target) {
+  if (demoOn() || !target) return;
   if ((mosaicState(layout())?.slots ?? []).includes(target)) return run("pane.focus", { terminal: target });
   if (mosaicOpen()) setMosaic(null);
   if (monitorAddr() === target) showMonitor(null);

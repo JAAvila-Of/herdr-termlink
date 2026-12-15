@@ -23,6 +23,14 @@ export const panes = () => (demoOn() ? demo().panes : realPanes());
 export const agents = () => (demoOn() ? demo().agents : realAgents());
 export const focused = () => (demoOn() ? demo().focused : realFocused());
 
+/** Lo que herdr sabe de cada terminal y no está en agents(): cuándo se abrió
+ *  (`created`, ms) y sus tareas en segundo plano (`subtasks`: [{ id, title, state }]). */
+export const terminalsInfo = () => (demoOn() ? demo().terminals : realTerminals().map((t) => ({
+  address: t.address,
+  created: t.created_ms ?? null,
+  subtasks: Object.entries(t.records ?? {}).filter(([, r]) => r?.title).map(([id, r]) => ({ id, title: r.title, state: r.state ?? null })),
+})));
+
 /** Lo último que dice cada agente (el mensaje que reporta a herdr):
  *  [{ address, msg, state, at }]. Las terminales sin mensaje no salen. */
 export const reports = () => (demoOn() ? demo().reports : realTerminals()

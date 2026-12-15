@@ -14,7 +14,6 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { herdrHome, install } from "./sync.mjs";
-import { SAY_EVERY } from "../mods/termlink-protocol/demo.js";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOME = herdrHome();
@@ -73,10 +72,12 @@ async function main() {
     for (const [appearance, file] of [["dark", "preview.png"], ["light", "preview-claro.png"]]) {
       fs.writeFileSync(settingsFile, JSON.stringify({ ...settings, appearance }, null, 2));
       await wait(2500);
-      // La línea de abajo escribe lo que dicen los agentes de la demo, que
-      // cambian cada SAY_EVERY ms: la foto, 5 s después de un cambio, cuando
-      // la línea nueva ya está escrita y quieta.
-      await wait((SAY_EVERY + 5000 - (Date.now() % SAY_EVERY)) % SAY_EVERY);
+      // Al entrar en la demo, la línea de abajo escribe enseguida lo que dice el
+      // agente más relevante y lo deja 5 s: se sale y se vuelve a entrar para
+      // hacer la foto con esa línea ya escrita y quieta.
+      run("termlink-protocol.demo");
+      run("termlink-protocol.demo");
+      await wait(3000);
       herdr("shot", path.join(REPO, file));
       console.log(`${file} (${appearance === "dark" ? "oscuro" : "claro"})`);
     }

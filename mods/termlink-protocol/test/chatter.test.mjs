@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rng, burst, eventLine, awayLine, reveal, typeDelay, pauseAfter, glitch, noiseFrames, latestActivity, newActivity, activityLine } from "../chatter.js";
+import { rng, burst, eventLine, awayLine, reveal, typeDelay, pauseAfter, glitch, noiseFrames, latestActivity, dueActivity, ACTIVITY_GAP, AGENT_GAP, activityLine, nodeLines, historyText, STATION } from "../chatter.js";
 
 const snap = {
   spaces: ["Tienda", "Docs", "Claude"],
@@ -150,7 +150,7 @@ test("glitch: cambia de 1 a 3 letras por basura, nunca los espacios", () => {
 
 // ---- mensajes misteriosos
 
-const MYST = /ORIGEN DESCONOCIDO|SIN IDENTIFICAR|NO REGISTRADA/;
+const MYST = /ORIGEN DESCONOCIDO|SIN IDENTIFICAR|NO REGISTRADA|ESTACIÓN 7/;
 const rate = (hour, n = 1500) => {
   const st = { seq: 1 };
   let hits = 0;
@@ -180,7 +180,7 @@ test("misterio: el mensaje tiembla (haunt), se descifra con rastro largo y se ci
   for (const b of ms) {
     assert.ok(b.some((l) => l.haunt), "algo debe temblar");
     assert.ok(b.some((l) => (l.trail ?? 0) >= 10 || l.frames), "descifrado lento o cifras");
-    assert.match(b[b.length - 1].text, /CERRADA|BORRADO|PERDIDA|SILENCIO|REPITO|\.\.\.|…/);
+    assert.match(b[b.length - 1].text, /CERRADA|BORRADO|PERDIDA|SILENCIO|REPITO|EMITIR|FRECUENCIA|\.\.\.|…/);
   }
   // Fuera de los misterios nada tiembla.
   const st = { seq: 1 };
@@ -267,11 +267,17 @@ test("latestActivity: primero quien trabaja o espera, luego por lo reciente; en 
   assert.equal(latestActivity([{ address: "t1", msg: "x".repeat(300), at: 1 }], labelOf)[0].msg.length, 160);
 });
 
-test("newActivity: solo los que cambiaron, del más viejo al más nuevo", () => {
-  const list = latestActivity(reports, labelOf);
-  const seen = new Map([["t1", "Leyendo src/carrito.ts"], ["t2", "antes"]]);
-  assert.deepEqual(newActivity(seen, list).map((a) => a.address), ["t3", "t2"]);
-  assert.deepEqual(newActivity(new Map(list.map((a) => [a.address, a.msg])), list), []);
+test("dueActivity: uno cada ACTIVITY_GAP, cada agente cada AGENT_GAP, y lo último que dijo", () => {
+  const list = latestActivity(reports, labelOf); // t2, t3, t1
+  const now = 1_000_000;
+  assert.equal(dueActivity(list, new Map(), now, now - 1000), null, "demasiado pronto tras otro");
+  assert.equal(dueActivity(list, new Map(), now, 0).address, "t2", "el más relevante primero");
+  const shown = new Map([["t2", { msg: "otra cosa", at: now - 10_000 }], ["t3", { msg: "¿Aplico el plan?", at: 0 }]]);
+  assert.equal(dueActivity(list, shown, now, 0).address, "t1", "t2 habló hace poco y t3 no cambió");
+  shown.set("t2", { msg: "otra cosa", at: now - AGENT_GAP });
+  assert.equal(dueActivity(list, shown, now, now - ACTIVITY_GAP).address, "t2");
+  const all = new Map(list.map((x) => [x.address, { msg: x.msg, at: 0 }]));
+  assert.equal(dueActivity(list, all, now, 0), null, "nada nuevo");
 });
 
 test("activityLine: proyecto · tarea › mensaje, rojo si espera, apagada si ya no trabaja, y real", () => {
@@ -284,4 +290,87 @@ test("activityLine: proyecto · tarea › mensaje, rojo si espera, apagada si ya
   assert.equal(l.address, "t2");
   assert.equal(activityLine(infra).tone, "blocked");
   assert.equal(activityLine({ ...docs, state: "done" }).tone, "mid");
+});
+
+// ---- secuencias con datos reales, ritmo, nodos e historial
+
+const lines = (sn, n = 600, st = { seq: 1 }) => {
+  const out = [];
+  for (let k = 1; k <= n; k++) out.push(...burst(sn, rng(k), st));
+  return out;
+};
+
+test("persistente: un bloqueo de 5 min o más se recuerda, en rojo y con su dirección", () => {
+  const sn = { ...snap, agents: [{ address: "t3", label: "Infra · Staging", status: "blocked", mins: 12 }] };
+  const hits = lines(sn).filter((l) => /SEÑAL PERSISTENTE/.test(l.text));
+  assert.ok(hits.length > 10);
+  assert.equal(hits[0].text, "SEÑAL PERSISTENTE ▸ Infra · Staging · 12 MIN ESPERANDO RESPUESTA");
+  assert.equal(hits[0].tone, "blocked");
+  assert.equal(hits[0].address, "t3");
+  const corto = { ...snap, agents: [{ address: "t3", label: "Infra", status: "blocked", mins: 2 }] };
+  assert.equal(lines(corto).filter((l) => /PERSISTENTE/.test(l.text)).length, 0);
+});
+
+test("subprocesos: los subagentes reales salen con su título y llevan al agente", () => {
+  const sn = { ...snap, subtasks: [{ address: "t13", label: "Docs · Guía", id: "a602804d", title: "Task 7 implementer", state: "working" }] };
+  const hits = lines(sn).filter((l) => /SUBPROCESO|Task 7/.test(l.text));
+  assert.ok(hits.some((l) => l.text === "SUBPROCESO A602 ▸ Docs · Guía…"));
+  assert.ok(hits.some((l) => l.text === "«Task 7 implementer» · TRABAJANDO"));
+  assert.ok(hits.every((l) => l.address === "t13"));
+  assert.equal(lines(snap).filter((l) => /SUBPROCESO/.test(l.text)).length, 0);
+});
+
+test("carga: tráfico alto con 3 o más trabajando; calma con todos quietos", () => {
+  const busy = { ...snap, agents: ["t1", "t2", "t3"].map((a) => ({ address: a, label: a, status: "working", mins: 1 })) };
+  assert.ok(lines(busy).some((l) => /^TRÁFICO ALTO · 3 ENLACES ACTIVOS/.test(l.text)));
+  const quiet = { ...snap, agents: [{ address: "t1", label: "x", status: "idle", mins: null }] };
+  assert.ok(lines(quiet).some((l) => l.text === "CANALES EN CALMA · 1 NODOS A LA ESPERA"));
+  assert.equal(lines(snap).filter((l) => /TRÁFICO ALTO|EN CALMA/.test(l.text)).length, 0);
+});
+
+test("pauseAfter: con mucha carga, silencios cortos; sin nadie trabajando, largos", () => {
+  const r = rng(4);
+  for (let i = 0; i < 200; i++) {
+    const p = pauseAfter(r, 4);
+    assert.ok(p === 0 || (p >= 800 && p <= 3000), String(p));
+    const q = pauseAfter(r, 0);
+    assert.ok(q === 0 || (q >= 3000 && q <= 9000), String(q));
+  }
+});
+
+test("misterio: sabe cuánto lleva un agente en línea", () => {
+  const sn = { ...snap, agents: [{ address: "t9", label: "Docs · Guía", status: "working", mins: 3, up: 200 }] };
+  const texts = mysteries(3, 3000).flat().map((l) => l.text);
+  assert.ok(lines({ ...sn, hour: 3 }, 3000).some((l) => l.text === "«t9 LLEVA 3 H EN LÍNEA. NO HA DORMIDO»" || l.text === "«DOCS · GUÍA NO DESCANSA. ¿Y TÚ?»"));
+  assert.ok(texts.every((t) => !/LLEVA \d+ H EN LÍNEA/.test(t)), "sin agentes despiertos tanto, no");
+});
+
+test("estación 7: emite por entregas, en orden, y vuelve a empezar", () => {
+  const st = { seq: 1 };
+  const parts = [];
+  for (let k = 1; k <= 20000 && parts.length < STATION.length + 2; k++) {
+    for (const l of burst({ ...snap, hour: 3 }, rng(k), st)) if (STATION.includes(l.text)) parts.push(l.text);
+  }
+  assert.deepEqual(parts.slice(0, STATION.length), STATION);
+  assert.equal(parts[STATION.length], STATION[0]);
+});
+
+test("nodeLines: terminales nuevas y desconectadas, 3 como mucho", () => {
+  const prev = new Map([["t1", "web"], ["t2", "docs"]]);
+  const now = new Map([["t1", "web"], ["t5", "infra"]]);
+  assert.deepEqual(nodeLines(prev, now).map((l) => l.text), ["NUEVO NODO t5 EN INFRA · ENLAZADO", "NODO t2 DESCONECTADO"]);
+  assert.ok(nodeLines(prev, now).every((l) => l.real && !l.address));
+  const many = new Map(["a", "b", "c", "d"].map((a) => [a, "x"]));
+  assert.equal(nodeLines(new Map(), many).length, 3);
+  assert.deepEqual(nodeLines(now, now), []);
+});
+
+test("historyText: las últimas 6, la más nueva arriba, con hora", () => {
+  assert.equal(historyText([]), null);
+  const at = new Date(2026, 11, 15, 9, 5).getTime();
+  const h = Array.from({ length: 8 }, (_, i) => ({ at, text: `m${i}` }));
+  const t = historyText(h).split("\n");
+  assert.equal(t[0], "ÚLTIMOS MENSAJES");
+  assert.equal(t.length, 7);
+  assert.equal(t[1], "09:05  m0");
 });

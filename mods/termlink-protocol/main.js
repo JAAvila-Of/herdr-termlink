@@ -10,6 +10,7 @@
 //   slot    hueco de una distribución del MOSAICO: qué terminal va ahí (slot.js)
 //   formas  menú DISTRIBUCIÓN: formas fijas y escenas guardadas (formas.js)
 //   ayuda   teclas y clics (F1, ayuda.js)
+//   casilla en qué casilla del MOSAICO va una terminal, desde [▦] en la barra lateral (casilla.js)
 // Y como `"toast"` del layout (solo lo pone tools/capturas.mjs) recibe los avisos
 // sin role y los cierra al momento, para que no salgan en las capturas.
 
@@ -25,8 +26,9 @@ import PlaceMenu from "./placemenu.js";
 import Slot from "./slot.js";
 import Formas from "./formas.js";
 import Ayuda from "./ayuda.js";
+import Casilla from "./casilla.js";
 
-const ROLES = { header: Header, tree: Tree, pane: PaneHead, cmd: Cmd, monitor: Monitor, tile: Tile, colocar: PlaceMenu, slot: Slot, formas: Formas, ayuda: Ayuda };
+const ROLES = { header: Header, tree: Tree, pane: PaneHead, cmd: Cmd, monitor: Monitor, tile: Tile, colocar: PlaceMenu, slot: Slot, formas: Formas, ayuda: Ayuda, casilla: Casilla };
 
 export default class TermlinkProtocol extends View {
   init(p, cx) {

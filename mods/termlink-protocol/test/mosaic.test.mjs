@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { mosaicAgents, gridCols, withMosaic, mosaicAddrs, depth, MOSAIC_MAX, SHAPES, slotCount, shapeName, autoMosaic, withShape, setSlot, dropSlot, saveScene, mosaicState } from "../mosaic.js";
+import { mosaicAgents, gridCols, withMosaic, mosaicAddrs, depth, MOSAIC_MAX, SHAPES, slotCount, shapeName, autoMosaic, withShape, setSlot, dropSlot, saveScene, mosaicState, placeInSlot } from "../mosaic.js";
 
 const ag = (address, status, pinned = false) => ({ address, status, pinned });
 
@@ -135,4 +135,21 @@ test("withMosaic: cualquier distribución, llena o con huecos, cabe en 16 nivele
       assert.ok(d <= 16, `${s.id}: profundidad ${d}`);
     }
   }
+});
+
+test("placeInSlot: desde la barra lateral, en la casilla elegida; el automático pasa a ser a mano", () => {
+  const dist = { cols: [{ w: 1, n: 1 }, { w: 1, n: 1 }], slots: ["t1", null] };
+  assert.deepEqual(placeInSlot(dist, 1, "t7"), { cols: dist.cols, slots: ["t1", "t7"] });
+  // Si ya estaba en el mosaico, se cambian de sitio.
+  assert.deepEqual(placeInSlot({ ...dist, slots: ["t1", "t7"] }, 0, "t7").slots, ["t7", "t1"]);
+  const auto = autoMosaic(["t1", "t2"]);
+  const puesto = placeInSlot(auto, 0, "t7");
+  assert.deepEqual(puesto.slots, ["t7", "t2"]);
+  assert.equal(puesto.auto, undefined);
+});
+
+test("placeInSlot: en el automático, una casilla más allá de la última la añade (hasta el máximo)", () => {
+  assert.deepEqual(placeInSlot(autoMosaic(["t1", "t2"]), 2, "t7"), autoMosaic(["t1", "t2", "t7"]));
+  const lleno = autoMosaic(Array.from({ length: MOSAIC_MAX }, (_, i) => `t${i}`));
+  assert.equal(placeInSlot(lleno, MOSAIC_MAX, "t99"), lleno);
 });

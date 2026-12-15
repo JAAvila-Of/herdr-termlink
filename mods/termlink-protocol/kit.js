@@ -5,8 +5,8 @@ import { theme, settings, playSound, checking, layout, layoutOptions, shared, se
 import { agents, focused, toggleDemo, demoOn, spaces as wSpaces, panes as wPanes } from "./world.js";
 import { paneEntry } from "./dir.js";
 import { choices, targets } from "./prompt.js";
-import { withMosaic, mosaicAgents, mosaicState, dropSlot, setSlot, withShape, saveScene, SHAPES } from "./mosaic.js";
-import { placingStep, fingerprints, matchScene, restoreMosaic } from "./place.js";
+import { withMosaic, mosaicAgents, mosaicState, dropSlot, setSlot, withShape, saveScene, placeInSlot, SHAPES } from "./mosaic.js";
+import { placingStep, fingerprints, matchScene, restoreMosaic, unparkMosaic } from "./place.js";
 import { withMonitor, ronda, monitorable, stepAddr, openTarget, toggleTarget, pinTarget, keyFor, atenderTarget, esperando } from "./live.js";
 
 export const UI_FONT = "VT323";
@@ -165,8 +165,10 @@ export function onBoot(cx) {
   if (demoOn()) cx.timer.after(50, () => toggleDemo());
 }
 
-/** Enseña `address` en el monitor, o lo oculta con null. Abrirlo cierra el mosaico. */
+/** Enseña `address` en el monitor, o lo oculta con null. Abrirlo quita el
+ *  mosaico, que queda guardado para volver con MOSAICO. */
 export function showMonitor(address) {
+  if (address != null) stashMosaic();
   const base = address != null && mosaicOpen() ? withMosaic(layout(), null) : layout();
   run("layout.set", { layout: withMonitor(base, address) });
 }
@@ -181,11 +183,54 @@ export const mosaicAuto = () => Boolean(mosaicState(layout())?.auto);
  *  Apunta la huella de cada casilla para encontrarlas tras reiniciar herdr. */
 function setMosaic(m) {
   run("layout.set", { layout: withMosaic(layout(), m) });
+  if (m != null && shared(PARKED)) setShared(PARKED, null);
   const slots = m == null ? null : Array.isArray(m) ? m : m.slots;
   if (slots) setShared(LAST_MOSAIC, { slots: [...slots], who: fingerprints(slots, hSpaces(), hPanes()) });
 }
 
 const LAST_MOSAIC = "termlink-protocol.mosaico";
+
+// Ir a una terminal que el mosaico no enseña (desde la barra lateral, el
+// monitor, IR, ATENDER, la línea de comando) lo quita, pero no lo pierde: queda
+// guardado aquí, con la huella de cada casilla, y MOSAICO lo devuelve igual.
+// Cerrarlo con MOSAICO, o abrir otro, lo olvida.
+const PARKED = "termlink-protocol.mosaico-guardado";
+
+/** ¿Hay un mosaico guardado esperando a volver? */
+export const mosaicParked = () => !mosaicOpen() && Boolean(shared(PARKED)?.slots?.length);
+
+function stashMosaic() {
+  const m = mosaicState(layout());
+  if (m) setShared(PARKED, { ...m, who: fingerprints(m.slots, hSpaces(), hPanes()) });
+}
+
+/** Quita el mosaico guardándolo. */
+function parkMosaic() {
+  if (!mosaicOpen()) return;
+  stashMosaic();
+  setMosaic(null);
+}
+
+/** El mosaico abierto o, si no, el guardado (con sus terminales de ahora). */
+export function currentOrParked() {
+  return mosaicState(layout()) ?? unparkMosaic(shared(PARKED), hSpaces(), hPanes());
+}
+
+/** Pone `address` en la casilla `i` del mosaico abierto o del guardado (que
+ *  vuelve), y le da el teclado. Desde la barra lateral (rol "casilla"). */
+export function placeInMosaic(i, address) {
+  if (demoOn()) return demoNotice();
+  const m = currentOrParked();
+  if (!m || !address) return;
+  setMosaic(placeInSlot(m, i, address));
+  run("pane.focus", { terminal: address });
+}
+
+/** Elegir en qué casilla del mosaico va `terminal`: emergente junto al puntero. */
+export function openSlotPicker(terminal) {
+  if (demoOn() || !terminal) return;
+  openOverlay({ mod: "termlink-protocol", kind: "popup", width: 420, height: 250, props: { role: "casilla", terminal } });
+}
 
 /** Al arrancar con el mosaico abierto: una distribución busca sus terminales por
  *  la huella; el automático se rehace con quien esté fijado o en curso. Si no
@@ -209,11 +254,18 @@ let settled = false;
  *  en aparecer y el mosaico se vaciaría antes de poder recuperarlo. */
 export const mosaicSettled = () => settled || checking();
 
-const demoNotice = () => notify({ title: "El mosaico enseña terminales reales", body: "Sal del modo demo (herdr-app do termlink-protocol.demo) para usarlo.", level: "info", timeout: 3000 });
+const demoNotice = () => notify({ title: "El mosaico enseña terminales reales", body: "Clic aquí para salir del modo demo y usarlo.", level: "info", timeout: 4000, action: { name: "termlink-protocol.demo" } });
 
 /** Abre el mosaico con las fijadas y las que están en curso, o lo cierra. */
 export function toggleMosaic() {
-  if (mosaicOpen()) return setMosaic(null);
+  if (mosaicOpen()) {
+    setMosaic(null);
+    if (shared(PARKED)) setShared(PARKED, null);
+    return;
+  }
+  const back = !demoOn() && shared(PARKED) ? unparkMosaic(shared(PARKED), hSpaces(), hPanes()) : null;
+  if (back) return setMosaic(back);
+  if (shared(PARKED)) setShared(PARKED, null);
   openMosaic();
 }
 
@@ -284,7 +336,7 @@ export function openShapesMenu(kind = "popup") {
 
 /** Cierra el mosaico y va al panel de esa terminal. */
 export function goFromMosaic(address) {
-  setMosaic(null);
+  parkMosaic();
   run("agent.focus", { terminal: address });
 }
 
@@ -322,7 +374,7 @@ export function atender() {
 export function goToAgent(target) {
   if (demoOn() || !target) return;
   if ((mosaicState(layout())?.slots ?? []).includes(target)) return run("pane.focus", { terminal: target });
-  if (mosaicOpen()) setMosaic(null);
+  parkMosaic();
   if (monitorAddr() === target) showMonitor(null);
   run("agent.focus", { terminal: target });
 }
@@ -372,15 +424,16 @@ export function runPromptChoice(r) {
   if (!r) return;
   if (r.cmd) return monitorCommand(r.cmd);
   if (r.scene) return openScene(r.scene);
-  if (r.go && !demoOn()) goToTarget(r.go);
+  if (r.go) goToTarget(r.go);
 }
 
 /** A un proyecto, o al panel de una terminal: en su casilla si el mosaico la
  *  tiene; si no, quitando el mosaico o el monitor que la taparían. */
-function goToTarget(t) {
+export function goToTarget(t) {
+  if (demoOn()) return;
   if (t.kind === "space") return run("space.select", { id: t.space });
   if (t.terminal && (mosaicState(layout())?.slots ?? []).includes(t.terminal)) return run("pane.focus", { terminal: t.terminal });
-  if (mosaicOpen()) setMosaic(null);
+  parkMosaic();
   if (t.terminal && monitorAddr() === t.terminal) showMonitor(null);
   run("tab.select", { id: t.tab });
   run("pane.focus", { pane: t.pane });

@@ -9,7 +9,9 @@ import { helpRows } from "./live.js";
 
 const CLICS = [
   ["proyecto o pestaña", "plegar o desplegar"],
-  ["terminal en DIRECTORIO", "ir a ella"],
+  ["terminal en DIRECTORIO", "ir a ella (el mosaico se guarda)"],
+  ["[▦] en una fila", "en qué casilla del mosaico va"],
+  ["[ MOSAICO ◂ ]", "volver al mosaico que dejaste"],
   ["FIJADOS / EN CURSO", "verla en el monitor · doble clic: ir a su panel"],
   ["[+] en un panel", "poner otra terminal a un lado"],
   ["[▦] en la cabecera", "distribuciones y escenas"],

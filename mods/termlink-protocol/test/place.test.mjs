@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sidePlan, bringable, otherProjects, newPane, SIDES, nextSide, placingStep, PLACING_TIMEOUT, slotChoices, folderName, fingerprints, matchScene, restoreMosaic } from "../place.js";
+import { sidePlan, bringable, otherProjects, newPane, SIDES, nextSide, placingStep, PLACING_TIMEOUT, slotChoices, folderName, fingerprints, matchScene, restoreMosaic, unparkMosaic } from "../place.js";
 
 const claude = { key: "claude", name: "Claude Code", icon: "icons/claude.svg", tint: false, shell: false };
 const pwsh = { key: "shell", name: "pwsh", icon: "icons/shell.svg", tint: true, shell: true };
@@ -171,4 +171,19 @@ test("restoreMosaic: el automático no se recupera aquí (se rehace con quien es
   const auto = { cols: [{ w: 1, n: 1 }], slots: ["t4"], auto: true };
   assert.equal(restoreMosaic(auto, { slots: ["t4"], who: fingerprints(["t4"], spaces, conCwd) }, spaces, conCwd), null);
   assert.equal(restoreMosaic(null, null, spaces, conCwd), null);
+});
+
+test("unparkMosaic: el mosaico guardado vuelve con sus terminales, o con las que más se parecen", () => {
+  const guardado = { cols: forma.cols, slots: ["t4", "t5"], who: fingerprints(["t4", "t5"], spaces, conCwd) };
+  assert.deepEqual(unparkMosaic(guardado, spaces, conCwd), { cols: forma.cols, slots: ["t4", "t5"] });
+  // Tras reiniciar, otras direcciones: cada casilla busca la suya por la huella.
+  const tras = { ...guardado, slots: ["t40", "t50"] };
+  assert.deepEqual(unparkMosaic(tras, spaces, conCwd).slots, ["t4", "t5"]);
+});
+
+test("unparkMosaic: el automático se queda con las que encuentra; sin ninguna, null", () => {
+  const auto = { cols: [{ w: 1, n: 1 }, { w: 1, n: 1 }], slots: ["t4", "t9"], auto: true };
+  assert.deepEqual(unparkMosaic(auto, spaces, conCwd), { cols: [{ w: 1, n: 1 }], slots: ["t4"], auto: true });
+  assert.equal(unparkMosaic({ ...auto, slots: ["t8", "t9"] }, spaces, conCwd), null);
+  assert.equal(unparkMosaic(null, spaces, conCwd), null);
 });

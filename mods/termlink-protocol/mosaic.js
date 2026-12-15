@@ -71,6 +71,15 @@ export function setSlot(m, i, addr) {
   return { ...m, slots };
 }
 
+/** Pone `addr` en la casilla `i` desde la barra lateral. Elegida a mano, el
+ *  automático deja de serlo (si no, al reiniciar se rehace sin ella); en el
+ *  automático, `i` una más allá de la última añade una casilla. */
+export function placeInSlot(m, i, addr) {
+  if (m.auto && i === m.slots.length) return m.slots.length < MOSAIC_MAX ? autoMosaic([...m.slots.filter((a) => a !== addr), addr]) : m;
+  const { auto, ...rest } = setSlot(m, i, addr);
+  return auto ? { ...rest, cols: rest.cols.map((c) => ({ ...c })) } : rest;
+}
+
 /** Quita `addr`. El automático se rehace con las que quedan; una distribución
  *  deja el hueco, para elegir otra. Sin ninguna terminal, null (se cierra). */
 export function dropSlot(m, addr) {

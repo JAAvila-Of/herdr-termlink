@@ -6,7 +6,7 @@ import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { run, layout, settings, window as appWindow, checking } from "herdr";
 import { agents, spaces, demoOn } from "./world.js";
-import { C, root, own, sound, blink, calm, showMonitor, togglePanel, panelState, tip, paper, mosaicOpen, mosaicAuto, toggleMosaic, openMosaic, openShapesMenu } from "./kit.js";
+import { C, root, own, sound, blink, calm, showMonitor, togglePanel, panelState, tip, paper, mosaicOpen, mosaicParked, mosaicAuto, toggleMosaic, openMosaic, openShapesMenu } from "./kit.js";
 import { openTarget } from "./live.js";
 
 const TITLE = "HERDR INDUSTRIES (TM) TERMLINK PROTOCOL";
@@ -64,12 +64,14 @@ export default class Header {
   mosaicBtn() {
     const c = C();
     const on = mosaicOpen();
+    const parked = !on && mosaicParked();
     const b = (id, label, text, act) => own(div().id(id).flex_none().px(2).cursor_pointer()
       .text_color(on && id === "m-toggle" ? c.inv : c.mid).when(on && id === "m-toggle", (el) => el.bg(c.fg))
       .hover((s) => s.text_color(on && id === "m-toggle" ? c.inv : c.fg)).tooltip(text)
       .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); act(); })).child(label);
     return h_flex().flex_none().gap(4).items_center()
-      .child(b("m-toggle", "[ MOSAICO ]", tip(on ? "Cerrar el mosaico" : "FIJADOS y EN CURSO a la vez", "termlink-protocol.mosaico"), toggleMosaic))
+      // Guardado al ir a otra terminal: el botón lo devuelve, y lo dice con ◂.
+      .child(b("m-toggle", parked ? "[ MOSAICO ◂ ]" : "[ MOSAICO ]", tip(on ? "Cerrar el mosaico" : parked ? "Volver al mosaico que dejaste" : "FIJADOS y EN CURSO a la vez", "termlink-protocol.mosaico"), toggleMosaic))
       .child(b("m-shapes", "[▦]", tip("Distribuciones y escenas", "termlink-protocol.distribucion"), () => openShapesMenu()))
       .when(on && mosaicAuto(), (el) => el.child(b("m-refresh", "[↻]", "Volver a mirar quién está en curso", openMosaic)));
   }

@@ -10,7 +10,7 @@ import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { run, openOverlay, checking, nextCommand } from "herdr";
 import { spaces, panes, agents, focused, demoOn, demo } from "./world.js";
-import { C, root, statusTag, sound, hex, narrow, toggleRail, visible, monitorAddr, showMonitor, onBoot, monitorCommand, paper, calm, blink, frames } from "./kit.js";
+import { C, root, statusTag, sound, hex, narrow, toggleRail, visible, monitorAddr, showMonitor, onBoot, monitorCommand, paper, calm, blink, frames, goToTarget, goToAgent, mosaicOpen, mosaicParked, openSlotPicker } from "./kit.js";
 import { enCurso, fijados, nextSince, ago, agentName, rowClick } from "./live.js";
 import { spaceRows, agentEntry, foldedStatus, spaceStatus, streamPace, isOpen, toggleOpen } from "./dir.js";
 import { noiseFrames, rng } from "./chatter.js";
@@ -145,7 +145,9 @@ export default class Tree {
         out.push({
           key: `p-${p.pane}`, branch: r.branch, label: r.text, icon: r.icon, tint: r.tint,
           tone: s.active && t.active ? "fg" : "mid", status: p.status,
-          click: () => { go("tab.select", { id: t.id }); go("pane.focus", { pane: p.pane }); },
+          // Con el mosaico abierto y la terminal fuera de él, lo guarda y la abre.
+          click: () => goToTarget({ tab: t.id, pane: p.pane, terminal: p.terminal }),
+          terminal: p.terminal,
         });
         if (foc?.pane === p.pane) sel = out.length - 1;
         // Sin foco reconocible, la primera terminal de la pestaña activa sin fila propia.
@@ -166,6 +168,8 @@ export default class Tree {
     const c = C();
     const { rows, sel } = this.rows();
     const tone = (r, on) => (on ? c.inv : { fg: c.fg, mid: c.mid, dim: c.dim }[r.tone] ?? c.fg);
+    // [▦] en la fila bajo el ratón: en qué casilla del mosaico (abierto o guardado) ponerla.
+    const slots = !demoOn() && (mosaicOpen() || mosaicParked());
     let top = 0, barTop = 0;
     const lines = rows.map((r, i) => {
       const on = i === sel;
@@ -181,12 +185,19 @@ export default class Tree {
         .opacity(this.revealed ? 1 : 0).transition("opacity", { duration: 160, delay: this.revealed ? i * 35 : 0 })
         .text_color(tone(r, on))
         .on_click((_e, cx) => { sound("tick"); r.click(cx); })
+        .when(slots && Boolean(r.terminal), (el) => el.on_hover((h, cx) => {
+          if (h) this.hoverRow = r.key; else if (this.hoverRow === r.key) this.hoverRow = null;
+          cx.notify();
+        }))
         .when(Boolean(r.addr), (el) => el.child(div().flex_none().mr(6).text_color(on ? c.inv : c.dim).child(r.addr)))
         .child(div().flex_none().whitespace_nowrap().text_color(on ? c.inv : c.dim).child(r.branch))
         .when(Boolean(r.icon), (el) => el.child(div().flex_none().mr(6).flex().items_center().child(logo(r.icon, r.tint, on ? c.inv : tone(r, false)))))
         .child(div().flex_1().min_w(0).truncate().child(r.label))
         .when(Boolean(r.mark), (el) => el.child(blink(div().flex_none().ml(6).text_color(on ? c.inv : c.blocked)).child(r.mark)))
-        .when(Boolean(r.status), (el) => el.child(div().flex_none().ml(6).child(statusTag(r.status, on ? { color: c.inv } : {}))));
+        .when(Boolean(r.status), (el) => el.child(div().flex_none().ml(6).child(statusTag(r.status, on ? { color: c.inv } : {}))))
+        .when(slots && Boolean(r.terminal) && this.hoverRow === r.key, (el) => el.child(div().id(`slot-${r.key}`).flex_none().ml(6)
+          .text_color(on ? c.inv : c.mid).hover((st) => st.text_color(on ? c.inv : c.fg)).tooltip("Elegir en qué casilla del mosaico va")
+          .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); openSlotPicker(r.terminal); }).child("[▦]")));
     });
     const bar = div().id("sel-bar").absolute().left(0).right(0).h(RH).top(barTop).bg(c.fg)
       .opacity(this.revealed && sel >= 0 ? 1 : 0)
@@ -221,7 +232,9 @@ export default class Tree {
     const ink = on ? c.inv : a.status === "done" || a.status === "idle" ? c.mid : c.fg;
     const since = this.since.get(a.address);
     const who = agentEntry(a);
-    return h_flex().id(`live-${a.address}`).h(RH).px(4).gap(6).items_center().cursor_pointer()
+    const key = `live-${a.address}`;
+    const slots = !demoOn() && (mosaicOpen() || mosaicParked());
+    return h_flex().id(key).h(RH).px(4).gap(6).items_center().cursor_pointer()
       .text_color(ink).when(on, (el) => el.bg(c.fg))
       .hover((s) => (on ? s : s.bg(c.faint)))
       .tooltip(`${on ? "Cerrar monitor" : "Ver en el monitor"} · doble clic: abrir su panel`)
@@ -230,11 +243,18 @@ export default class Tree {
         if (!act.focus) sound("tick");
         if (demoOn()) return;
         showMonitor(act.monitor);
-        if (act.focus) run("agent.focus", { terminal: act.focus });
+        if (act.focus) goToAgent(act.focus);
       })
+      .when(slots, (el) => el.on_hover((h, cx) => {
+        if (h) this.hoverRow = key; else if (this.hoverRow === key) this.hoverRow = null;
+        cx.notify();
+      }))
       .when(Boolean(who.icon), (el) => el.child(logo(who.icon, who.tint, ink)))
       .child(div().flex_1().min_w(0).truncate().child(who.text))
       .child(statusTag(a.status, { color: a.status === "blocked" && !on ? undefined : ink }))
+      .when(slots && this.hoverRow === key, (el) => el.child(div().id(`slot-${key}`).flex_none()
+        .text_color(on ? c.inv : c.mid).hover((st) => st.text_color(on ? c.inv : c.fg)).tooltip("Elegir en qué casilla del mosaico va")
+        .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); openSlotPicker(a.address); }).child("[▦]")))
       .child(div().flex_none().w(40).text_color(on ? c.inv : c.mid).child(since == null ? "" : ago(t - since)));
   }
 
@@ -303,7 +323,7 @@ export default class Tree {
         return cell(`r-${s.id}`, label, st ? `${s.name} · ${STATE[st]}` : s.name, () => go("space.select", { id: s.id }), s.active);
       }))
       .child(sep())
-      .children(agents().map((a) => cell(`ra-${a.address}`, glyph(a.status, a.focused), agentName(a), () => go("agent.focus", { terminal: a.address }), a.focused)))
+      .children(agents().map((a) => cell(`ra-${a.address}`, glyph(a.status, a.focused), agentName(a), () => goToAgent(a.address), a.focused)))
       .child(div().flex_1())
       .child(cell("r-unfold", "[>]", "Desplegar", toggleRail));
   }

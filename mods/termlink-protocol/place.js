@@ -2,6 +2,7 @@
 // qué poner. Sin imports de herdr, para probarla con node --test (test/place.test.mjs).
 
 import { paneEntry } from "./dir.js";
+import { autoMosaic } from "./mosaic.js";
 
 export const SIDES = ["left", "right", "up", "down"];
 export const ARROW = { left: "←", right: "→", up: "↑", down: "↓" };
@@ -166,6 +167,20 @@ export function matchScene(scene, spaces, panes) {
  *  terminal que se parece a la que tenía (`saved`, la huella que se apuntó al
  *  ponerla), o null si no hay huella de este mosaico o ninguna casilla encuentra
  *  terminal. El automático no pasa por aquí: se rehace con quien esté en curso. */
+/** El mosaico guardado al salir de él (abrir una terminal desde la barra
+ *  lateral, el monitor, IR...), de vuelta: cada casilla con su terminal si sigue
+ *  ahí o con la que más se le parezca (las direcciones cambian al reiniciar). El
+ *  automático se queda con las que encuentre; null si no queda ninguna. */
+export function unparkMosaic(parked, spaces, panes) {
+  if (!parked?.slots?.length) return null;
+  const slots = matchScene({ slots: parked.slots, who: parked.who }, spaces, panes);
+  if (parked.auto) {
+    const rest = slots.filter(Boolean);
+    return rest.length ? autoMosaic(rest) : null;
+  }
+  return slots.some(Boolean) ? { cols: parked.cols.map((c) => ({ ...c })), slots } : null;
+}
+
 export function restoreMosaic(m, saved, spaces, panes) {
   if (!m || m.auto || !saved?.who) return null;
   if (saved.slots?.length !== m.slots.length || saved.slots.some((a, i) => a !== m.slots[i])) return null;

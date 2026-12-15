@@ -10,7 +10,7 @@ import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { run, openOverlay, checking, nextCommand } from "herdr";
 import { spaces, panes, agents, focused, demoOn, demo } from "./world.js";
-import { C, root, statusTag, sound, hex, narrow, toggleRail, visible, monitorAddr, showMonitor, onBoot, monitorCommand, paper, calm, blink, frames, goToTarget, goToAgent, mosaicOpen, mosaicParked, openSlotPicker } from "./kit.js";
+import { ASSETS, C, root, statusTag, sound, hex, narrow, toggleRail, visible, monitorAddr, showMonitor, onBoot, monitorCommand, paper, calm, blink, frames, goToTarget, goToAgent, mosaicOpen, mosaicParked, openSlotPicker } from "./kit.js";
 import { enCurso, fijados, nextSince, ago, agentName, rowClick } from "./live.js";
 import { spaceRows, agentEntry, foldedStatus, spaceStatus, streamPace, isOpen, toggleOpen } from "./dir.js";
 import { noiseFrames, rng } from "./chatter.js";
@@ -27,6 +27,8 @@ const STREAM = noiseFrames(72, rng(11));
 
 // En modo demo las filas son de ejemplo: sus ids no existen en herdr.
 const go = (name, args) => (demoOn() ? null : run(name, args));
+/** [icono del mosaico] de las filas: en qué casilla va esa terminal. */
+const slotIcon = () => h_flex().gap(3).items_center().child("[").child(svg(`${ASSETS}/img/iconos/mosaico.svg`).size(14).flex_none()).child("]");
 const two = (n) => String(n).padStart(2, "0");
 const hhmm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
 
@@ -168,7 +170,7 @@ export default class Tree {
     const c = C();
     const { rows, sel } = this.rows();
     const tone = (r, on) => (on ? c.inv : { fg: c.fg, mid: c.mid, dim: c.dim }[r.tone] ?? c.fg);
-    // [▦] en la fila bajo el ratón: en qué casilla del mosaico (abierto o guardado) ponerla.
+    // [mosaico] en la fila bajo el ratón: en qué casilla del mosaico (abierto o guardado) ponerla.
     const slots = !demoOn() && (mosaicOpen() || mosaicParked());
     let top = 0, barTop = 0;
     const lines = rows.map((r, i) => {
@@ -197,7 +199,7 @@ export default class Tree {
         .when(Boolean(r.status), (el) => el.child(div().flex_none().ml(6).child(statusTag(r.status, on ? { color: c.inv } : {}))))
         .when(slots && Boolean(r.terminal) && this.hoverRow === r.key, (el) => el.child(div().id(`slot-${r.key}`).flex_none().ml(6)
           .text_color(on ? c.inv : c.mid).hover((st) => st.text_color(on ? c.inv : c.fg)).tooltip("Elegir en qué casilla del mosaico va")
-          .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); openSlotPicker(r.terminal); }).child("[▦]")));
+          .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); openSlotPicker(r.terminal); }).child(slotIcon())));
     });
     const bar = div().id("sel-bar").absolute().left(0).right(0).h(RH).top(barTop).bg(c.fg)
       .opacity(this.revealed && sel >= 0 ? 1 : 0)
@@ -254,7 +256,7 @@ export default class Tree {
       .child(statusTag(a.status, { color: a.status === "blocked" && !on ? undefined : ink }))
       .when(slots && this.hoverRow === key, (el) => el.child(div().id(`slot-${key}`).flex_none()
         .text_color(on ? c.inv : c.mid).hover((st) => st.text_color(on ? c.inv : c.fg)).tooltip("Elegir en qué casilla del mosaico va")
-        .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); openSlotPicker(a.address); }).child("[▦]")))
+        .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); openSlotPicker(a.address); }).child(slotIcon())))
       .child(div().flex_none().w(40).text_color(on ? c.inv : c.mid).child(since == null ? "" : ago(t - since)));
   }
 

@@ -1,5 +1,5 @@
 // En qué casilla del MOSAICO va una terminal (rol "casilla", emergente desde
-// [▦] en una fila de la barra lateral): el mosaico abierto, o el guardado, en
+// [mosaico] en una fila de la barra lateral): el mosaico abierto, o el guardado, en
 // miniatura, con quién ocupa cada casilla. Un clic la pone ahí (si ya estaba en
 // otra, se cambian de sitio); el guardado vuelve con ella dentro.
 

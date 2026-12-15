@@ -10,7 +10,7 @@
 //   slot    hueco de una distribución del MOSAICO: qué terminal va ahí (slot.js)
 //   formas  menú DISTRIBUCIÓN: formas fijas y escenas guardadas (formas.js)
 //   ayuda   teclas y clics (F1, ayuda.js)
-//   casilla en qué casilla del MOSAICO va una terminal, desde [▦] en la barra lateral (casilla.js)
+//   casilla en qué casilla del MOSAICO va una terminal, desde [mosaico] en la barra lateral (casilla.js)
 // Y como `"toast"` del layout recibe los avisos sin role: los dibuja aviso.js.
 
 import { View, div } from "gpui-kit";

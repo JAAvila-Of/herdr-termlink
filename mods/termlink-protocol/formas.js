@@ -1,4 +1,4 @@
-// Menú DISTRIBUCIÓN (rol "formas", desde [▦] de la cabecera o Ctrl+Shift+D):
+// Menú DISTRIBUCIÓN (rol "formas", desde [formas] de la cabecera o Ctrl+Shift+D):
 // las formas fijas del mosaico en miniatura, como las de Windows. Un clic en una
 // zona abre esa forma con la terminal que tienes delante en esa zona; el resto
 // quedan como huecos para elegir (slot.js). Debajo, las ESCENAS guardadas y, con

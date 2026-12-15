@@ -33,6 +33,13 @@ test("withToast: lleva al layout instalado el mod de avisos del repo, sin tocar 
   assert.deepEqual(withToast(layout, undefined), { layout: mine, changed: true });
 });
 
+test("RECIPE.md cabe en la galería: herdr descarta las recetas de más de 64 KB", () => {
+  // Pasó el 2026-12-15: con 73 KB el layout desapareció de herdr.dev/gallery.
+  // 60 KB deja margen para avisar antes de llegar al límite.
+  const bytes = fs.statSync(path.join(REPO, "RECIPE.md")).size;
+  assert.ok(bytes <= 60 * 1024, `RECIPE.md pesa ${bytes} bytes: pasa el detalle a docs/receta-detalle.md`);
+});
+
 test("mergeKeys: añade las teclas que faltan y conserva las del usuario", () => {
   const mine = { global: { "alt-1": "space.select:1" } };
   const { merged, added, conflicts } = mergeKeys(mine, ours);

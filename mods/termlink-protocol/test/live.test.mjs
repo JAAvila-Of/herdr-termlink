@@ -75,6 +75,21 @@ test("withMonitor muestra el monitor con la terminal pedida sin tocar el origina
   assert.deepEqual(t, antes);
 });
 
+test("withMonitor vuelve a poner el bloque de la terminal si herdr lo quitó", () => {
+  // Al cerrarse la terminal que enseña un bloque, herdr borra el bloque del
+  // layout: sin esto, el monitor se abría vacío para siempre.
+  const t = arbol();
+  const mon = nodo(t, "monitor");
+  mon.children = mon.children.filter((c) => c.id !== "monitor-term");
+  const r = withMonitor(t, "t7");
+  assert.equal(nodo(r, "monitor").hidden, false);
+  assert.deepEqual(nodo(r, "monitor-term"), { id: "monitor-term", type: "block", content: { terminal: "t7" } });
+  // Tras la cabecera, como en el layout del repo.
+  assert.deepEqual(nodo(r, "monitor").children.map((c) => c.id), ["monitor-head", "monitor-term"]);
+  // Ocultarlo no inventa un bloque sin terminal.
+  assert.equal(nodo(withMonitor(t, null), "monitor-term"), null);
+});
+
 test("withMonitor con null oculta el monitor y deja su terminal", () => {
   const t = withMonitor(arbol(), "t7");
   const r = withMonitor(t, null);

@@ -62,7 +62,16 @@ export function ago(ms) {
 export function withMonitor(tree, address) {
   const copy = JSON.parse(JSON.stringify(tree));
   const walk = (n) => {
-    if (n.id === "monitor") n.hidden = address == null;
+    if (n.id === "monitor") {
+      n.hidden = address == null;
+      // Al cerrarse la terminal que enseñaba, herdr borra su bloque del layout:
+      // se vuelve a poner tras la cabecera, o el monitor saldría vacío.
+      const kids = n.children ?? (n.children = []);
+      if (address != null && !kids.some((c) => c.id === "monitor-term")) {
+        const at = kids.findIndex((c) => c.id === "monitor-head") + 1;
+        kids.splice(at, 0, { id: "monitor-term", type: "block", content: { terminal: address } });
+      }
+    }
     if (n.id === "monitor-term" && address != null) n.content = { terminal: address };
     (n.children ?? []).forEach(walk);
   };

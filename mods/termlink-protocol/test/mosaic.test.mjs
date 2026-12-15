@@ -98,6 +98,14 @@ test("withMosaic + mosaicState: una distribución con huecos va y vuelve del lay
   assert.equal(mosaicState(layout()), null);
 });
 
+test("mosaicState: si herdr quitó el bloque de una terminal cerrada, la casilla queda como hueco", () => {
+  const m = { cols: [{ w: 1, n: 2 }, { w: 1, n: 1 }], slots: ["t1", "t2", "t3"] };
+  const out = withMosaic(layout(), m);
+  const col = find(out, "mosaic-c0");
+  col.children = col.children.filter((c) => c.id !== "mosaic-b1");
+  assert.deepEqual(mosaicState(out), { cols: m.cols, slots: ["t1", null, "t3"] });
+});
+
 test("mosaicState: el automático se reconoce, para rehacerlo al quitar una", () => {
   assert.equal(mosaicState(withMosaic(layout(), ["t1", "t2"])).auto, true);
 });

@@ -171,13 +171,18 @@ export function mosaicState(tree) {
   if (!node) return null;
   const slots = [];
   let auto = false;
+  // Las casillas se cuentan por su cabecera: al cerrarse la terminal de una,
+  // herdr borra su bloque de terminal (mosaic-b), y la casilla queda como hueco.
   const cols = (node.children ?? []).filter((c) => /^mosaic-c\d+$/.test(c.id ?? "")).map((col) => {
     let n = 0;
-    for (const ch of col.children ?? []) {
+    const kids = col.children ?? [];
+    for (const ch of kids) {
       const h = /^mosaic-h(\d+)$/.exec(ch.id ?? "");
-      if (h && ch.content?.props?.auto) auto = true;
-      const b = /^mosaic-b(\d+)$/.exec(ch.id ?? "");
-      if (b) { slots[Number(b[1])] = ch.content?.terminal ?? null; n++; }
+      if (!h) continue;
+      if (ch.content?.props?.auto) auto = true;
+      const body = kids.find((b) => b.id === `mosaic-b${h[1]}`);
+      slots[Number(h[1])] = body?.content?.terminal ?? null;
+      n++;
     }
     return { w: col.size?.weight ?? 1, n };
   });

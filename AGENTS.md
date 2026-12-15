@@ -118,7 +118,9 @@ Rehazlas cuando cambie el aspecto.
   verde oscura sobre papel; la imagen de barrido (negra) se cubre con un velo del
   color del papel (`kit.js:paper`), porque el layout no puede cambiar de imagen
   según la apariencia. `contrast.py` exige texto ≥ 10:1, `muted` y
-  `ansi[8]` ≥ 7:1, `dim` ≥ 4.5:1, `border` ≥ 3:1. Verde principal `#5ff08c`.
+  `ansi[8]` ≥ 7:1, `dim` ≥ 4.5:1, `border` ≥ 3:1. Verde principal `#86d79f` y ámbar `#ddb575`, apagados a propósito (2026-12-15: el
+  `#5ff08c` y el `#ffb641` de antes cansaban); saturación al 60 % y el
+  contraste del principal un 15 % por debajo, sin bajar de 10,5:1.
 - Terminales en IBM Plex Mono 14 px (400/600): PxPlus IBM VGA no tiene negrita
   real y solo es nítida a 16/32 px.
 - Monitor: nodo `monitor` (oculto, weight 1) con el rol `monitor` y el bloque

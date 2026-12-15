@@ -50,14 +50,14 @@ valores:
 | papel | clave del tema | verde | claro | ámbar |
 |---|---|---|---|---|
 | fondo | `background`, `canvas`, `chrome` | `#020a04` | `#eef4e8` | `#0a0602` |
-| texto encendido, trabajando, hecho | `foreground`, `working`, `done` | `#5ff08c` | `#0b3d1c` | `#ffb641` |
-| acento (borde del panel con foco) | `accent` | `#5ff08c` | `#0b6b2c` | `#ffb641` |
-| texto secundario | `muted`, `input` | `#46c873` | `#1f5c33` | `#d08c30` |
-| texto apagado, inactivo | `dim`, `idle`, `unknown` | `#239a4c` | `#3e7550` | `#a8742e` |
-| líneas y marcos | `border` | `#1f8a45` | `#5c8c6a` | `#9a6a28` |
+| texto encendido, trabajando, hecho | `foreground`, `working`, `done` | `#86d79f` | `#0b3d1c` | `#ddb575` |
+| acento (borde del panel con foco) | `accent` | `#86d79f` | `#0b6b2c` | `#ddb575` |
+| texto secundario | `muted`, `input` | `#80bf96` | `#1f5c33` | `#b99463` |
+| texto apagado, inactivo | `dim`, `idle`, `unknown` | `#449760` | `#3e7550` | `#9a794b` |
+| líneas y marcos | `border` | `#3c8757` | `#5c8c6a` | `#8e6f44` |
 | bloqueado | `blocked` | `#ff6b4a` | `#b3261e` | `#ff5a3c` |
-| fondo suave (línea de comando, paso del ratón) | `raised` | `#062e14` | `#dbe8d2` | `#2e1d08` |
-| selección | `selected`, `selection` | `#0b6b2c` | `#b9d8c0` | `#7a4f15` |
+| fondo suave (línea de comando, paso del ratón) | `raised` | `#102d1a` | `#dbe8d2` | `#2a1f11` |
+| selección | `selected`, `selection` | `#24693c` | `#b9d8c0` | `#70532d` |
 | superficies | `surface` / `popover` | `#031008` / `#041409` | `#e6efdf` / `#f5f9f1` | `#100a03` / `#140d04` |
 
 ANSI verde: `#0a1f10 #ff6b4a #4cf582 #ffd24a #3fd8b0 #c8ff5a #7dffd8 #8fe8a8`
@@ -177,7 +177,7 @@ agente con foco va invertida). Abajo del todo, `[>]`.
 12 px entre sus columnas. De izquierda a derecha:
 
 - **Terminales de la pestaña activa.** Marco recto (radio 0) con borde de 1 px
-  en `border`, que pasa a 2 px en `accent` (`#5ff08c`; `#0b6b2c` en claro) en
+  en `border`, que pasa a 2 px en `accent` (`#86d79f`; `#0b6b2c` en claro) en
   el panel con foco.
   Hay 12 px entre paneles y los que no tienen foco llevan un velo del 35 %. Hay
   marco aunque la pestaña tenga un solo panel. Cada panel lleva arriba una
@@ -216,7 +216,7 @@ agente con foco va invertida). Abajo del todo, `[>]`.
 
 ### 3. Línea de comando (32 px)
 
-Tiene fondo `raised` (`#062e14`), borde superior de 1 px en color encendido y
+Tiene fondo `raised` (`#102d1a`), borde superior de 1 px en color encendido y
 14 px de margen lateral. De izquierda a derecha:
 
 - `>`.

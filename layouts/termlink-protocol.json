@@ -1,6 +1,7 @@
 {
   "id": "root",
   "type": "column",
+  "toast": "termlink-protocol",
   "children": [
     {
       "id": "screen",

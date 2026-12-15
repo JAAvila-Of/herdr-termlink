@@ -51,6 +51,16 @@ export function withOptions(mine, options) {
   return { layout, changed: true };
 }
 
+/** El layout instalado con el mod de avisos del repo (`"toast"`): también es
+ *  una declaración del layout, no algo que elija el usuario. */
+export function withToast(mine, toast) {
+  if (mine.toast === toast) return { layout: mine, changed: false };
+  const layout = structuredClone(mine);
+  if (toast === undefined) delete layout.toast;
+  else layout.toast = toast;
+  return { layout, changed: true };
+}
+
 const digest = (file) => createHash("sha1").update(fs.readFileSync(file)).digest("hex");
 
 /** Copia `src` en `dst` solo si cambió. Devuelve true si escribió. */
@@ -99,8 +109,13 @@ export function install({ home = herdrHome(), layout = false, log = console.log 
     if (copyIfChanged(path.join(REPO, "layouts", `${NAME}.json`), layoutDst)) log(`layout   ${NAME}.json`);
   } else {
     const ours = JSON.parse(fs.readFileSync(path.join(REPO, "layouts", `${NAME}.json`), "utf8"));
-    const { layout: merged, changed } = withOptions(JSON.parse(fs.readFileSync(layoutDst, "utf8")), ours.options);
-    if (changed) { fs.writeFileSync(layoutDst, JSON.stringify(merged, null, 2) + "\n"); log("layout   opciones de Ajustes > Aspecto"); }
+    const opts = withOptions(JSON.parse(fs.readFileSync(layoutDst, "utf8")), ours.options);
+    const toast = withToast(opts.layout, ours.toast);
+    if (opts.changed || toast.changed) {
+      fs.writeFileSync(layoutDst, JSON.stringify(toast.layout, null, 2) + "\n");
+      if (opts.changed) log("layout   opciones de Ajustes > Aspecto");
+      if (toast.changed) log("layout   avisos con el aspecto del layout");
+    }
   }
 
   const keysFile = path.join(home, "keys.json");

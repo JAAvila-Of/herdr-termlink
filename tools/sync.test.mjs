@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { mergeKeys, install, withOptions } from "./sync.mjs";
+import { mergeKeys, install, withOptions, withToast } from "./sync.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -23,6 +23,15 @@ test("withOptions: sin opciones en el repo, quita las que hubiera", () => {
 });
 
 const ours = { "layout:termlink-protocol": { "ctrl-shift-m": "termlink-protocol.monitor", "ctrl-shift-a": "termlink-protocol.fijar" } };
+
+test("withToast: lleva al layout instalado el mod de avisos del repo, sin tocar lo demás", () => {
+  const mine = { id: "root", children: [{ id: "main", size: { px: 300 } }] };
+  const { layout, changed } = withToast(mine, "termlink-protocol");
+  assert.equal(changed, true);
+  assert.deepEqual(layout, { ...mine, toast: "termlink-protocol" });
+  assert.equal(withToast(layout, "termlink-protocol").changed, false);
+  assert.deepEqual(withToast(layout, undefined), { layout: mine, changed: true });
+});
 
 test("mergeKeys: añade las teclas que faltan y conserva las del usuario", () => {
   const mine = { global: { "alt-1": "space.select:1" } };
@@ -57,9 +66,9 @@ test("install: copia mod, temas y layout en un herdr vacío, y respeta el layout
     // La vista previa del selector es del repo: se repone aunque el layout ya esté.
     fs.rmSync(path.join(home, "layouts/termlink-protocol.svg"));
     install({ home, log: () => {} });
-    // Solo se le llevan las opciones (Ajustes > Aspecto); lo demás sigue siendo suyo.
-    const repoOpts = JSON.parse(fs.readFileSync(path.join(REPO, "layouts/termlink-protocol.json"), "utf8")).options;
-    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, "layouts/termlink-protocol.json"), "utf8")), { mio: true, options: repoOpts });
+    // Solo se le llevan las opciones (Ajustes > Aspecto) y el mod de avisos; lo demás sigue siendo suyo.
+    const repo = JSON.parse(fs.readFileSync(path.join(REPO, "layouts/termlink-protocol.json"), "utf8"));
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, "layouts/termlink-protocol.json"), "utf8")), { mio: true, options: repo.options, toast: repo.toast });
     assert.ok(fs.existsSync(path.join(home, "mods/termlink-protocol/herdr.d.ts")));
     assert.ok(!fs.existsSync(path.join(home, "mods/termlink-protocol/viejo.js")));
     assert.ok(fs.existsSync(path.join(home, "layouts/termlink-protocol.svg")));

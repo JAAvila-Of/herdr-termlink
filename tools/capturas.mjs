@@ -45,10 +45,10 @@ async function main() {
 
   try {
     install({ home: HOME, log: () => {} });
-    // Los avisos de herdr (un agente tuyo que termina) podrían salir en la foto:
-    // durante la captura los recibe el mod, que los cierra al momento.
+    // El layout del repo ya manda los avisos al mod (aviso.js), que en modo demo
+    // cierra los de herdr: un agente tuyo que termina no sale en la foto.
     const layout = JSON.parse(fs.readFileSync(path.join(REPO, "layouts", "termlink-protocol.json"), "utf8"));
-    fs.writeFileSync(layoutFile, JSON.stringify({ ...layout, toast: "termlink-protocol" }, null, 2));
+    fs.writeFileSync(layoutFile, JSON.stringify(layout, null, 2));
     run("layout.switch", { name: "termlink-protocol" });
 
     run("space.new", { name: "tienda-web", folder, tab: "api", argv: ["node", path.join(REPO, "tools", "demo", "agente.mjs")] });

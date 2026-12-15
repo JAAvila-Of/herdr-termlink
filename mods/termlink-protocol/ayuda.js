@@ -17,6 +17,7 @@ const CLICS = [
   ["[▦] en la cabecera", "distribuciones y escenas"],
   ["casilla del mosaico", "escribir en ella · doble clic: ir a su panel"],
   ["línea de abajo  >", "escribir una orden o a dónde ir"],
+  ["un aviso", "ir a lo que avisa · [X] lo cierra"],
 ];
 
 export default class Ayuda {

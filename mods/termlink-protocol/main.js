@@ -11,11 +11,10 @@
 //   formas  menú DISTRIBUCIÓN: formas fijas y escenas guardadas (formas.js)
 //   ayuda   teclas y clics (F1, ayuda.js)
 //   casilla en qué casilla del MOSAICO va una terminal, desde [▦] en la barra lateral (casilla.js)
-// Y como `"toast"` del layout (solo lo pone tools/capturas.mjs) recibe los avisos
-// sin role y los cierra al momento, para que no salgan en las capturas.
+// Y como `"toast"` del layout recibe los avisos sin role: los dibuja aviso.js.
 
 import { View, div } from "gpui-kit";
-import { props, closeOverlay, checking } from "herdr";
+import { props } from "herdr";
 import Header from "./header.js";
 import Tree from "./tree.js";
 import PaneHead from "./pane.js";
@@ -27,19 +26,15 @@ import Slot from "./slot.js";
 import Formas from "./formas.js";
 import Ayuda from "./ayuda.js";
 import Casilla from "./casilla.js";
+import Aviso from "./aviso.js";
 
-const ROLES = { header: Header, tree: Tree, pane: PaneHead, cmd: Cmd, monitor: Monitor, tile: Tile, colocar: PlaceMenu, slot: Slot, formas: Formas, ayuda: Ayuda, casilla: Casilla };
+const ROLES = { header: Header, tree: Tree, pane: PaneHead, cmd: Cmd, monitor: Monitor, tile: Tile, colocar: PlaceMenu, slot: Slot, formas: Formas, ayuda: Ayuda, casilla: Casilla, aviso: Aviso };
 
 export default class TermlinkProtocol extends View {
   init(p, cx) {
     const pr = props() ?? p ?? {};
-    if (!pr.role && pr.title !== undefined && pr.overlay) {
-      this.muted = true;
-      if (!checking()) closeOverlay(pr.overlay);
-      return;
-    }
-    // La cabecera de panel recibe { pane, terminal } sin role.
-    const role = pr.role ?? (pr.pane ? "pane" : null);
+    // La cabecera de panel recibe { pane, terminal } sin role; un aviso, { title, overlay }.
+    const role = pr.role ?? (pr.pane ? "pane" : pr.title !== undefined && pr.overlay ? "aviso" : null);
     const R = ROLES[role];
     this.roleName = role;
     this.role = R ? new R() : null;
@@ -47,7 +42,6 @@ export default class TermlinkProtocol extends View {
   }
 
   render(cx) {
-    if (this.muted) return div();
     if (!this.role) return div().child(`termlink-protocol: rol desconocido "${props()?.role}"`);
     return this.role.render(cx);
   }

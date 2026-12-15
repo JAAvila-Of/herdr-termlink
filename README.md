@@ -59,6 +59,13 @@ de la carpeta de herdr.
 | Ctrl+Shift+D | DISTRIBUCIÓN: formas fijas del mosaico y escenas guardadas |
 | Ctrl+Shift+R | ir al agente que te espera: el bloqueado que más lleva esperando, luego los terminados sin mirar; pulsa otra vez para el siguiente |
 
+## Cabecera
+
+Los botones y contadores de la cabecera son iconos de pixel, no palabras, para
+que ocupe menos: mosaico, distribuciones, archivos, cambios, y los contadores
+de bloqueados y de trabajando. Al pasar el ratón sale su nombre, y F1 los
+lista todos.
+
 ## Avisos
 
 Los avisos de herdr (un agente que termina o te espera) salen con el aspecto
@@ -85,20 +92,20 @@ lateral pierden las líneas de barrido. Los colores siguen diciendo lo mismo.
   esta. Si era la única de su proyecto, el menú avisa: ese proyecto se cerrará.
   Teclado: flechas para el lado, 1-9 para elegir. Para recolocar un panel, arrástralo
   desde su borde superior y suéltalo junto a otro o encima (intercambia).
-- El **MOSAICO** (Ctrl+Shift+G o `[ MOSAICO ]` en la cabecera) enseña a la vez,
+- El **MOSAICO** (Ctrl+Shift+G o su icono de cuatro casillas en la cabecera) enseña a la vez,
   en casillas iguales, las terminales fijadas y las que están en curso, hasta 6
   y aunque sean de proyectos distintos. Un clic en una casilla y escribes en ella;
   doble clic (o `[IR]`) va a su panel; `[X]` la quita; `[↻]` vuelve a mirar quién
   está en curso.
 - **Ir a otra terminal no pierde el mosaico.** Un clic en una terminal de la
   barra lateral que no está en él la abre a pantalla completa y guarda el
-  mosaico; `[ MOSAICO ◂ ]` lo devuelve tal cual. Si ya está en el mosaico,
+  mosaico; su botón, que ahora lleva `◂`, lo devuelve tal cual. Si ya está en el mosaico,
   solo le da el teclado en su casilla. Lo mismo con `[IR]`, el monitor,
   ATENDER o la línea de comando.
-- **`[▦]` en cada fila de la barra lateral** (al pasar el ratón, con un
+- **El icono del mosaico en cada fila de la barra lateral** (al pasar el ratón, con un
   mosaico abierto o guardado): el mosaico en miniatura con quién ocupa cada
   casilla; un clic pone ahí esa terminal.
-- **Distribuciones**, como las de Windows: `[▦]` en la cabecera (o
+- **Distribuciones**, como las de Windows: su icono en la cabecera (o
   Ctrl+Shift+D) enseña formas fijas (2 columnas, 66/33, 3 columnas, 2×2, grande
   + 2, grande + 3, 3×2). Un clic en una zona pone ahí la terminal que tienes
   delante; en cada hueco que queda eliges otra de una lista, de cualquier

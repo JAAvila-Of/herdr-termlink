@@ -87,16 +87,25 @@ deja sitio a los botones de la ventana: `(traffic_lights[0] + 64) / zoom` px
   después `VAULT LOCAL-01 · ACCESO CONCEDIDO` en color encendido durante 2,2 s
   y, a partir de ahí, `VAULT LOCAL-01 · ENTER COMMAND`. «LOCAL-01» es la máquina
   del proyecto activo en mayúsculas, o `LOCAL-01` si es esta.
-- **`[ MOSAICO ]` `[ ARCHIVOS ]` `[ CAMBIOS ]`**, en color secundario y
-  separados 8 px. `[ MOSAICO ]` se ve invertido mientras el mosaico está
-  abierto. Le sigue `[▦]` (distribuciones y escenas) y, si el abierto es el
-  automático, `[↻]`. De `[ ARCHIVOS ]` y `[ CAMBIOS ]`, el que
-  está abierto se ve invertido.
-- **Contador `BLOQUEADOS`**: la palabra y, a su lado, cuatro celdas de 12×13 px
+- **Iconos en vez de palabras.** Los botones y contadores de la cabecera son
+  iconos de pixel de 16×16 (`img/iconos/*.svg`, `fill="currentColor"` y
+  `shape-rendering="crispEdges"`, dibujados con `svg()`, que los tiñe con el
+  color del texto), para que la cabecera ocupe menos. Su nombre sale en el aviso
+  al pasar el ratón, y F1 los lista bajo CABECERA. Los iconos son: `mosaico`
+  (cuatro casillas llenas), `formas` (una columna en contorno y dos casillas
+  llenas), `archivos` (carpeta), `cambios` (`+` sobre `−`), `bloqueados`
+  (triángulo con `!`) y `trabajando` (rayo).
+- **`[mosaico]` `[formas]` `[archivos]` `[cambios]`**: cada icono entre
+  corchetes de VT323, en color secundario y separados 8 px. `[mosaico]` se ve
+  invertido mientras el mosaico está abierto, y con un mosaico guardado lleva
+  `◂` dentro (`[mosaico ◂]`). Si el abierto es el automático, sigue `[↻]`.
+  De `[archivos]` y `[cambios]`, el que está abierto se ve invertido.
+- **Contador de bloqueados**: el icono `bloqueados` y, a su lado, cuatro celdas de 12×13 px
   separadas 2 px dentro de un marco de 1 px en color secundario. Cada agente
   bloqueado enciende una celda (las apagadas quedan al 14 % de opacidad). Si
   hay más de cuatro, se añade `+N` detrás.
-- **Contador `TRABAJANDO`**: igual, con los agentes que trabajan.
+- **Contador de trabajando**: igual, con el icono `trabajando`. El aviso de
+  cada contador dice su nombre y cuántos son (`Bloqueados: 2`).
 - **Hora** `HH:MM`, en color secundario.
 - **Botones de ventana** `[_]`, `[■]` (o `[▫]` con la ventana maximizada) y `[X]`,
   en color secundario. Solo aparecen cuando la plataforma pide que el layout
@@ -239,27 +248,27 @@ En una fila invertida, la etiqueta toma el color del fondo. En el riel, los
 estados son glifos: trabajando `▖▘▝▗` girando cada 220 ms, bloqueado `!` rojo
 parpadeando, terminado `✓` e inactivo `·` en color apagado.
 
-Con agentes bloqueados, el contador `BLOQUEADOS` pone su marco y su palabra en
+Con agentes bloqueados, el contador de bloqueados pone su marco y su icono en
 rojo, la palabra parpadea entre 35 % y 100 % y sus celdas entre 20 % y 100 %,
 cada 900 ms. Las celdas se encienden y se apagan con un fundido de 450 ms,
 escalonado 70 ms entre una y otra.
 
 ### Clics
 
-- **Cabecera.** `[ MOSAICO ]` abre o cierra el mosaico (ver «Mosaico» más
-  abajo), `[▦]` abre junto al puntero el menú DISTRIBUCIÓN, y `[↻]` vuelve a
+- **Cabecera.** `[mosaico]` abre o cierra el mosaico (ver «Mosaico» más
+  abajo), `[formas]` abre junto al puntero el menú DISTRIBUCIÓN, y `[↻]` vuelve a
   montar el automático con quien esté en curso en ese momento. Con un mosaico
-  guardado (ver «Mosaico»), el botón dice `[ MOSAICO ◂ ]` y su aviso «Volver
-  al mosaico que dejaste».
-  `[ ARCHIVOS ]` y `[ CAMBIOS ]` abren ese panel a la derecha, y
-  pulsar otra vez el que está abierto lo cierra. El contador `BLOQUEADOS`, solo
+  guardado (ver «Mosaico»), el botón lleva `◂` y su aviso dice «Mosaico:
+  volver al que dejaste».
+  `[archivos]` y `[cambios]` abren ese panel a la derecha, y
+  pulsar otra vez el que está abierto lo cierra. El contador de bloqueados, solo
   cuando marca algo, abre en el monitor la primera bloqueada que no tienes
   delante (con el aviso «Ver la bloqueada en el monitor (Ctrl+Shift+M)»).
   La tecla que aparece entre paréntesis en este aviso y en los del monitor se
   lee de `keys()`: primero la de la sección `layout:termlink-protocol`, después la
   `global`, con el formato `Ctrl+Shift+M` o `Alt+Shift+←`. Si la acción no tiene
   tecla, el aviso sale sin paréntesis.
-  `TRABAJANDO` no se pulsa. Los botones de ventana minimizan, maximizan y cierran.
+  El de trabajando no se pulsa. Los botones de ventana minimizan, maximizan y cierran.
 - **DIRECTORIO.** Los padres solo se pliegan y despliegan: un proyecto o una
   pestaña con nombre no cambian lo que tienes delante (así un clic no deshace
   una pestaña dividida). Solo una terminal abre algo: selecciona su pestaña,
@@ -269,9 +278,10 @@ escalonado 70 ms entre una y otra.
   proyecto activo porque el menú crea allí, abre el menú de nuevo de Herdr como ventana emergente de
   250×512 px. `[<]` pliega la barra a riel de 58 px y `[>]` la devuelve al ancho
   que tenía (300 px la primera vez).
-- **`[▦]` en una fila.** Con un mosaico abierto o guardado, al pasar el
+- **`[mosaico]` en una fila.** Con un mosaico abierto o guardado, al pasar el
   ratón por una terminal del DIRECTORIO, de FIJADOS o de EN CURSO aparece
-  `[▦]` («Elegir en qué casilla del mosaico va»). Abre junto al puntero una
+  el icono del mosaico entre corchetes, de 14 px («Elegir en qué casilla del
+  mosaico va»). Abre junto al puntero una
   emergente de 420×250 (rol `casilla`, `casilla.js`): `> ¿EN QUÉ CASILLA?`
   con el nombre de la terminal y el mosaico en miniatura, con sus columnas a
   escala y en cada casilla `[ n ]` y quién la ocupa (`hueco` si nadie, y
@@ -397,11 +407,11 @@ sigue cerrado.
   CURSO, en BLOQUEADOS o con sus teclas), `[IR]` en una casilla, ATENDER, una
   terminal del DIRECTORIO o de la línea de comando que el mosaico no enseña:
   todo eso quita el mosaico, pero antes lo guarda con la huella de cada casilla
-  (`termlink-protocol.mosaico-guardado`). `[ MOSAICO ◂ ]` (o Ctrl+Shift+G) lo
+  (`termlink-protocol.mosaico-guardado`). `[mosaico ◂]` (o Ctrl+Shift+G) lo
   devuelve igual: cada casilla con su terminal, o con la que más se le parezca
   si cambió la dirección (`place.js:unparkMosaic`, como una escena); el
   automático se queda con las que encuentre. Si no encuentra ninguna, abre el
-  automático de siempre. Cerrar el mosaico con `[ MOSAICO ]`, o abrir otro
+  automático de siempre. Cerrar el mosaico con `[mosaico]`, o abrir otro
   (forma, escena, automático), olvida el guardado.
 - Al arrancar Herdr con el mosaico abierto, el mosaico se queda, pero sus
   direcciones pueden ser ya otras terminales. Cada vez que el mosaico cambia
@@ -421,7 +431,8 @@ a la derecha, y las secciones `> AGENTES`, `> VARIAS TERMINALES` y `> HERDR`
 (`live.js:HELP`), cada fila con la tecla que `keys()` tenga para esa orden
 (columna de 210 px; «sin tecla» en color apagado si no tiene) y qué hace.
 Al final, `> CLICS`: proyecto o pestaña, terminal en DIRECTORIO, FIJADOS / EN
-CURSO, `[+]`, `[▦]` y casilla del mosaico. Toda orden `termlink-protocol.*` de
+CURSO, `[+]`, `[mosaico]` en una fila y casilla del mosaico; antes, CABECERA, con
+cada icono de la cabecera y su nombre. Toda orden `termlink-protocol.*` de
 `keys.json` tiene que estar en `HELP` (lo comprueba `test/live.test.mjs`).
 
 ### Distribuciones y escenas
@@ -1009,7 +1020,7 @@ segundos y hace esto:
 - Ctrl+Shift+A (o `[*]`) sobre un agente lo pone en FIJADOS aunque esté
   parado, y `[◄]` y `[►]` lo recorren primero. Sobre una shell sale el aviso
   «Solo se fijan agentes».
-- `[ ARCHIVOS ]` y `[ CAMBIOS ]` abren y cierran el panel derecho, y el botón
+- `[archivos]` y `[cambios]` abren y cierran el panel derecho, y el botón
   del panel abierto se ve invertido.
 - La cabecera del panel con foco enseña `[+] [Z] [X]`, y la de los demás
   solo al pasar el ratón. `[Z]` amplía (y pasa a `[z]`) y `[X]` cierra; sus
@@ -1022,7 +1033,7 @@ segundos y hace esto:
   lista las terminales de otras pestañas, agentes primero, y marca en rojo
   `cierra «proyecto»` la que es la única de su proyecto; al elegirla, pasa
   junto al panel y su pestaña de antes desaparece si queda vacía.
-- Con dos agentes en curso y uno fijado, Ctrl+Shift+G (o `[ MOSAICO ]`, que se
+- Con dos agentes en curso y uno fijado, Ctrl+Shift+G (o `[mosaico]`, que se
   invierte) enseña tres columnas: primero el fijado, sin las terminales de la
   pestaña ni el monitor. Con cuatro, salen en 2×2; con cinco o seis, en tres
   columnas. Con siete o más, se abre con seis y avisa de cuántas no caben.
@@ -1030,7 +1041,7 @@ segundos y hace esto:
   y borde `accent` de 2 px). El doble clic o `[IR]` cierra el mosaico y va a
   su panel, y `[X]` quita la casilla. Al quitar la última, o al cerrar la
   terminal de la última, el mosaico se cierra y vuelven las terminales.
-- `[▦]` (o Ctrl+Shift+D) abre DISTRIBUCIÓN con siete formas en miniatura. Un
+- `[formas]` (o Ctrl+Shift+D) abre DISTRIBUCIÓN con siete formas en miniatura. Un
   clic en la zona grande de `grande + 2` abre esa forma con la terminal que
   tienes delante en la zona grande y dos huecos que listan las demás
   terminales (las shells, con su carpeta); un clic en una la pone ahí, y si ya
@@ -1039,11 +1050,11 @@ segundos y hace esto:
   tras reiniciar herdr (cada casilla encuentra su terminal por proyecto,
   carpeta y programa). `[X]` en una escena la borra.
 - `[↻]`, solo con el mosaico automático, lo vuelve a montar con quien esté en curso. Abrir el monitor
-  con el mosaico abierto lo quita y el botón pasa a `[ MOSAICO ◂ ]`; pulsarlo
+  con el mosaico abierto lo quita y el botón pasa a `[mosaico ◂]`; pulsarlo
   devuelve el mismo mosaico. Igual con un clic en una terminal del DIRECTORIO
-  que no está en el mosaico: se abre a pantalla completa, y `[ MOSAICO ◂ ]` lo
+  que no está en el mosaico: se abre a pantalla completa, y `[mosaico ◂]` lo
   devuelve. Si está en el mosaico, solo se enfoca su casilla.
-- Con el mosaico abierto, `[▦]` en una fila de la barra lateral enseña el
+- Con el mosaico abierto, `[mosaico]` en una fila de la barra lateral enseña el
   mosaico en miniatura; un clic en una casilla pone ahí esa terminal.
 - Los avisos (un agente que termina, «Nadie te espera») salen con marco y
   etiqueta del color de su nivel (`!!` en rojo y parpadeando para una

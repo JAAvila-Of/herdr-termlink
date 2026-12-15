@@ -534,8 +534,14 @@ vuelve a dibujar los roles al momento.
   arrancar. Cada línea se teclea como un teletipo (de 6 a 40 ms por letra, y de
   60 a 150 ms tras `. , : · … »`) con un rastro de basura (`#$%&*+=?/\<>@!░▒▓`)
   delante del cursor. Después se queda a la vista y se borra hacia atrás a
-  tirones (de 2 a 5 letras cada 8 a 18 ms). Una ráfaga tiene de 1 a 6 líneas.
-  Entre ráfagas hay un silencio de 1,5 a 6 s (uno de cada cuatro sin silencio),
+  tirones (de 2 a 5 letras cada 8 a 18 ms). Los pasos intermedios se leen de
+  1,1 a 1,8 s y los finales de 2,6 a 4 s (barras, barridos y volcados, de 2,4
+  a 4 s tras su último fotograma; los misteriosos, de 3,6 a 6 s). Una ráfaga
+  tiene de 1 a 6 líneas, y con más agentes trabajando lleva otra secuencia
+  detrás más a menudo (30 % más 10 % por agente, hasta 3). Entre ráfagas hay
+  un silencio que sigue la carga: con 3 o más trabajando, de 0,8 a 3 s (el
+  40 %, ninguno); con alguno, de 1,5 a 6 s (uno de cada cuatro sin silencio);
+  sin nadie trabajando, de 3 a 9 s,
   en el que el texto de reposo sufre fallos de señal: de 1 a 3 letras cambiadas
   por basura durante 50 a 140 ms. El cursor se queda fijo mientras algo se
   escribe, se anima o se borra, y parpadea (1060 ms) en reposo o mientras se lee.
@@ -548,6 +554,13 @@ vuelve a dibujar los roles al momento.
     nombran a un agente real, barras de progreso `▰▱` que avanzan a trompicones
     (el 12 % falla y acaba en rojo), barridos de frecuencia, volcados
     hexadecimales, autodiagnóstico y retransmisiones a un proyecto real.
+  - Transmisiones con datos que sirven (un clic en ellas lleva al agente):
+    `SEÑAL PERSISTENTE ▸ proyecto · tarea · 12 MIN ESPERANDO RESPUESTA` en rojo
+    cuando alguien lleva 5 min o más bloqueado (peso 4); los subagentes que
+    herdr ve en cada terminal (`records` de `terminals()`), `SUBPROCESO A602 ▸
+    proyecto · tarea…` y `«Task 7 implementer» · TRABAJANDO` (peso 3); y la
+    carga, `TRÁFICO ALTO · 4 ENLACES ACTIVOS · PRIORIDAD ALTA` con 3 o más
+    trabajando o `CANALES EN CALMA · 3 NODOS A LA ESPERA` con todos quietos.
   - Mensajes misteriosos: van siempre solos en su ráfaga. Pesan 2 de 37 de día y
     8 de 43 entre las 00:00 y las 06:00. Empiezan con un origen dudoso
     (`TRANSMISIÓN ENTRANTE · ORIGEN DESCONOCIDO`), traen un cuerpo como
@@ -557,6 +570,15 @@ vuelve a dibujar los roles al momento.
     `… REPITO`) y se cierran con `…SILENCIO EN TODOS LOS CANALES` o algo
     parecido. Mientras se leen, el texto tiembla: cada 0,25 a 0,9 s cambian
     letras durante 60 a 170 ms. Nunca se repite dos veces seguidas el mismo.
+  - El misterio pesa 2 más si nadie trabaja, y a veces sabe cuánto lleva un
+    agente abierto (`«t9 LLEVA 3 H EN LÍNEA. NO HA DORMIDO»`, a partir de 2 h,
+    con `created_ms` de `terminals()`). Uno de cada cuatro es la **Estación 7**,
+    una emisión por entregas que cuenta una historia en 6 partes, una cada vez
+    y en orden (`ESTACIÓN 7 · EMISIÓN POR ENTREGAS · PARTE 2/6`, la parte y
+    `CONTINUARÁ · MISMA FRECUENCIA`); al acabar, vuelve a empezar.
+  - Nodos: abrir o cerrar una terminal sale como `NUEVO NODO t23 EN
+    TIENDA-WEB · ENLAZADO` o `NODO t12 DESCONECTADO` (3 s), por delante del
+    tráfico, como lo real.
   - Eventos reales: cuando un agente termina o se bloquea, se corta lo que
     hubiera y se anuncia al momento. `ENTRANTE ▸ proyecto · título · HECHO.` en
     color encendido se queda 4 s; `ALERTA ▸ proyecto · título · ESPERA
@@ -571,9 +593,23 @@ vuelve a dibujar los roles al momento.
     160 caracteres como mucho. Cuando un agente dice algo nuevo, corta la
     transmisión inventada que hubiera (lo que quedaba de su ráfaga se pierde)
     y sale enseguida; si se está escribiendo otro mensaje real, va detrás. En
-    cola, uno por agente y 4 como mucho. Se lee 5 s y vuelve el tráfico. Al
-    arrancar, o al entrar y salir de la demo, sale solo lo último del agente
-    más reciente que trabaja o espera, no todo de golpe.
+    cola, uno por agente y 4 como mucho. Se lee 5 s y vuelve el tráfico. Los
+    agentes cambian de mensaje con cada paso, y enseñarlos todos taparía las
+    transmisiones: sale uno cada 20 s como mucho, y el mismo agente cada 45 s;
+    lo que dijo entre medias se lo salta y sale lo último
+    (`chatter.js:dueActivity`). Los avisos de terminar o bloquearse no esperan.
+    Al arrancar, o al entrar y salir de la demo, sale solo lo último del agente
+    más relevante, no todo de golpe; al cambiar de mundo se tira lo real del
+    otro (cola, historial), para que la demo no enseñe nada de verdad.
+  - **Ratón encima:** la línea no pasa a la siguiente. Lo que se está
+    escribiendo o animando termina, y se queda a la vista hasta que el ratón
+    se va; lo que llegue mientras (también lo real) espera en la cola. Sale una
+    ventanita con el historial: `ÚLTIMOS MENSAJES` y las 6 últimas cosas
+    reales (lo que dijeron los agentes, los avisos, los nodos), con su hora y la
+    más nueva arriba.
+  - **Clic:** si la línea enseña algo de un agente (lo que dice, su aviso, un
+    recordatorio de bloqueo o un subproceso), lleva a su panel como Ctrl+Shift+R
+    (`kit.js:goToAgent`); si no, abre la línea para escribir.
   - Con la ventana oculta no corre nada: se comprueba de nuevo cada 3 s.
   - **Mientras no estabas**: cuando la ventana pierde el foco
     (`window().active`), se apunta la hora y el estado de cada agente. Al
@@ -708,9 +744,10 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
     `left` → `←`), `keyFor` (la tecla de una acción, primero la de
     `layout:termlink-protocol` y después la `global`) y `deadMonitorStep` (`0` →
     `"next"`, `1` → `"close"`, después `null`).
-  - `chatter.js`: `rng` (mulberry32), `burst`, `latestActivity`,
-    `newActivity`, `activityLine`, `eventLine`, `awayLine`, `reveal`,
-    `typeDelay`, `pauseAfter`, `glitch` y `noiseFrames`.
+  - `chatter.js`: `rng` (mulberry32), `burst`, `STATION`, `latestActivity`,
+    `dueActivity`, `activityLine`, `eventLine`, `awayLine`, `nodeLines`,
+    `historyText`, `reveal`, `typeDelay`, `pauseAfter(r, trabajando)`, `glitch`
+    y `noiseFrames`.
   - `mosaic.js`: `MOSAIC_MAX` (6), `mosaicAgents` (`{ list, extra }`),
     `gridCols` (1→[1], 2→[1,1], 3→[1,1,1], 4→[2,2], 5→[2,2,1], 6→[2,2,2]),
     `withMosaic(layout, dirs)`, `mosaicAddrs(layout)` y `depth(valor)` (los
@@ -724,7 +761,7 @@ con `closeOverlay` y no dibuja nada. Con un rol desconocido dibuja
     (`icons/claude.svg`, `codex.svg`, `pi.svg`, `shell.svg`).
 - `test/`: `dir.test.mjs`, `live.test.mjs`, `chatter.test.mjs`,
   `demo.test.mjs`, `mosaic.test.mjs`, `place.test.mjs` y `prompt.test.mjs`
-  (119 pruebas). Uno de ellos carga
+  (127 pruebas). Uno de ellos carga
   `layouts/termlink-protocol.json`, abre el mosaico con 6 casillas y exige
   `depth({ layout }) <= 16`. `contrast.py <tema.json>…` exige, contra el
   fondo, texto ≥ 10:1, `muted` y `ansi[8]` ≥ 7:1, `dim` ≥ 4.5:1 y
@@ -879,7 +916,7 @@ segundos y hace esto:
   {"name":"termlink-protocol"}`.
 - `cd mods/termlink-protocol && node --test test/dir.test.mjs test/live.test.mjs
   test/chatter.test.mjs test/demo.test.mjs test/mosaic.test.mjs
-  test/place.test.mjs test/prompt.test.mjs` pasa las 119 pruebas (de uno en
+  test/place.test.mjs test/prompt.test.mjs` pasa las 127 pruebas (de uno en
   uno, porque `node --test test/` cuenta mal). Desde la raíz, `node --test
   tools/sync.test.mjs` pasa las 5. `python mods/termlink-protocol/test/contrast.py
   themes/termlink-protocol.json themes/termlink-protocol-ambar.json themes/termlink-protocol-claro.json`
@@ -962,6 +999,9 @@ segundos y hace esto:
   abierto se mueve entre sus casillas sin cerrarlo; si el monitor enseña el
   agente al que va, se cierra. Sin nadie esperando sale «Nadie te espera». El
   aviso del indicador BLOQUEADOS nombra la tecla.
+- Con el ratón encima de la línea, lo que se escribía termina y se queda (sale
+  el historial); al quitarlo, sigue. Un clic en un mensaje de agente lleva a
+  su panel.
 - La línea de comando teclea, anima y borra transmisiones sin parar, y cuando
   un agente dice algo nuevo (en la demo, cada 15 s) lo corta y sale
   `proyecto · tarea › mensaje`; a la derecha solo la fecha y `F1 ayuda`.

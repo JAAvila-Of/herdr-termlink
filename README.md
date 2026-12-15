@@ -5,7 +5,10 @@ Layout para [herdr](https://herdr.dev) con aspecto de terminal de fósforo verde
 para vigilar una terminal sin dejar la tuya, un mosaico para ver varias a la
 vez, contadores de bloqueados y
 trabajando en la cabecera, y una línea de comandos que va escribiendo lo que
-hace cada agente y, entre medias, capta transmisiones. Sigue la apariencia del sistema: fósforo verde en modo oscuro
+hace cada agente y, entre medias, capta transmisiones: quién lleva rato
+esperando, qué subagentes corren, terminales que se abren y se cierran, y
+alguna señal de origen dudoso. Con el ratón encima no pasa a la siguiente y
+enseña las últimas; un clic en un mensaje de agente te lleva a él. Sigue la apariencia del sistema: fósforo verde en modo oscuro
 y tinta verde sobre papel en modo claro.
 
 ![Termlink Protocol en modo oscuro](preview.png)

@@ -26,6 +26,13 @@ export function agentEntry(a) {
   return { ...e, text: `${a.space_name} · ${e.text}` };
 }
 
+/** La cabecera de un panel, igual que la casilla del mosaico: logo, proyecto ·
+ *  título. Un panel de mod (sin terminal) lleva su nombre. */
+export function paneHead(p, spaceName) {
+  const e = p.terminal === null && p.mod ? { icon: null, tint: false, text: p.name || p.title || p.mod } : paneEntry(p);
+  return spaceName ? { ...e, text: `${spaceName} · ${e.text}` } : e;
+}
+
 /** Filas de un proyecto abierto: { kind: "tab" | "pane" | "sep", tab, pane?, branch?, text? }.
  *  La fila "[ + pestaña ]" que cierra el proyecto la pone quien llama. */
 export function spaceRows(space, panes, open = new Map()) {

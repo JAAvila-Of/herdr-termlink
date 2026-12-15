@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { paneEntry, spaceRows, agentEntry, foldedStatus, spaceStatus, streamPace, isOpen, toggleOpen } from "../dir.js";
+import { paneEntry, paneHead, spaceRows, agentEntry, foldedStatus, spaceStatus, streamPace, isOpen, toggleOpen } from "../dir.js";
 
 const claude = { key: "claude", name: "Claude Code", icon: "icons/claude.svg", tint: false, shell: false };
 const pwsh = { key: "shell", name: "pwsh", icon: "icons/shell.svg", tint: true, shell: true };
@@ -89,6 +89,14 @@ test("foldedStatus: lo que decide es si está desplegado, no si es el activo", (
 test("agentEntry: el logo y el texto del agente salen igual que su fila del DIRECTORIO", () => {
   const a = { space_name: "Docs", pane_name: null, title: "✳ Dónde nos quedamos", program: claude };
   assert.deepEqual(agentEntry(a), { icon: "icons/claude.svg", tint: false, text: "Docs · Dónde nos quedamos" });
+});
+
+test("paneHead: la cabecera de un panel dice lo mismo que su casilla del mosaico", () => {
+  const p = { terminal: "t3", name: null, title: "✳ Dónde nos quedamos", program: claude };
+  assert.deepEqual(paneHead(p, "Docs"), { icon: "icons/claude.svg", tint: false, text: "Docs · Dónde nos quedamos" });
+  // Sin proyecto conocido, solo el título; un panel de mod, su nombre.
+  assert.equal(paneHead(p, null).text, "Dónde nos quedamos");
+  assert.equal(paneHead({ terminal: null, mod: "files", title: "Archivos", name: null }, "Docs").text, "Docs · Archivos");
 });
 
 test("foldedStatus: un proyecto plegado enseña si algo trabaja, se bloqueó o terminó", () => {

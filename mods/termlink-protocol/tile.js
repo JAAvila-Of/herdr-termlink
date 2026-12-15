@@ -7,8 +7,8 @@ import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { props, terminals, focused, run } from "herdr";
 import { C, root, statusTag, sound, dropFromMosaic, goFromMosaic, mosaicSettled } from "./kit.js";
-import { agents } from "./world.js";
-import { agentEntry } from "./dir.js";
+import { agents, panes, spaces } from "./world.js";
+import { agentEntry, paneHead } from "./dir.js";
 
 export default class Tile {
   init() { this.gone = false; }
@@ -36,7 +36,9 @@ export default class Tile {
     const btn = (id, label, text, act) => div().id(id).flex_none().px(2).text_color(on ? c.inv : c.mid).cursor_pointer()
       .hover((s) => s.text_color(on ? c.inv : c.fg)).tooltip(text)
       .on_click((_e, cx) => { cx.stop_propagation(); sound("tick"); act(); }).child(label);
-    const who = a ? agentEntry(a) : { icon: null, text: addr ?? "" };
+    // Una shell no es agente: se nombra como su cabecera de panel.
+    const pn = a ? null : panes().find((p) => p.terminal === addr);
+    const who = a ? agentEntry(a) : pn ? paneHead(pn, spaces().find((s) => s.tabs.some((t) => t.id === pn.tab))?.name) : { icon: null, text: addr ?? "" };
     const pic = who.icon && (who.tint ? svg(who.icon).size(14).flex_none().text_color(ink) : image(who.icon).w(14).h(14).flex_none());
 
     // El color va después de root(), que pone el de fósforo: si no, con foco el
